@@ -15,6 +15,8 @@ from pydantic import BaseModel, ValidationError
 load_dotenv()
 # 3일차 측정: flash-lite 0.7초, flash 30초(오래 생각함). 정확도가 모자라면 "gemini-3.5-flash"로 올린다.
 MODEL = "gemini-3.5-flash-lite"
+# gemini-embedding-2는 문자열 목록을 한 문서로 읽어 벡터 1개를 준다(Content로 감싸면 문장별). 10일차에 001과 정확도 비교.
+EMBED_MODEL = "gemini-embedding-001"
 MAX_TRIES = 3
 RETRY_CODES = {429, 500, 503}  # 요청 한도 초과, 서버 오류, 서버 바쁨 → 잠시 뒤 다시 시도
 
@@ -48,3 +50,17 @@ def generate(system, prompt, schema):
             log.warning("LLM 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
             time.sleep(10 * attempt)
     raise LLMError(f"{MAX_TRIES}번 시도했지만 형식에 맞는 답을 받지 못했다")
+
+
+def embed(texts, task_type):
+    """문장 목록을 벡터 목록으로 바꾼다. task_type: 문서는 RETRIEVAL_DOCUMENT, 검색어는 RETRIEVAL_QUERY."""
+    config = types.EmbedContentConfig(task_type=task_type)  # 문서용·검색어용을 나눠야 검색이 더 잘 맞는다
+    for attempt in range(1, MAX_TRIES + 1):
+        try:
+            response = _client.models.embed_content(model=EMBED_MODEL, contents=texts, config=config)
+            return [e.values for e in response.embeddings]
+        except errors.APIError as e:
+            if e.code not in RETRY_CODES or attempt == MAX_TRIES:
+                raise LLMError(f"임베딩 실패 {e.code}: {e.message}") from e
+            log.warning("임베딩 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
+            time.sleep(10 * attempt)
