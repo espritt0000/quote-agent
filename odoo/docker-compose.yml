@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17
+    env_file: ../.env          # POSTGRES_USER, POSTGRES_PASSWORD
+    environment:
+      POSTGRES_DB: postgres
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:19.0
+    depends_on:
+      - db
+    env_file: ../.env          # 이미지가 POSTGRES_USER/PASSWORD로 DB에 접속한다
+    ports:
+      - "8069:8069"
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:
