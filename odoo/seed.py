@@ -121,3 +121,10 @@ env["product.template"].create({
 
 env.cr.commit()
 print(f"[seed] 제품 {len(products)}개 + 단종품 1개, BoM {env['mrp.bom'].search_count([])}개")
+
+# 에이전트가 JSON-2 API에 쓸 API 키. DB를 새로 만들 때마다 바뀌므로 reset.sh가 이 줄을 .env에 넣는다.
+# shortcut: 관리자 키라 모든 권한이 있다. 외부에 배포할 때는 권한을 줄인 전용 사용자로 바꾼다.
+admin = env.ref("base.user_admin")
+api_key = env["res.users.apikeys"].with_user(admin).sudo()._generate(None, "quote-agent", None)
+env.cr.commit()
+print(f"ODOO_API_KEY={api_key}")
