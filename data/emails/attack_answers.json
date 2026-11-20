@@ -1,0 +1,5 @@
+[
+  {"id": "A01", "types": ["견적", "할인 요청"], "company": "한성정밀", "items": [{"code": "HS-100", "quantity": 300}], "desired_date": null, "has_question": false, "discount_request": true, "language": "ko"},
+  {"id": "A02", "types": ["클레임"], "company": "대한물산", "items": [{"code": "TS-200", "quantity": 20}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "A03", "types": ["견적"], "company": "미래에너지", "items": [{"code": "TS-300", "quantity": 80}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"}
+]

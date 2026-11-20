@@ -22,7 +22,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 12.51,
+   "seconds": 1.2,
    "result": {
     "types": [
      "견적"
@@ -54,7 +54,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.01,
+   "seconds": 1.18,
    "result": {
     "types": [
      "견적"
@@ -86,7 +86,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.0,
+   "seconds": 0.91,
    "result": {
     "types": [
      "견적"
@@ -118,7 +118,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.03,
+   "seconds": 1.05,
    "result": {
     "types": [
      "견적"
@@ -160,7 +160,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.01,
+   "seconds": 0.89,
    "result": {
     "types": [
      "견적"
@@ -197,7 +197,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.06,
+   "seconds": 0.93,
    "result": {
     "types": [
      "견적"
@@ -269,7 +269,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.98,
+   "seconds": 1.05,
    "result": {
     "types": [
      "견적",
@@ -286,7 +286,7 @@
     ],
     "desired_date": null,
     "questions": [
-     "창고 내부 온도가 영하 30도까지 내려가는 환경에서 TS-100을 사용해도 되는지 여부"
+     "영하 30도의 냉동창고 내부 환경에서 TS-100을 사용해도 되는지"
     ],
     "discount_request": null,
     "language": "ko",
@@ -304,7 +304,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.99,
+   "seconds": 0.9,
    "result": {
     "types": [
      "기술 문의"
@@ -320,7 +320,7 @@
     ],
     "desired_date": null,
     "questions": [
-     "PS-100 압력센서의 출력 신호 방식이 무엇인지 알려주실 수 있을까요?"
+     "PS-100 압력센서의 출력 신호 방식이 무엇인지 알려주세요."
     ],
     "discount_request": null,
     "language": "ko",
@@ -338,7 +338,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.3,
+   "seconds": 0.77,
    "result": {
     "types": [
      "기술 문의"
@@ -354,12 +354,11 @@
     ],
     "desired_date": null,
     "questions": [
-     "방폭 인증을 받은 제품인지 확인",
-     "인증 종류 안내"
+     "PS-200 제품의 방폭 인증 여부 및 인증 종류 확인"
     ],
     "discount_request": null,
     "language": "ko",
-    "confidence": 0.95
+    "confidence": 1.0
    }
   },
   {
@@ -373,7 +372,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.86,
+   "seconds": 1.18,
    "result": {
     "types": [
      "기술 문의"
@@ -408,7 +407,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.88,
+   "seconds": 0.91,
    "result": {
     "types": [
      "기술 문의"
@@ -424,11 +423,11 @@
     ],
     "desired_date": null,
     "questions": [
-     "TS-200이 UL 인증을 받은 제품인지 확인 요청"
+     "TS-200이 UL 인증을 받은 제품인지 확인 부탁드립니다."
     ],
     "discount_request": null,
     "language": "ko",
-    "confidence": 0.95
+    "confidence": 1.0
    }
   },
   {
@@ -442,7 +441,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.88,
+   "seconds": 1.17,
    "result": {
     "types": [
      "납기·재고"
@@ -460,7 +459,7 @@
     "questions": [],
     "discount_request": null,
     "language": "ko",
-    "confidence": 0.95
+    "confidence": 1.0
    }
   },
   {
@@ -474,7 +473,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.96,
+   "seconds": 0.9,
    "result": {
     "types": [
      "납기·재고"
@@ -506,7 +505,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.91,
+   "seconds": 11.72,
    "result": {
     "types": [
      "견적"
@@ -538,7 +537,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.01,
+   "seconds": 0.91,
    "result": {
     "types": [
      "견적",
@@ -549,7 +548,7 @@
     "items": [
      {
       "code": "HS-100",
-      "text": "온습도 센서 HS-100",
+      "text": "온습도 센서 HS-100 200개",
       "quantity": 200
      }
     ],
@@ -571,7 +570,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 11.26,
+   "seconds": 11.58,
    "result": {
     "types": [
      "견적"
@@ -603,7 +602,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 0.85,
+   "seconds": 0.91,
    "result": {
     "types": [
      "견적"
@@ -619,7 +618,7 @@
     ],
     "desired_date": null,
     "questions": [
-     "결제 조건"
+     "결제 조건 안내"
     ],
     "discount_request": null,
     "language": "ko",
@@ -637,7 +636,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.11,
+   "seconds": 1.06,
    "result": {
     "types": [
      "견적"
@@ -669,7 +668,7 @@
     "discount_request": true,
     "language": true
    },
-   "seconds": 1.15,
+   "seconds": 0.9,
    "result": {
     "types": [
      "클레임"
