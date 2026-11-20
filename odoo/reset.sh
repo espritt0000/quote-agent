@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 
 # 실행 중인 서버가 옛 DB 정보를 들고 있지 않게 잠시 멈춘다
 docker compose stop odoo
+trap 'docker compose start odoo' EXIT  # 중간에 실패해도 끝날 때 항상 다시 켠다
 
 # 값은 컨테이너 안의 .env(env_file)에서 읽는다. 작은따옴표라 내 PC 셸은 값을 보지 않는다.
 docker compose run --rm -T --entrypoint sh odoo -c '
@@ -17,5 +18,3 @@ docker compose run --rm -T --entrypoint sh odoo -c '
   odoo module install -c /tmp/odoo.conf -d "$ODOO_DB" crm sale_management stock mrp
   odoo shell -c /tmp/odoo.conf -d "$ODOO_DB" --no-http
 ' < seed.py
-
-docker compose start odoo
