@@ -37,3 +37,14 @@ class Extraction(BaseModel):
         description="고객이 직접 요청한 추가 할인 내용(예: 10% 할인). 대량 구매·예산 언급만 있으면 null")
     language: Literal["ko", "en"] = Field(description="메일 본문 언어")
     confidence: float = Field(description="분류·추출 결과에 대한 확신(0~1). 애매하면 낮게")
+
+
+class Answer(BaseModel):
+    question: str = Field(description="고객 질문")
+    answer: str = Field(description="고객 언어로 쓴 답. 근거 문서에 없으면 기술팀 확인 후 답하겠다는 안내만 쓴다")
+    sources: list[str] = Field(description="답의 근거로 쓴 문서 조각의 이름([ ] 안의 이름 그대로). 근거가 없으면 빈 목록")
+    needs_tech_check: bool = Field(description="근거 문서에 답이 없으면 true")
+
+
+class Answers(BaseModel):
+    answers: list[Answer] = Field(description="질문마다 하나씩")

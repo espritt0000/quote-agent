@@ -14,7 +14,7 @@ from agent.llm import MODEL
 from agent.nodes.extract import extract
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "emails"
-REQUEST_GAP = 2  # 초. Gemini 무료 등급의 분당 요청 한도를 넘지 않게 (CLAUDE.md 3장)
+REQUEST_GAP = 4  # 초. 무료 등급은 분당 15회라 4초 간격이면 넘지 않는다
 
 
 def normalize(name):

@@ -2,3 +2,4 @@ requests==2.34.2        # Odoo JSON-2 API 호출
 python-dotenv==1.2.4    # .env 읽기
 google-genai==3.6.1     # Gemini API (pydantic 포함)
 chromadb==1.5.9        # 벡터DB (RAG 문서 검색)
+langgraph==1.2.24      # 에이전트 워크플로 (분기 흐름)

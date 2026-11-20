@@ -2,11 +2,14 @@
 
 확인: python -m rag.retriever → "retriever 확인 통과"
 """
+import logging
+
 import chromadb
 
 from agent.llm import embed
 from rag.ingest import COLLECTION, DB_PATH
 
+log = logging.getLogger(__name__)
 _client = chromadb.PersistentClient(path=DB_PATH)
 
 
@@ -16,10 +19,12 @@ def search(query, k=3):
     # 매번 가져온다: ingest가 컬렉션을 새로 만들면 예전에 잡아 둔 것은 못 쓰게 된다
     collection = _client.get_collection(COLLECTION)
     result = collection.query(query_embeddings=vector, n_results=k)
-    return [
+    hits = [
         {"source": meta["source"], "section": meta["section"], "text": text, "distance": round(dist, 3)}
         for text, meta, dist in zip(result["documents"][0], result["metadatas"][0], result["distances"][0])
     ]
+    log.info("RAG 검색 [%s] → %s", query, [(h["distance"], h["source"], h["section"]) for h in hits])
+    return hits
 
 
 if __name__ == "__main__":

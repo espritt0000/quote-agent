@@ -7,6 +7,7 @@ import logging
 import os
 import time
 
+import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
@@ -49,6 +50,8 @@ def generate(system, prompt, schema):
                 raise LLMError(f"LLM 호출 실패 {e.code}: {e.message}") from e
             log.warning("LLM 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
             time.sleep(10 * attempt)
+        except httpx.TransportError as e:  # 인터넷 끊김, 시간 초과. 호출한 쪽이 사람 확인으로 넘기도록
+            raise LLMError(f"LLM 연결 실패: {type(e).__name__}") from e
     raise LLMError(f"{MAX_TRIES}번 시도했지만 형식에 맞는 답을 받지 못했다")
 
 
@@ -64,3 +67,5 @@ def embed(texts, task_type):
                 raise LLMError(f"임베딩 실패 {e.code}: {e.message}") from e
             log.warning("임베딩 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
             time.sleep(10 * attempt)
+        except httpx.TransportError as e:
+            raise LLMError(f"임베딩 연결 실패: {type(e).__name__}") from e
