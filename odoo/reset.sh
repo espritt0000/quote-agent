@@ -8,7 +8,9 @@ cd "$(dirname "$0")"
 docker compose stop odoo
 trap 'docker compose start odoo' EXIT  # 중간에 실패해도 끝날 때 항상 다시 켠다
 
+key_file=$(mktemp)
 # 값은 컨테이너 안의 .env(env_file)에서 읽는다. 작은따옴표라 내 PC 셸은 값을 보지 않는다.
+# seed가 출력하는 ODOO_API_KEY 줄은 화면에 보이지 않게 key_file로만 보낸다.
 docker compose run --rm -T --entrypoint sh odoo -c '
   set -e
   printf "[options]\ndb_host = db\ndb_user = %s\ndb_password = %s\ndata_dir = /var/lib/odoo\n" \
@@ -17,4 +19,17 @@ docker compose run --rm -T --entrypoint sh odoo -c '
     --password "$ODOO_PASSWORD" "$ODOO_DB"
   odoo module install -c /tmp/odoo.conf -d "$ODOO_DB" crm sale_management stock mrp
   odoo shell -c /tmp/odoo.conf -d "$ODOO_DB" --no-http
-' < seed.py
+' < seed.py | awk -v f="$key_file" '/^ODOO_API_KEY=/ {print > f; next} {print}'
+
+# 새 API 키로 .env의 ODOO_API_KEY 줄을 바꾼다
+if [ -s "$key_file" ]; then
+  sed -i '/^ODOO_API_KEY=/d' ../.env
+  [ -z "$(tail -c1 ../.env)" ] || echo >> ../.env  # 마지막 줄에 줄바꿈이 없으면 붙여 준다
+  cat "$key_file" >> ../.env
+  echo "[reset] .env의 ODOO_API_KEY를 새 키로 바꿨다"
+  rm -f "$key_file"
+else
+  rm -f "$key_file"
+  echo "[reset] API 키를 받지 못했다. .env에는 옛 DB의 키가 남아 있다" >&2
+  exit 1
+fi
