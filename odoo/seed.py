@@ -5,6 +5,7 @@ import os
 # 7.4 회사 설정: 국가(KR)와 한국어는 reset.sh의 db init에서 이미 정했다
 company = env.company
 company.name = "세움테크"
+company.account_price_include = "tax_excluded"  # 한국 회계 설정 기본값은 부가세 포함. 7장 단가는 부가세 별도다.
 env["res.lang"]._activate_lang("en_US")  # Global Tech Co.용 영어
 
 env.cr.commit()
@@ -69,3 +70,54 @@ for name, alias, pricelist, lang in customers:
 
 env.cr.commit()
 print(f"[seed] 가격표 {len(general | silver | gold)}개, 고객 {len(customers)}곳")
+
+# 최소 주문 수량은 Odoo 표준 필드가 없어 사용자 정의 필드(x_ 접두사)로 만든다
+env["ir.model.fields"].create({
+    "model_id": env.ref("product.model_product_template").id,
+    "name": "x_min_order_qty",
+    "field_description": "최소 주문 수량",
+    "ttype": "integer",
+})
+
+# 재고가 부족하면 제조 지시서가 생기도록 주문 생산(MTO, 기본은 꺼져 있음) + 제조 경로를 쓴다
+mto = env.ref("stock.route_warehouse0_mto")
+mto.active = True
+# 기본은 "항상 주문 수량 전부 생산". 고객 출고 규칙을 "재고 먼저, 모자란 만큼만 생산"으로 바꾼다.
+mto.rule_ids.filtered(lambda r: r.location_dest_id.usage == "customer").procure_method = "mts_else_mto"
+routes = [(6, 0, [mto.id, env.ref("mrp.route_warehouse0_manufacture").id])]
+stock_location = env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1).lot_stock_id
+
+# 7.1 제품과 재고: (코드, 제품명, 단가, 재고, 생산 기간(일), 최소 주문 수량)
+products = [
+    ("TS-100", "일반형 온도센서", 8000, 1200, 5, 50),
+    ("TS-200", "산업용 온도센서", 12000, 320, 7, 100),
+    ("TS-300", "고온용 온도센서", 25000, 80, 14, 20),
+    ("PS-100", "저압 압력센서", 18000, 450, 7, 50),
+    ("PS-200", "고압 방폭 압력센서", 45000, 0, 21, 10),
+    ("HS-100", "온습도 센서", 15000, 600, 7, 50),
+    ("GW-10", "IoT 게이트웨이", 120000, 35, 10, 1),
+    ("CB-05", "전용 케이블 5m", 3000, 5000, 3, 100),
+]
+for code, name, price, qty, lead_days, min_qty in products:
+    product = env["product.template"].create({
+        "default_code": code, "name": name, "list_price": price,
+        "type": "consu", "is_storable": True,
+        "x_min_order_qty": min_qty, "route_ids": routes,
+    })
+    # 생산 기간은 Odoo 19에서 제품이 아니라 BoM에 들어간다. 부품은 넣지 않는다.
+    env["mrp.bom"].create({"product_tmpl_id": product.id, "product_qty": 1, "produce_delay": lead_days})
+    if qty:  # 재고 조정으로 현재고를 넣는다
+        env["stock.quant"].with_context(inventory_mode=True).create({
+            "product_id": product.product_variant_id.id,
+            "location_id": stock_location.id,
+            "inventory_quantity": qty,
+        }).action_apply_inventory()
+
+# 단종품: 조회는 되지만 판매할 수 없게 둔다. BoM과 재고는 없다. 대체품 안내는 RAG 문서가 맡는다.
+env["product.template"].create({
+    "default_code": "TS-150", "name": "구형 온도센서 (단종)", "list_price": 0,
+    "type": "consu", "is_storable": True, "sale_ok": False,
+})
+
+env.cr.commit()
+print(f"[seed] 제품 {len(products)}개 + 단종품 1개, BoM {env['mrp.bom'].search_count([])}개")
