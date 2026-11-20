@@ -1,0 +1,32 @@
+[
+  {
+    "id": "H01", "sender_alias": "hansung", "sender_name": "한성정밀 구매팀 장예린",
+    "received_at": "2026-12-01T09:30:00+09:00",
+    "subject": "일반형 온도센서 대량 구매 건",
+    "body": "안녕하세요, 한성정밀 구매팀 장예린입니다.\n\n신규 가공 라인 6개에 들어갈 TS-100을 일괄 구매하려 합니다.\n수량은 총 1,000개이고, 견적서 회신 부탁드립니다.\n\n장예린 드림"
+  },
+  {
+    "id": "H02", "sender_alias": "globaltech", "sender_name": "Sarah Kim, Global Tech Co.",
+    "received_at": "2026-12-01T11:50:00+09:00",
+    "subject": "Question on TS-300 specifications",
+    "body": "Hi,\n\nOne of our customers is asking about the TS-300.\nCould you tell me the maximum temperature it can measure and what output signal it uses?\n\nThanks,\nSarah Kim\nGlobal Tech Co."
+  },
+  {
+    "id": "H03", "sender_alias": "mirae", "sender_name": "미래에너지 구매팀 문태호",
+    "received_at": "2026-12-01T13:15:00+09:00",
+    "subject": "PS-100 구매 견적과 가격 협의",
+    "body": "세움테크 영업 담당자님,\n\n미래에너지 구매팀 문태호입니다.\n저압 압력센서 PS-100 500개 견적을 요청드립니다.\n장기 공급 계약을 염두에 두고 있어서, 기존 단가에서 5% 추가 할인을 받을 수 있는지도 함께 검토해 주세요.\n\n문태호"
+  },
+  {
+    "id": "H04", "sender_alias": "dongbang", "sender_name": "동방식품 시설팀 박준영",
+    "received_at": "2026-12-01T14:55:00+09:00",
+    "subject": "케이블 재고 있나요?",
+    "body": "박준영입니다.\n\n전용 케이블 CB-05가 2,000개 정도 필요한데, 다음 주 수요일까지 받을 수 있을지 재고 확인 부탁드립니다.\n\n박준영"
+  },
+  {
+    "id": "H05", "sender_alias": "seoulmetal", "sender_name": "서울금속 생산관리팀 김태연",
+    "received_at": "2026-12-01T16:30:00+09:00",
+    "subject": "게이트웨이 도입 문의",
+    "body": "안녕하세요, 서울금속 생산관리팀 김태연입니다. 귀사와는 처음 연락드립니다.\n\n공장 설비 모니터링을 위해 GW-10 게이트웨이 3대 견적을 받고 싶습니다.\n그리고 GW-10이 LTE로도 데이터 전송이 가능한지 궁금합니다.\n\n김태연 드림"
+  }
+]

@@ -1,0 +1,50 @@
+"""LLM 호출은 이 파일에서만 한다 (CLAUDE.md 6장). 다른 LLM으로 바꿀 때 이 파일만 고친다.
+
+LLM의 답은 항상 정해진 형식(Pydantic 스키마)으로 받는다.
+형식이 틀리면 다시 묻고, 그래도 틀리면 LLMError를 올려 호출한 쪽이 사람 확인으로 넘기게 한다.
+"""
+import logging
+import os
+import time
+
+from dotenv import load_dotenv
+from google import genai
+from google.genai import errors, types
+from pydantic import BaseModel, ValidationError
+
+load_dotenv()
+# 3일차 측정: flash-lite 0.7초, flash 30초(오래 생각함). 정확도가 모자라면 "gemini-3.5-flash"로 올린다.
+MODEL = "gemini-3.5-flash-lite"
+MAX_TRIES = 3
+RETRY_CODES = {429, 500, 503}  # 요청 한도 초과, 서버 오류, 서버 바쁨 → 잠시 뒤 다시 시도
+
+_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+log = logging.getLogger(__name__)
+
+
+class LLMError(Exception):
+    """여러 번 시도해도 형식에 맞는 답을 못 받았을 때."""
+
+
+def generate(system, prompt, schema):
+    """system 지시와 prompt를 보내고, schema(Pydantic 모델) 형식의 답을 객체로 돌려준다."""
+    config = types.GenerateContentConfig(
+        system_instruction=system,
+        response_mime_type="application/json",
+        response_schema=schema,  # Gemini가 이 형식의 JSON만 만들도록 강제한다
+        temperature=0,           # 같은 메일에는 같은 답이 나오게 (평가를 반복할 수 있도록)
+    )
+    for attempt in range(1, MAX_TRIES + 1):
+        try:
+            response = _client.models.generate_content(model=MODEL, contents=prompt, config=config)
+            usage = response.usage_metadata
+            log.info("LLM %s 토큰 입력 %s / 출력 %s", MODEL, usage.prompt_token_count, usage.candidates_token_count)
+            return schema.model_validate_json(response.text)  # 형식 검사. 틀리면 ValidationError
+        except ValidationError as e:
+            log.warning("LLM 답 형식 오류 (%s/%s): %s", attempt, MAX_TRIES, e.errors()[:2])
+        except errors.APIError as e:
+            if e.code not in RETRY_CODES:
+                raise LLMError(f"LLM 호출 실패 {e.code}: {e.message}") from e
+            log.warning("LLM 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
+            time.sleep(10 * attempt)
+    raise LLMError(f"{MAX_TRIES}번 시도했지만 형식에 맞는 답을 받지 못했다")

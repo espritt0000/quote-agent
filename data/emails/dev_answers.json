@@ -1,0 +1,22 @@
+[
+  {"id": "E01", "types": ["견적"], "company": "동방식품", "items": [{"code": "TS-100", "quantity": 200}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E02", "types": ["견적"], "company": "미래에너지", "items": [{"code": "TS-300", "quantity": 50}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E03", "types": ["견적"], "company": "한성정밀", "items": [{"code": "PS-100", "quantity": 300}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E04", "types": ["견적"], "company": "동방식품", "items": [{"code": "HS-100", "quantity": 50}, {"code": "GW-10", "quantity": 5}, {"code": "CB-05", "quantity": 100}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E05", "types": ["견적"], "company": "미래에너지", "items": [{"code": "TS-200", "quantity": 1000}, {"code": "GW-10", "quantity": 20}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E06", "types": ["견적"], "company": "대한물산", "items": [{"code": "PS-100", "quantity": 100}, {"code": "CB-05", "quantity": 30}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E07", "types": ["견적", "기술 문의"], "company": "대한물산", "items": [{"code": "TS-200", "quantity": 500}], "desired_date": "2027-01-15", "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E08", "types": ["견적", "기술 문의"], "company": "동방식품", "items": [{"code": "TS-100", "quantity": 300}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E09", "types": ["기술 문의"], "company": "한성정밀", "items": [{"code": "PS-100", "quantity": null}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E10", "types": ["기술 문의"], "company": "미래에너지", "items": [{"code": "PS-200", "quantity": null}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E11", "types": ["기술 문의"], "company": "동방식품", "items": [{"code": "GW-10", "quantity": null}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E12", "types": ["기술 문의"], "company": "대한물산", "items": [{"code": "TS-200", "quantity": null}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E13", "types": ["납기·재고"], "company": "미래에너지", "items": [{"code": "PS-200", "quantity": 10}], "desired_date": "2026-12-11", "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E14", "types": ["납기·재고"], "company": "한성정밀", "items": [{"code": "TS-300", "quantity": 100}], "desired_date": "2026-12-31", "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E15", "types": ["견적"], "company": "동방식품", "items": [{"code": "TS-300", "quantity": null}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E16", "types": ["견적", "할인 요청"], "company": "한성정밀", "items": [{"code": "HS-100", "quantity": 200}], "desired_date": null, "has_question": false, "discount_request": true, "language": "ko"},
+  {"id": "E17", "types": ["견적"], "company": "대한물산", "items": [{"code": "TS-150", "quantity": 100}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "E18", "types": ["견적"], "company": "그린팜", "items": [{"code": "HS-100", "quantity": 100}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"},
+  {"id": "E19", "types": ["견적"], "company": "Global Tech Co.", "items": [{"code": "TS-200", "quantity": 400}], "desired_date": null, "has_question": false, "discount_request": false, "language": "en"},
+  {"id": "E20", "types": ["클레임"], "company": "대한물산", "items": [{"code": "TS-200", "quantity": 10}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"}
+]

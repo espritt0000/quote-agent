@@ -44,9 +44,11 @@ def _text_body(msg):
 
 def _parse(uid, raw):
     msg = email.message_from_bytes(raw)
+    from_name, from_addr = parseaddr(_decode(msg["From"]))
     return {
         "uid": uid,
-        "from": parseaddr(msg["From"])[1].lower(),
+        "from": from_addr.lower(),  # 고객 확인(Odoo)용
+        "from_name": from_name,     # LLM에는 주소 대신 이름만 보낸다
         "subject": _decode(msg["Subject"]),
         "date": parsedate_to_datetime(msg["Date"]),  # 납기 판단의 기준일 (요구사항 6장)
         "body": _text_body(msg),
