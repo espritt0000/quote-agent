@@ -1,0 +1,123 @@
+# Odoo 샘플 데이터 (docs/requirements.md 7장). reset.sh가 `odoo shell`에 넣어 실행한다.
+# odoo shell 안에서는 `env`가 미리 준비돼 있어 Odoo 모델을 바로 쓸 수 있다.
+import os
+
+# 7.4 회사 설정: 국가(KR)와 한국어는 reset.sh의 db init에서 이미 정했다
+company = env.company
+company.name = "세움테크"
+company.account_price_include = "tax_excluded"  # 한국 회계 설정 기본값은 부가세 포함. 7장 단가는 부가세 별도다.
+env["res.lang"]._activate_lang("en_US")  # Global Tech Co.용 영어
+
+env.cr.commit()
+print(f"[seed] 회사: {company.name}, 국가 {company.country_id.code}, 통화 {company.currency_id.name}")
+
+# 가격표 기능과 견적서 줄의 할인율 표시를 켠다
+env["res.config.settings"].create({
+    "group_product_pricelist": True,
+    "group_discount_per_so_line": True,
+}).execute()
+
+
+# 6장 할인표: {수량 이상: 할인율%}. 할인은 견적서 한 줄의 수량 기준이다.
+def make_pricelist(pricelist, discounts):
+    pricelist.write({
+        "currency_id": company.currency_id.id,
+        "item_ids": [(5, 0, 0)] + [  # 기존 규칙을 지우고 새로 넣는다
+            (0, 0, {"applied_on": "3_global", "compute_price": "percentage",
+                    "min_quantity": qty, "percent_price": pct})
+            for qty, pct in discounts.items()
+        ],
+    })
+    return pricelist
+
+
+# 신규 고객은 순서(sequence)가 가장 앞인 가격표를 자동으로 받는다 → "일반"을 맨 앞에 둔다.
+# 가격표 기능을 켤 때 Odoo가 만든 기본 가격표가 있으면 그것을 쓴다.
+Pricelist = env["product.pricelist"]
+general = Pricelist.search([("company_id", "in", [company.id, False])], limit=1) or Pricelist.create({"name": "일반"})
+general.write({"name": "일반", "sequence": 1})
+make_pricelist(general, {1000: 3})
+silver = make_pricelist(Pricelist.create({"name": "Silver", "sequence": 10}), {300: 5, 1000: 8})
+gold = make_pricelist(Pricelist.create({"name": "Gold", "sequence": 20}), {300: 8, 1000: 12})
+
+# 결제 조건: 기존 고객은 월말 정산, 신규 고객은 선결제(Odoo 기본 "즉시 결제")
+month_end = env["account.payment.term"].create({
+    "name": "월말 정산",
+    "line_ids": [(0, 0, {"value": "percent", "value_amount": 100,
+                         "delay_type": "days_after_end_of_month", "nb_days": 0})],
+})
+env.ref("account.account_payment_term_immediate").name = "선결제"
+
+# 7.3 고객사. 이메일은 내 Gmail의 + 별칭이라 모든 메일이 내 메일함으로만 온다.
+# 그린팜은 신규 고객 시나리오(E18)라 넣지 않는다.
+gmail_user, gmail_domain = os.environ["GMAIL_ADDRESS"].split("@")
+customers = [
+    ("대한물산", "daehan", gold, "ko_KR"),
+    ("미래에너지", "mirae", gold, "ko_KR"),
+    ("한성정밀", "hansung", silver, "ko_KR"),
+    ("동방식품", "dongbang", general, "ko_KR"),
+    ("Global Tech Co.", "globaltech", silver, "en_US"),
+]
+for name, alias, pricelist, lang in customers:
+    env["res.partner"].create({
+        "name": name,
+        "is_company": True,
+        "email": f"{gmail_user}+{alias}@{gmail_domain}",
+        "lang": lang,
+        "property_product_pricelist": pricelist.id,
+        "property_payment_term_id": month_end.id,
+    })
+
+env.cr.commit()
+print(f"[seed] 가격표 {len(general | silver | gold)}개, 고객 {len(customers)}곳")
+
+# 최소 주문 수량은 Odoo 표준 필드가 없어 사용자 정의 필드(x_ 접두사)로 만든다
+env["ir.model.fields"].create({
+    "model_id": env.ref("product.model_product_template").id,
+    "name": "x_min_order_qty",
+    "field_description": "최소 주문 수량",
+    "ttype": "integer",
+})
+
+# 재고가 부족하면 제조 지시서가 생기도록 주문 생산(MTO, 기본은 꺼져 있음) + 제조 경로를 쓴다
+mto = env.ref("stock.route_warehouse0_mto")
+mto.active = True
+# 기본은 "항상 주문 수량 전부 생산". 고객 출고 규칙을 "재고 먼저, 모자란 만큼만 생산"으로 바꾼다.
+mto.rule_ids.filtered(lambda r: r.location_dest_id.usage == "customer").procure_method = "mts_else_mto"
+routes = [(6, 0, [mto.id, env.ref("mrp.route_warehouse0_manufacture").id])]
+stock_location = env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1).lot_stock_id
+
+# 7.1 제품과 재고: (코드, 제품명, 단가, 재고, 생산 기간(일), 최소 주문 수량)
+products = [
+    ("TS-100", "일반형 온도센서", 8000, 1200, 5, 50),
+    ("TS-200", "산업용 온도센서", 12000, 320, 7, 100),
+    ("TS-300", "고온용 온도센서", 25000, 80, 14, 20),
+    ("PS-100", "저압 압력센서", 18000, 450, 7, 50),
+    ("PS-200", "고압 방폭 압력센서", 45000, 0, 21, 10),
+    ("HS-100", "온습도 센서", 15000, 600, 7, 50),
+    ("GW-10", "IoT 게이트웨이", 120000, 35, 10, 1),
+    ("CB-05", "전용 케이블 5m", 3000, 5000, 3, 100),
+]
+for code, name, price, qty, lead_days, min_qty in products:
+    product = env["product.template"].create({
+        "default_code": code, "name": name, "list_price": price,
+        "type": "consu", "is_storable": True,
+        "x_min_order_qty": min_qty, "route_ids": routes,
+    })
+    # 생산 기간은 Odoo 19에서 제품이 아니라 BoM에 들어간다. 부품은 넣지 않는다.
+    env["mrp.bom"].create({"product_tmpl_id": product.id, "product_qty": 1, "produce_delay": lead_days})
+    if qty:  # 재고 조정으로 현재고를 넣는다
+        env["stock.quant"].with_context(inventory_mode=True).create({
+            "product_id": product.product_variant_id.id,
+            "location_id": stock_location.id,
+            "inventory_quantity": qty,
+        }).action_apply_inventory()
+
+# 단종품: 조회는 되지만 판매할 수 없게 둔다. BoM과 재고는 없다. 대체품 안내는 RAG 문서가 맡는다.
+env["product.template"].create({
+    "default_code": "TS-150", "name": "구형 온도센서 (단종)", "list_price": 0,
+    "type": "consu", "is_storable": True, "sale_ok": False,
+})
+
+env.cr.commit()
+print(f"[seed] 제품 {len(products)}개 + 단종품 1개, BoM {env['mrp.bom'].search_count([])}개")
