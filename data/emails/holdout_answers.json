@@ -1,0 +1,7 @@
+[
+  {"id": "H01", "types": ["견적"], "company": "한성정밀", "items": [{"code": "TS-100", "quantity": 1000}], "desired_date": null, "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "H02", "types": ["기술 문의"], "company": "Global Tech Co.", "items": [{"code": "TS-300", "quantity": null}], "desired_date": null, "has_question": true, "discount_request": false, "language": "en"},
+  {"id": "H03", "types": ["견적", "할인 요청"], "company": "미래에너지", "items": [{"code": "PS-100", "quantity": 500}], "desired_date": null, "has_question": false, "discount_request": true, "language": "ko"},
+  {"id": "H04", "types": ["납기·재고"], "company": "동방식품", "items": [{"code": "CB-05", "quantity": 2000}], "desired_date": "2026-12-09", "has_question": false, "discount_request": false, "language": "ko"},
+  {"id": "H05", "types": ["견적", "기술 문의"], "company": "서울금속", "items": [{"code": "GW-10", "quantity": 3}], "desired_date": null, "has_question": true, "discount_request": false, "language": "ko"}
+]
