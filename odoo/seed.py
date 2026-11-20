@@ -122,6 +122,26 @@ env["product.template"].create({
 env.cr.commit()
 print(f"[seed] 제품 {len(products)}개 + 단종품 1개, BoM {env['mrp.bom'].search_count([])}개")
 
+# 7.4 메일 발송: Odoo가 Gmail SMTP로 보낸다. 받는 주소는 모두 내 Gmail의 + 별칭이다.
+gmail = os.environ["GMAIL_ADDRESS"]
+env["ir.mail_server"].create({
+    "name": "Gmail",
+    "smtp_host": "smtp.gmail.com", "smtp_port": 587, "smtp_encryption": "starttls_strict",
+    "smtp_authentication": "login", "smtp_user": gmail,
+    "smtp_pass": os.environ["GMAIL_APP_PASSWORD"].replace(" ", ""),
+    "from_filter": gmail,  # Gmail은 로그인한 주소로만 보낼 수 있다
+})
+# 보내는 사람 주소를 Gmail 주소로 맞춘다 (다르면 Gmail이 바꾸거나 거부한다)
+company.email = gmail
+env.ref("base.user_admin").email = gmail
+ICP = env["ir.config_parameter"]
+ICP.set_param("mail.default.from", gmail)
+# 견적서 메일의 고객 포털 링크 주소. 고정하지 않으면 처음 접속한 주소로 바뀐다.
+ICP.set_param("web.base.url", "http://localhost:8069")
+ICP.set_param("web.base.url.freeze", "True")
+env.cr.commit()
+print("[seed] 메일 서버: Gmail SMTP, 포털 주소 http://localhost:8069")
+
 # 에이전트가 JSON-2 API에 쓸 API 키. DB를 새로 만들 때마다 바뀌므로 reset.sh가 이 줄을 .env에 넣는다.
 # shortcut: 관리자 키라 모든 권한이 있다. 외부에 배포할 때는 권한을 줄인 전용 사용자로 바꾼다.
 admin = env.ref("base.user_admin")
