@@ -4,13 +4,14 @@
 테스트 메일의 내용이나 정답은 여기에 넣지 않는다 (과적합 방지, CLAUDE.md 6장).
 """
 import logging
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 from agent.llm import generate
 from agent.schemas import Extraction
 
 log = logging.getLogger(__name__)
 WEEKDAYS = "월화수목금토일"
+KST = timezone(timedelta(hours=9))  # 한국은 서머타임이 없어 +9시간 고정
 
 SYSTEM = """너는 산업용 센서 제조사 세움테크 영업팀의 메일 분류 도우미다.
 고객 메일을 읽고 정해진 형식으로 분류하고 정보를 뽑는다.
@@ -49,8 +50,8 @@ def calendar(date):
 
 def extract(mail):
     """mail: {"from_name", "subject", "date"(datetime), "body"} → Extraction"""
-    date = mail["date"]
-    prompt = (f"수신일: {_day(date)}\n{calendar(date)}\n"
+    date = mail["date"].astimezone(KST)  # 메일 날짜는 보낸 나라 시간이다. 기준일은 한국 수신일로 맞춘다.
+    prompt =(f"수신일: {_day(date)}\n{calendar(date)}\n"
               f"보낸 사람: {mail['from_name']}\n"
               f"제목: {mail['subject']}\n\n"
               f"{mail['body']}")
