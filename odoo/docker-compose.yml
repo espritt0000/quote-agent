@@ -1,0 +1,23 @@
+# shortcut: env_file로 .env 전체가 컨테이너에 들어감, 외부 서버에 배포할 때 필요한 변수만 넘기도록 바꾼다
+services:
+  db:
+    image: postgres:17
+    env_file: ../.env          # POSTGRES_USER, POSTGRES_PASSWORD
+    environment:
+      POSTGRES_DB: postgres
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:19.0
+    depends_on:
+      - db
+    env_file: ../.env          # 이미지가 POSTGRES_USER/PASSWORD로 DB에 접속한다
+    ports:
+      - "127.0.0.1:8069:8069"  # 내 컴퓨터에서만 접속 (DB 관리 화면 보호)
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:
