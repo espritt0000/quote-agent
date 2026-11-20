@@ -55,8 +55,7 @@ def get_product(code):
     found = call("product.product", "search_read",
                  domain=[("default_code", "=", code)],
                  fields=["name", "list_price", "qty_available", "virtual_available",
-                         "x_min_order_qty", "sale_ok", "bom_ids"],
-                 context={"active_test": False})  # 단종품도 찾는다
+                         "x_min_order_qty", "sale_ok", "bom_ids"])
     if not found:
         return None
     p = found[0]

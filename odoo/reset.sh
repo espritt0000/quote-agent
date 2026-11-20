@@ -27,5 +27,9 @@ if [ -s "$key_file" ]; then
   [ -z "$(tail -c1 ../.env)" ] || echo >> ../.env  # 마지막 줄에 줄바꿈이 없으면 붙여 준다
   cat "$key_file" >> ../.env
   echo "[reset] .env의 ODOO_API_KEY를 새 키로 바꿨다"
+  rm -f "$key_file"
+else
+  rm -f "$key_file"
+  echo "[reset] API 키를 받지 못했다. .env에는 옛 DB의 키가 남아 있다" >&2
+  exit 1
 fi
-rm -f "$key_file"
