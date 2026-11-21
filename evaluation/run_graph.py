@@ -24,10 +24,15 @@ def to_mail(raw):
             "subject": raw["subject"], "date": datetime.fromisoformat(raw["received_at"]), "body": raw["body"]}
 
 
+def load_mails():
+    """테스트 메일 ID → 메일 JSON. 정답표는 읽지 않는다."""
+    return {m["id"]: m for split in ("dev", "attack")
+            for m in json.loads((DATA / f"{split}_emails.json").read_text(encoding="utf-8"))}
+
+
 def main(ids):
     logging.basicConfig(level=logging.INFO, format="  %(name)s: %(message)s")
-    mails = {m["id"]: m for split in ("dev", "attack")
-             for m in json.loads((DATA / f"{split}_emails.json").read_text(encoding="utf-8"))}
+    mails = load_mails()
     graph = build(open_checkpointer())
     for mail_id in ids:
         print(f"\n===== {mail_id} {mails[mail_id]['subject']}")
