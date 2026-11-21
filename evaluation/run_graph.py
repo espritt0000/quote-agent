@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from agent.graph import build
+from agent.graph import build, open_checkpointer
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "emails"
 REQUEST_GAP = 4  # 초. 무료 등급은 분당 15회라 4초 간격이면 넘지 않는다
@@ -28,10 +28,11 @@ def main(ids):
     logging.basicConfig(level=logging.INFO, format="  %(name)s: %(message)s")
     mails = {m["id"]: m for split in ("dev", "attack")
              for m in json.loads((DATA / f"{split}_emails.json").read_text(encoding="utf-8"))}
-    graph = build()
+    graph = build(open_checkpointer())
     for mail_id in ids:
         print(f"\n===== {mail_id} {mails[mail_id]['subject']}")
-        state = graph.invoke({"mail": to_mail(mails[mail_id])})
+        thread_id = f"{mail_id}-{datetime.now():%m%d-%H%M%S}"  # 실행마다 새 thread. 같은 thread면 이전 상태에 이어진다
+        state = graph.invoke({"mail": to_mail(mails[mail_id])}, {"configurable": {"thread_id": thread_id}})
         ext = state["extraction"]
         print(f"유형 {[t.value for t in ext.types]}, 품목 {[(i.code, i.quantity) for i in ext.items]}")
         if "customer" in state:
@@ -39,6 +40,15 @@ def main(ids):
                   f"사람 확인 이유 {state['review_reasons'] or '없음'}")
         for a in state.get("answers", []):
             print(f"Q {a.question}\nA {a.answer}\n  근거 {a.sources}, 기술팀 확인 {a.needs_tech_check}")
+        if "quote" in state:
+            q = state["quote"]
+            print(f"견적서 {q['name']} 공급가 {q['untaxed']:,.0f}원, 승인 이유 {state['approval_reasons'] or '없음'}")
+        if "reply" in state:
+            print(f"회신 제목: {state['reply'].subject}\n{state['reply'].body}")
+        if "opportunity_id" in state:
+            print(f"발송 완료, 영업 기회 {state['opportunity_id']}")
+        if "__interrupt__" in state:
+            print(f"승인 대기 → python -m agent.approve {thread_id} yes|no")
         time.sleep(REQUEST_GAP)
 
 
