@@ -63,6 +63,7 @@ def get_product(code):
     if p["bom_ids"]:  # 생산 기간은 BoM에 있다. 단종품은 BoM이 없다.
         lead_days = call("mrp.bom", "read", ids=p["bom_ids"][:1], fields=["produce_delay"])[0]["produce_delay"]
     return {
+        "id": p["id"],
         "code": code,
         "name": p["name"],
         "price": p["list_price"],
@@ -72,6 +73,46 @@ def get_product(code):
         "lead_days": lead_days,
         "sellable": p["sale_ok"],               # 단종품은 False
     }
+
+
+def create_quote(customer_id, lines):
+    """견적서 초안(sale.order, 상태 draft)을 만든다. lines는 [(제품 id, 수량)].
+
+    단가·할인·세금은 넣지 않는다. Odoo가 고객의 가격표로 계산한다 (CLAUDE.md 3장).
+    """
+    quote_id = call("sale.order", "create", vals_list=[{
+        "partner_id": customer_id,
+        "order_line": [(0, 0, {"product_id": pid, "product_uom_qty": qty}) for pid, qty in lines],
+    }])[0]
+    q = call("sale.order", "read", ids=[quote_id], fields=["name", "amount_untaxed", "amount_tax", "amount_total"])[0]
+    return {"id": quote_id, "name": q["name"], "untaxed": q["amount_untaxed"],
+            "tax": q["amount_tax"], "total": q["amount_total"]}
+
+
+def send_quote(quote_id, subject, body_html):
+    """견적서를 고객에게 메일로 보낸다. 화면의 '보내기' 버튼과 같은 경로(action_quotation_send)를 따른다.
+
+    견적서 PDF와 포털 링크는 Odoo 견적 템플릿과 메일 레이아웃이 붙이고, 제목과 본문만 우리가 넣는다.
+    mark_so_as_sent로 상태가 draft → sent(보냄)가 된다. Confirm(판매주문 전환)은 하지 않는다.
+    """
+    template_id = call("ir.model.data", "search_read", fields=["res_id"],
+                       domain=[("module", "=", "sale"), ("name", "=", "email_template_edi_sale")])[0]["res_id"]
+    context = {"default_model": "sale.order", "default_res_ids": [quote_id], "default_composition_mode": "comment",
+               "default_email_layout_xmlid": "mail.mail_notification_layout_with_responsible_signature",
+               "default_template_id": template_id, "force_email": True, "mark_so_as_sent": True}
+    composer = call("mail.compose.message", "create", vals_list=[{"subject": subject, "body": body_html}],
+                    context=context)
+    call("mail.compose.message", "action_send_mail", ids=composer, context=context)
+
+
+def record_opportunity(quote, customer_id):
+    """CRM에 영업 기회를 만들고 견적서에 연결한다. 예상 매출은 Odoo가 계산한 공급가."""
+    lead_id = call("crm.lead", "create", vals_list=[{
+        "name": f"{quote['name']} 견적", "type": "opportunity",
+        "partner_id": customer_id, "expected_revenue": quote["untaxed"],
+    }])[0]
+    call("sale.order", "write", ids=[quote["id"]], vals={"opportunity_id": lead_id})
+    return lead_id
 
 
 if __name__ == "__main__":
@@ -87,4 +128,12 @@ if __name__ == "__main__":
     assert (ts200["price"], ts200["available"], ts200["lead_days"], ts200["min_order_qty"]) == (12000, 320, 7, 100)
     assert get_product("TS-150")["sellable"] is False  # 단종품
     assert get_product("XX-999") is None
+
+    quote = create_quote(daehan["id"], [(ts200["id"], 400)])  # Gold 가격표 300개 이상 8% → 12,000×400×0.92
+    print("견적서:", quote)
+    assert quote["untaxed"] == 4416000 and quote["tax"] == 441600
+
+    lead_id = record_opportunity(quote, daehan["id"])
+    assert call("sale.order", "read", ids=[quote["id"]], fields=["opportunity_id"])[0]["opportunity_id"][0] == lead_id
+    # send_quote는 실제 메일이 나가서 여기서 부르지 않는다. 그래프 실행(run_graph)으로 확인한다
     print("erp_client 확인 통과")

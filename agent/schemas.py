@@ -48,3 +48,8 @@ class Answer(BaseModel):
 
 class Answers(BaseModel):
     answers: list[Answer] = Field(description="질문마다 하나씩")
+
+
+class Reply(BaseModel):
+    subject: str = Field(description="회신 메일 제목. 고객 언어로 쓴다")
+    body: str = Field(description="회신 메일 본문(일반 텍스트). 고객 언어로 쓴다")
