@@ -1,11 +1,13 @@
-"""메일 한 통의 처리 흐름 (LangGraph). 요구사항 5장 흐름도의 앞부분이다.
+"""메일 한 통의 처리 흐름 (LangGraph). 요구사항 4장 업무 흐름.
 
-    분류·추출 ─┬─ 클레임 → 끝 (품질팀 전달은 8일차)
-               └─ 조회·검증 ─(질문 있으면 답변)─┬─ 견적 문의이고 사람 확인 이유 없음 → 견적
-                                                 └─ 그 밖 → 끝
-    견적 → 회신 작성·검사 ─┬─ 승인 이유 있음 → 승인(멈춤) ─┬─ 승인 → 발송·CRM 기록 → 끝
-                            │                               └─ 반려 → 끝 (담당자가 Odoo에서 고친다)
-                            └─ 승인 이유 없음 → 발송·CRM 기록 → 끝
+    분류·추출 → 조회·검증 ─(신규 고객이면 등록)─(질문·단종품·클레임이면 문서 검색·답변)─┐
+      ┌──────────────────────────────────────────────────────────────────────────────┘
+      ├─ 견적 문의이고 사람 확인 이유 없고 견적할 품목 있음 → 견적 ─┐
+      └─ 그 밖 (기술 문의만, 납기만, 수량 누락, 단종품, 클레임 등) ───┴→ 회신 작성·검사
+    회신 ─┬─ 승인 이유 있음 → 승인(멈춤) ─┬─ 승인 → 발송 → 끝
+          │                               └─ 반려 → 끝 (담당자가 Odoo에서 고친다)
+          └─ 승인 이유 없음 → 발송 → 끝   (견적서가 있으면 견적서 발송·CRM 기록, 없으면 메일만)
+사람 확인 이유(review_reasons)가 있으면 견적서를 만들지 않고, 회신은 승인을 거친다.
 """
 import sqlite3
 from pathlib import Path
@@ -19,6 +21,7 @@ from agent.nodes.answer import answer
 from agent.nodes.extract import extract
 from agent.nodes.lookup import lookup
 from agent.nodes.quote import approve, quote
+from agent.nodes.register import register
 from agent.nodes.reply import reply
 from agent.nodes.send import send
 from agent.schemas import Answer, Extraction, InquiryType, Reply
@@ -32,9 +35,11 @@ class State(TypedDict, total=False):
     """노드들이 함께 보는 메모장. 각 노드는 자기가 채운 칸만 돌려준다."""
     mail: dict                 # mail_client가 주는 형식: from, from_name, subject, date, body
     extraction: Extraction
-    customer: dict | None      # None이면 신규 고객
+    customer: dict | None      # None이면 신규 고객 → register가 등록
     products: dict             # 제품 코드 → Odoo 조회 결과
-    review_reasons: list[str]  # 비어 있지 않으면 사람 확인
+    review_reasons: list[str]  # 비어 있지 않으면 견적서를 만들지 않고 회신은 승인
+    quote_items: list          # 견적서에 넣을 (제품 id, 수량). lookup이 검증해 고른다
+    notices: list[str]         # 회신에 넣을 안내 (납기, 최소 주문 수량, 결제 조건, 문서 근거)
     answers: list[Answer]
     quote: dict                # Odoo 견적서: id, name, untaxed, tax, total
     approval_reasons: list[str]
@@ -43,17 +48,21 @@ class State(TypedDict, total=False):
     opportunity_id: int
 
 
-def after_extract(state):
-    return END if InquiryType.CLAIM in state["extraction"].types else "lookup"
-
-
 def after_lookup(state):
-    return "answer" if state["extraction"].questions else to_quote(state)
+    return "register" if state["customer"] is None else to_answer(state)
+
+
+def to_answer(state):
+    extraction = state["extraction"]
+    discontinued = any(not p["sellable"] for p in state["products"].values())
+    needs_docs = extraction.questions or discontinued or InquiryType.CLAIM in extraction.types
+    return "answer" if needs_docs else to_quote(state)
 
 
 def to_quote(state):
-    can_quote = InquiryType.QUOTE in state["extraction"].types and not state["review_reasons"]
-    return "quote" if can_quote else END
+    can_quote = (InquiryType.QUOTE in state["extraction"].types and not state["review_reasons"]
+                 and state["quote_items"])
+    return "quote" if can_quote else "reply"
 
 
 def after_reply(state):
@@ -75,15 +84,17 @@ def build(checkpointer=None):
     graph = StateGraph(State)
     graph.add_node("extract", lambda state: {"extraction": extract(state["mail"])})
     graph.add_node("lookup", lookup)
+    graph.add_node("register", register)
     graph.add_node("answer", answer)
     graph.add_node("quote", quote)
     graph.add_node("reply", reply)
     graph.add_node("approve", approve)
     graph.add_node("send", send)
     graph.add_edge(START, "extract")
-    graph.add_conditional_edges("extract", after_extract, ["lookup", END])
-    graph.add_conditional_edges("lookup", after_lookup, ["answer", "quote", END])
-    graph.add_conditional_edges("answer", to_quote, ["quote", END])
+    graph.add_edge("extract", "lookup")  # 클레임도 고객을 찾아 접수 확인 회신을 보낸다
+    graph.add_conditional_edges("lookup", after_lookup, ["register", "answer", "quote", "reply"])
+    graph.add_conditional_edges("register", to_answer, ["answer", "quote", "reply"])
+    graph.add_conditional_edges("answer", to_quote, ["quote", "reply"])
     graph.add_edge("quote", "reply")
     graph.add_conditional_edges("reply", after_reply, ["approve", "send"])
     graph.add_conditional_edges("approve", after_approve, ["send", END])
