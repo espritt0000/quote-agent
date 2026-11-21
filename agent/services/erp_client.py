@@ -36,8 +36,10 @@ def find_customer(email):
     found = call("res.partner", "search_read",
                  domain=[("email", "=ilike", email), ("is_company", "=", True)],
                  fields=["name", "email", "lang", "property_product_pricelist", "property_payment_term_id"],
-                 limit=2)
-    if len(found) != 1:  # 0명이면 신규 고객, 2명 이상이면 누구인지 확정할 수 없다
+                 limit=2, context={"lang": "ko_KR"})  # 결제 조건 이름은 번역 필드라 한국어로 읽는다 ("선결제")
+    if len(found) > 1:  # 누구인지 확정할 수 없다. 신규로 보고 또 만들면 중복만 늘어난다 → 사람이 정리
+        raise OdooError(f"같은 메일 주소의 고객사가 {len(found)}곳이다: {email}")
+    if not found:
         return None
     c = found[0]
     return {
@@ -75,6 +77,20 @@ def get_product(code):
     }
 
 
+def register_customer(name, email, lang):
+    """신규 고객사를 만들고 CRM 리드를 남긴다 (요구사항 F04). 가격표는 Odoo가 "일반"을 자동으로 준다.
+
+    결제 조건은 선결제(Odoo 기본 "즉시 결제"의 이름을 seed가 바꾼 것)로 정한다.
+    """
+    prepay_id = call("ir.model.data", "search_read", fields=["res_id"],
+                     domain=[("module", "=", "account"), ("name", "=", "account_payment_term_immediate")])[0]["res_id"]
+    partner_id = call("res.partner", "create", vals_list=[{
+        "name": name, "email": email, "is_company": True, "lang": lang, "property_payment_term_id": prepay_id,
+    }])[0]
+    call("crm.lead", "create", vals_list=[{"name": f"{name} 신규 문의", "type": "lead", "partner_id": partner_id}])
+    return partner_id
+
+
 def create_quote(customer_id, lines):
     """견적서 초안(sale.order, 상태 draft)을 만든다. lines는 [(제품 id, 수량)].
 
@@ -97,11 +113,21 @@ def send_quote(quote_id, subject, body_html):
     """
     template_id = call("ir.model.data", "search_read", fields=["res_id"],
                        domain=[("module", "=", "sale"), ("name", "=", "email_template_edi_sale")])[0]["res_id"]
-    context = {"default_model": "sale.order", "default_res_ids": [quote_id], "default_composition_mode": "comment",
-               "default_email_layout_xmlid": "mail.mail_notification_layout_with_responsible_signature",
-               "default_template_id": template_id, "force_email": True, "mark_so_as_sent": True}
-    composer = call("mail.compose.message", "create", vals_list=[{"subject": subject, "body": body_html}],
-                    context=context)
+    _compose_and_send("sale.order", quote_id, {"subject": subject, "body": body_html}, {
+        "default_email_layout_xmlid": "mail.mail_notification_layout_with_responsible_signature",
+        "default_template_id": template_id, "mark_so_as_sent": True})
+
+
+def send_mail(customer_id, subject, body_html):
+    """견적서 없이 고객에게 메일만 보낸다 (기술 답변, 수량 확인 요청 등). 보낸 메일은 고객 연락처 기록에 남는다."""
+    _compose_and_send("res.partner", customer_id, {"subject": subject, "body": body_html, "partner_ids": [customer_id]}, {})
+
+
+def _compose_and_send(model, res_id, values, context):
+    """Odoo 메일 작성 창을 만들고 보낸다. 화면에서 '보내기'를 누르는 것과 같다."""
+    context = {"default_model": model, "default_res_ids": [res_id], "default_composition_mode": "comment",
+               "force_email": True, **context}
+    composer = call("mail.compose.message", "create", vals_list=[values], context=context)
     call("mail.compose.message", "action_send_mail", ids=composer, context=context)
 
 

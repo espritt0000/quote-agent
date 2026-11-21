@@ -1,11 +1,13 @@
-"""조회·검증 노드: Odoo에서 고객과 제품을 찾고, 사람 확인이 필요한 이유를 모은다 (요구사항 F04, F05).
+"""조회·검증 노드: Odoo에서 고객과 제품을 찾고, 견적할 품목과 회신에 넣을 안내를 정한다 (요구사항 F04, F05, F09).
 
-사람 확인 이유가 하나라도 있으면 견적서를 만들지 않는다. 할인 요청처럼 견적은 만들고
-승인만 받으면 되는 이유는 여기가 아니라 견적 노드(quote.py)가 판단한다.
+- review_reasons: 하나라도 있으면 견적서를 만들지 않고, 회신은 사람 승인을 거친다.
+- quote_items: 견적서에 넣을 (제품 id, 수량). 최소 주문 수량 미달 품목은 빼고 안내만 한다.
+- notices: 회신에 넣을 안내. 납기 계산처럼 숫자가 드는 판단은 여기서 코드가 하고, LLM은 문장만 쓴다.
 
 AI가 뽑은 제품 코드와 수량은 믿지 않고 코드로 다시 확인한다 (프롬프트 인젝션 3단계).
 """
 import logging
+from datetime import date, timedelta
 
 from agent.schemas import InquiryType
 from agent.services.erp_client import find_customer, get_product
@@ -16,9 +18,11 @@ MIN_CONFIDENCE = 0.7  # 이보다 낮으면 사람 확인. 10일차 평가에서
 
 def lookup(state):
     mail, extraction = state["mail"], state["extraction"]
-    customer = find_customer(mail["from"])  # None이면 신규 고객
-    products, reasons = {}, []
+    customer = find_customer(mail["from"])  # None이면 신규 고객 → 다음 노드(register)가 등록
     is_quote = InquiryType.QUOTE in extraction.types
+    tells_delivery = is_quote or InquiryType.DELIVERY in extraction.types
+    desired = _parse_date(extraction.desired_date)
+    products, reasons, quote_items, notices = {}, [], [], []
 
     for item in extraction.items:
         product = get_product(item.code) if item.code else None
@@ -27,53 +31,98 @@ def lookup(state):
                 reasons.append(f"Odoo에 없는 제품: {item.code or item.text}")
             continue
         products[item.code] = product
-        if is_quote and (item.quantity is None or item.quantity <= 0):
+        if not product["sellable"]:
+            if is_quote:
+                reasons.append(f"단종품: {item.code}")  # 대체품 안내는 답변 노드가 문서에서 찾는다
+        elif is_quote and (item.quantity is None or item.quantity <= 0):
             reasons.append(f"수량 누락 또는 잘못됨: {item.code} {item.quantity}")
-        if is_quote and not product["sellable"]:
-            reasons.append(f"단종품: {item.code}")
-        # 임시: 미달 품목을 빼고 안내하는 처리는 8일차. 그 전까지는 잘못된 견적서가 자동 발송되지 않게 멈춘다
-        if is_quote and item.quantity and item.quantity < product["min_order_qty"]:
-            reasons.append(f"최소 주문 수량 미달: {item.code} {item.quantity}개 (최소 {product['min_order_qty']}개)")
+            notices.append(f"{item.code}: 수량이 없어 견적서를 만들지 못함. 필요한 수량을 알려 주시면 견적서를 보내 드림")
+        elif is_quote and item.quantity < product["min_order_qty"]:
+            notices.append(f"{item.code} {item.quantity}개: 최소 주문 수량 {product['min_order_qty']}개보다 적어 "
+                           f"이번 견적에서 제외. {product['min_order_qty']}개부터 주문 가능")
+        else:
+            if is_quote:
+                quote_items.append((product["id"], item.quantity))
+            if tells_delivery and item.quantity:
+                notices.append(delivery_notice(product, item.quantity, mail["date"].date(), desired))
     if is_quote and not extraction.items:
         reasons.append("견적 품목이 없음")
-    if is_quote and customer is None:  # 견적서에는 Odoo 고객이 필요하다. 리드 등록은 8일차
-        reasons.append("신규 고객: Odoo에 없음")
     if extraction.confidence < MIN_CONFIDENCE:
         reasons.append(f"분류 확신 낮음: {extraction.confidence}")
 
-    log.info("조회·검증 → 고객 %s, 제품 %s, 사람 확인 이유 %s",
-             customer and customer["name"], list(products), reasons)
-    return {"customer": customer, "products": products, "review_reasons": reasons}
+    log.info("조회·검증 → 고객 %s, 견적 품목 %s, 사람 확인 이유 %s, 안내 %s",
+             customer and customer["name"], quote_items, reasons, notices)
+    return {"customer": customer, "products": products, "review_reasons": reasons,
+            "quote_items": quote_items, "notices": notices}
+
+
+def delivery_notice(product, quantity, received, desired):
+    """재고와 생산 기간으로 출고 가능일을 계산한다 (요구사항 6장 납기 판단). 기준일은 메일 수신일."""
+    code, stock = product["code"], max(product["available"], 0)  # 예상 재고. 다른 고객에게 약속한 수량은 빠져 있다
+    if stock >= quantity:
+        return f"{code} {quantity}개: 재고가 있어 주문 확정 후 바로 출고 가능"
+    ready = received + timedelta(days=product["lead_days"])  # 생산 기간은 주말 포함 달력 날짜
+    if stock:
+        text = (f"{code} {quantity}개: 재고 {stock:.0f}개는 바로 출고, 나머지 {quantity - stock:.0f}개는 생산 후 "
+                f"{ready} 출고 가능 (원하시면 분할 납품, 아니면 {ready}에 한 번에 출고)")
+    else:
+        text = f"{code} {quantity}개: 재고가 없어 생산 후 {ready} 출고 가능"
+    if desired:
+        text += f". 희망 납기 {desired}에 {'맞출 수 있음' if ready <= desired else '맞추기 어려움'}"
+    return text
+
+
+def _parse_date(text):
+    try:
+        return date.fromisoformat(text) if text else None
+    except ValueError:  # LLM이 뽑은 값이라 형식이 틀릴 수 있다. 틀리면 희망 납기 없이 안내한다
+        return None
 
 
 if __name__ == "__main__":
     # 검증 규칙 확인 (Odoo만 부르고 Gemini는 부르지 않는다). 실행: python -m agent.nodes.lookup
     import os
+    from datetime import datetime
 
     from agent.schemas import Extraction, Item
 
     user, domain = os.environ["GMAIL_ADDRESS"].split("@")
     KNOWN = f"{user}+daehan@{domain}"  # seed의 기존 고객
 
-    def reasons_for(types, items, discount=None, confidence=1.0, sender=KNOWN):
-        extraction = Extraction(types=types, company=None, contact_name=None, items=items, desired_date=None,
+    def run(types, items, discount=None, confidence=1.0, sender=KNOWN, desired=None):
+        extraction = Extraction(types=types, company=None, contact_name=None, items=items, desired_date=desired,
                                 questions=[], discount_request=discount, language="ko", confidence=confidence)
-        return lookup({"mail": {"from": sender}, "extraction": extraction})["review_reasons"]
+        return lookup({"mail": {"from": sender, "date": datetime(2026, 12, 1, 9)}, "extraction": extraction})
 
-    quote, tech = [InquiryType.QUOTE], [InquiryType.TECH]
-    assert reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=500)]) == []
+    def reasons_for(*args, **kwargs):
+        return run(*args, **kwargs)["review_reasons"]
+
+    quote, tech, delivery = [InquiryType.QUOTE], [InquiryType.TECH], [InquiryType.DELIVERY]
+    ts200 = lambda q: [Item(code="TS-200", text="TS-200", quantity=q)]  # noqa: E731
+    assert reasons_for(quote, ts200(500)) == []
     assert "Odoo에 없는 제품" in reasons_for(quote, [Item(code="XX-999", text="XX-999", quantity=10)])[0]
-    assert "수량" in reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=0)])[0]
-    assert "수량" in reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=None)])[0]
+    assert "수량" in reasons_for(quote, ts200(0))[0]
+    assert "수량" in run(quote, ts200(None))["notices"][0]  # 수량을 알려 달라는 안내
     assert reasons_for(quote, []) == ["견적 품목이 없음"]
     assert reasons_for(tech, [Item(code=None, text="온도센서", quantity=None)]) == []  # 기술 문의는 통과
-    assert reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=500)], discount="5%") == []  # 승인은 견적 노드가
+    assert reasons_for(quote, ts200(500), discount="5%") == []  # 할인 승인은 견적 노드가
     assert reasons_for(quote, [Item(code="TS-150", text="TS-150", quantity=100)]) == ["단종품: TS-150"]
-    assert reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=50)]) == \
-        ["최소 주문 수량 미달: TS-200 50개 (최소 100개)"]
-    assert reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=500)],
-                       sender="nobody@example.com") == ["신규 고객: Odoo에 없음"]
-    assert reasons_for(tech, [Item(code="TS-150", text="TS-150", quantity=None)],
-                       sender="nobody@example.com") == []  # 기술 문의만이면 단종품·신규 고객도 통과
-    assert "확신" in reasons_for(quote, [Item(code="TS-200", text="TS-200", quantity=500)], confidence=0.5)[0]
+    assert reasons_for(quote, ts200(500), sender="nobody@example.com") == []  # 신규 고객은 register가 등록
+    assert "확신" in reasons_for(quote, ts200(500), confidence=0.5)[0]
+
+    under = run(quote, ts200(50) + [Item(code="PS-100", text="PS-100", quantity=100)])
+    assert len(under["quote_items"]) == 1 and "최소 주문 수량 100개" in under["notices"][0]  # 미달 품목만 뺀다
+    assert run(tech, ts200(500))["notices"] == []  # 기술 문의만이면 납기 안내 없음
+    assert run(delivery, ts200(10))["quote_items"] == []  # 납기만 물으면 견적서 없이 안내만
+
+    # 납기 계산 (seed: TS-200 예상 재고 320, 생산 7일). Odoo 없이 확인
+    p = {"code": "TS-200", "available": 320, "lead_days": 7}
+    d1 = date(2026, 12, 1)
+    assert delivery_notice(p, 300, d1, None) == "TS-200 300개: 재고가 있어 주문 확정 후 바로 출고 가능"
+    assert delivery_notice(p, 500, d1, date(2026, 12, 7)) == (
+        "TS-200 500개: 재고 320개는 바로 출고, 나머지 180개는 생산 후 2026-12-08 출고 가능 "
+        "(원하시면 분할 납품, 아니면 2026-12-08에 한 번에 출고). 희망 납기 2026-12-07에 맞추기 어려움")
+    assert delivery_notice({**p, "available": -50}, 10, d1, date(2026, 12, 8)).endswith(
+        "재고가 없어 생산 후 2026-12-08 출고 가능. 희망 납기 2026-12-08에 맞출 수 있음")  # 마이너스 재고는 0
+    assert _parse_date("다음 주") is None
     print("lookup 확인 통과")

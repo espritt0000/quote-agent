@@ -25,4 +25,5 @@ if __name__ == "__main__":
     if answer not in ("yes", "no"):
         sys.exit("두 번째 값은 yes 또는 no")
     state = resume(thread_id, answer == "yes")
-    print(f"{state['quote']['name']} {'승인 → 발송 완료' if state['approved'] else '반려 → 발송 안 함'}")
+    target = state["quote"]["name"] if "quote" in state else "견적서 없는 회신"
+    print(f"{target} {'승인 → 발송 완료' if state['approved'] else '반려 → 발송 안 함'}")

@@ -7,7 +7,7 @@ import logging
 import re
 
 from agent.llm import generate
-from agent.schemas import Answers
+from agent.schemas import Answers, InquiryType
 from rag.retriever import search
 
 log = logging.getLogger(__name__)
@@ -37,6 +37,9 @@ def _source(hit):
 
 def answer(state):
     extraction = state["extraction"]
+    notices = state["notices"] + document_notices(state)
+    if not extraction.questions:  # 단종·클레임 안내만 필요한 메일. LLM을 부르지 않는다
+        return {"answers": [], "notices": notices}
     # 추출된 질문에는 제품 이름이 빠지기도 한다("Wi-Fi 되나요?"). 검색과 LLM에 문의 제품을 함께 준다
     product_codes = " ".join(i.code for i in extraction.items if i.code)
     hits = {}  # 질문들이 같은 조각을 찾으면 한 번만 넣는다
@@ -47,7 +50,9 @@ def answer(state):
     # 가짜 경계 태그로 빠져나가지 못하게 지운다 (extract.py와 같은 방식)
     cleaned = [re.sub(r"</?\s*question\s*>", "", q, flags=re.IGNORECASE) for q in extraction.questions]
     questions = "\n".join(f"<question>{q}</question>" for q in cleaned)
-    customer = "기존 거래 고객" if state["customer"] else "신규 고객"  # 결제 조건처럼 고객에 따라 답이 다르다
+    # 결제 조건처럼 고객에 따라 답이 다르다. 신규 고객은 등록할 때 선결제로 정해지므로 Odoo 값으로 판단한다
+    is_new = not state["customer"] or state["customer"]["payment_term"] == "선결제"
+    customer = "신규 고객" if is_new else "기존 거래 고객"
     prompt = f"언어: {extraction.language}\n[고객] {customer}\n[문의 제품] {product_codes or '없음'}\n\n[문서]\n{documents}\n\n[고객 질문]\n{questions}"
 
     result = generate(SYSTEM, prompt, Answers)
@@ -61,7 +66,17 @@ def answer(state):
     if len(result.answers) < len(extraction.questions):  # 질문이 회신에서 조용히 빠지지 않게
         reasons.append(f"답 누락: 질문 {len(extraction.questions)}개, 답 {len(result.answers)}개")
     log.info("답변 → %s, 사람 확인 이유 %s", result.model_dump_json(), reasons)
-    return {"answers": result.answers, "review_reasons": reasons}
+    return {"answers": result.answers, "review_reasons": reasons, "notices": notices}
+
+
+def document_notices(state):
+    """질문이 없어도 회신에 문서 근거가 필요한 경우: 단종품 대체 안내, 클레임 처리 절차 (요구사항 F06)."""
+    # (검색어, 가져올 조각 수). 클레임은 "접수 방법"과 "처리 절차"가 다른 조각이라 2개
+    queries = [(f"{code} 단종 대체품", 1) for code, p in state["products"].items() if not p["sellable"]]
+    if InquiryType.CLAIM in state["extraction"].types:
+        queries.append(("불량 접수 처리 절차", 2))
+    hits = [h for q, k in queries for h in search(q)[:k]]  # 어느 문서인지 로그와 안내에 남긴다
+    return [f"문서 [{_source(h)}]: {h['text']}" for h in hits]
 
 
 if __name__ == "__main__":
@@ -70,13 +85,14 @@ if __name__ == "__main__":
 
     from agent.schemas import Answer, Extraction
 
-    def run(questions, fake_answers):
-        extraction = Extraction(types=["기술 문의"], company=None, contact_name=None, items=[], desired_date=None,
+    def run(questions, fake_answers, types=("기술 문의",), products=None):
+        extraction = Extraction(types=list(types), company=None, contact_name=None, items=[], desired_date=None,
                                 questions=questions, discount_request=None, language="ko", confidence=1.0)
         hit = {"source": "a.md", "section": "인증", "text": "KC 보유", "distance": 0.2}
         with mock.patch(f"{__name__}.search", return_value=[hit]), \
              mock.patch(f"{__name__}.generate", return_value=Answers(answers=fake_answers)):
-            return answer({"extraction": extraction, "customer": None, "review_reasons": []})
+            return answer({"extraction": extraction, "customer": None, "review_reasons": [], "notices": [],
+                           "products": products or {}})
 
     ok = Answer(question="q1", answer="KC 있습니다", sources=["a.md / 인증"], needs_tech_check=False)
     fake = Answer(question="q1", answer="UL 있습니다", sources=["a.md / UL"], needs_tech_check=False)
@@ -84,4 +100,9 @@ if __name__ == "__main__":
     made_up = run(["q1"], [fake])["answers"][0]  # 받은 적 없는 근거 → 문장까지 안내문으로
     assert made_up.needs_tech_check and made_up.answer == TECH_CHECK["ko"]
     assert "답 누락" in run(["q1", "q2"], [ok])["review_reasons"][0]
+    # 질문이 없어도 단종품·클레임이면 문서 안내를 붙인다 (LLM은 부르지 않는다)
+    gone = run([], [], types=["견적"], products={"TS-150": {"sellable": False}, "TS-200": {"sellable": True}})
+    assert gone == {"answers": [], "notices": ["문서 [a.md / 인증]: KC 보유"]}
+    assert len(run([], [], types=["클레임"])["notices"]) == 1  # 가짜 검색은 조각 1개만 준다
+    assert run([], [], types=["견적"])["notices"] == []
     print("answer 확인 통과")
