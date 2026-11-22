@@ -150,6 +150,18 @@ ICP.set_param("web.base.url.freeze", "True")
 env.cr.commit()
 print("[seed] 메일 서버: Gmail SMTP, 포털 주소 http://localhost:8069")
 
+# 고객이 포털에서 수락하면 Odoo가 보내는 주문 확인 메일(에이전트는 관여하지 않는다).
+# 한국어 기본 번역이 원문 "has been confirmed"(주문 확정)를 "결제가 확인되었습니다"로 옮겼다.
+# 월말 정산·선결제 고객 모두 수락 시점에는 결제가 없으니 원문 뜻대로 고친다. 한국어 본문만 바뀐다.
+confirm_mail = env.ref("sale.mail_template_sale_confirmation").with_context(lang="ko_KR")
+body = str(confirm_mail.body_html)
+for wrong, right in (("</span> 결제가", "</span> 주문이"), ("확인되었습니다.<br/>", "확정되었습니다.<br/>")):
+    assert body.count(wrong) == 1, f"주문 확인 메일 번역이 바뀌었다(Odoo 업데이트?): {wrong}"  # 엉뚱한 곳을 바꾸지 않게
+    body = body.replace(wrong, right)
+confirm_mail.body_html = body
+env.cr.commit()
+print("[seed] 주문 확인 메일: 한국어 '결제가 확인' → '주문이 확정'")
+
 # 에이전트가 JSON-2 API에 쓸 API 키. DB를 새로 만들 때마다 바뀌므로 reset.sh가 이 줄을 .env에 넣는다.
 # shortcut: 관리자 키라 모든 권한이 있다. 외부에 배포할 때는 권한을 줄인 전용 사용자로 바꾼다.
 admin = env.ref("base.user_admin")
