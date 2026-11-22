@@ -154,12 +154,6 @@ if __name__ == "__main__":
     assert (ts200["price"], ts200["available"], ts200["lead_days"], ts200["min_order_qty"]) == (12000, 320, 7, 100)
     assert get_product("TS-150")["sellable"] is False  # 단종품
     assert get_product("XX-999") is None
-
-    quote = create_quote(daehan["id"], [(ts200["id"], 400)])  # Gold 가격표 300개 이상 8% → 12,000×400×0.92
-    print("견적서:", quote)
-    assert quote["untaxed"] == 4416000 and quote["tax"] == 441600
-
-    lead_id = record_opportunity(quote, daehan["id"])
-    assert call("sale.order", "read", ids=[quote["id"]], fields=["opportunity_id"])[0]["opportunity_id"][0] == lead_id
-    # send_quote는 실제 메일이 나가서 여기서 부르지 않는다. 그래프 실행(run_graph)으로 확인한다
+    # 읽기만 확인한다. 쓰기(create_quote, record_opportunity, send_quote)는 DB에 기록이 남거나 메일이 나가서
+    # 그래프 실행으로 확인하고, 가격표 계산은 odoo/check_seed.py가 확인한다(시험 견적은 되돌림)
     print("erp_client 확인 통과")
