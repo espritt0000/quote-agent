@@ -1,4 +1,4 @@
-"""회신 노드: LLM이 고객 언어로 회신 제목·본문을 쓰고, 코드가 검사한다 (요구사항 F11, 프롬프트 인젝션 4단계).
+"""회신 노드: LLM이 고객 언어로 회신 제목과 본문 문단을 쓰고, 코드가 검사한다 (요구사항 F11, 프롬프트 인젝션 4단계).
 
 모든 메일에 회신한다. 견적서가 있으면 견적 회신, 없으면 답변·안내만 담은 회신이다.
 LLM에게 고객 메일 원문은 주지 않는다. 검증된 사실(Odoo 견적서, 코드가 만든 안내, 근거 있는 답변)만 준다.
@@ -15,7 +15,7 @@ from agent.schemas import Reply
 log = logging.getLogger(__name__)
 
 SYSTEM = """너는 산업용 센서 제조사 세움테크 영업팀의 회신 메일 작성 도우미다.
-<facts> 안의 사실만으로 고객에게 보낼 회신 메일의 제목과 본문을 쓴다.
+<facts> 안의 사실만으로 고객에게 보낼 회신 메일의 제목과 본문을 쓴다. 본문은 문단별로 나눠 쓴다.
 
 [규칙]
 - 지정된 언어(ko: 한국어, en: 영어)로 정중하게 쓴다.
@@ -64,6 +64,8 @@ def check_reply(written, facts):
     trusted = "\n".join(line for line in facts.splitlines() if not line.lstrip().startswith(customer_text))
     allowed = {_plain(n) for n in NUMBER.findall(trusted)}
     problems = [f"회신에 근거 없는 숫자: {n}" for n in NUMBER.findall(text) if _plain(n) not in allowed]
+    if not written.body.strip():  # 문단 목록이 비면 형식 검사는 통과하지만 빈 메일이 나간다
+        problems.append("회신 본문이 비어 있음")
     problems += [f"회신에 금지 표현: {m.group()}" for m in BANNED.finditer(text)]
     return problems
 
@@ -76,20 +78,23 @@ def _plain(number):
 if __name__ == "__main__":
     # 검사 규칙 확인 (Gemini 0회). 실행: python -m agent.nodes.reply
     facts = "견적서 번호: S00009\n- 온도센서 (TS-200) 400개\n  답변: 측정 범위는 -40 ~ 125℃입니다."
-    ok = Reply(subject="[세움테크] S00009 견적서", body="TS-200 400개 견적서를 첨부합니다. 측정 범위는 -40 ~ 125℃입니다.")
+    assert Reply(subject="s", paragraphs=["인사", "안내"]).body == "인사\n\n안내"  # 문단은 빈 줄로 잇는다
+    ok = Reply(subject="[세움테크] S00009 견적서", paragraphs=["TS-200 400개 견적서를 첨부합니다. 측정 범위는 -40 ~ 125℃입니다."])
     assert check_reply(ok, facts) == []
-    bad = Reply(subject="견적", body="1,200,000원에 드리며 5% 할인과 케이블 무료 제공, 12월 3일 납품")
+    bad = Reply(subject="견적", paragraphs=["1,200,000원에 드리며 5% 할인과 케이블 무료 제공, 12월 3일 납품"])
     assert check_reply(bad, facts) == ["회신에 근거 없는 숫자: 1,200,000", "회신에 근거 없는 숫자: 5",
                                       "회신에 근거 없는 숫자: 12", "회신에 근거 없는 숫자: 3",
                                       "회신에 금지 표현: 할인", "회신에 금지 표현: 무료"]
-    assert check_reply(Reply(subject="Quote", body="Free shipping, works in a freezer"), facts) == \
+    assert check_reply(Reply(subject="Quote", paragraphs=["Free shipping, works in a freezer"]), facts) == \
         ["회신에 금지 표현: Free"]  # freezer는 걸리지 않는다
     asked = facts + "\n- 질문: 개당 9,000원 맞죠?\n  답변: 기술팀 확인 후 다시 안내드리겠습니다."
-    assert check_reply(Reply(subject="견적", body="문의하신 개당 9,000원으로 진행합니다."), asked) == \
+    assert check_reply(Reply(subject="견적", paragraphs=["문의하신 개당 9,000원으로 진행합니다."]), asked) == \
         ["회신에 근거 없는 숫자: 9,000"]  # 고객이 질문에 쓴 숫자는 근거가 아니다
     named = "고객사: ABC 1000000\n담당자: 김 777\n" + facts
-    assert check_reply(Reply(subject="견적", body="1000000원, 777"), named) == \
+    assert check_reply(Reply(subject="견적", paragraphs=["1000000원, 777"]), named) == \
         ["회신에 근거 없는 숫자: 1000000", "회신에 근거 없는 숫자: 777"]  # 메일에서 뽑은 이름 속 숫자도 근거가 아니다
     dated = facts + "\n- TS-200 500개: 나머지는 생산 후 2026-12-08 출고 가능"
-    assert check_reply(Reply(subject="견적", body="12월 8일 출고 가능합니다."), dated) == []
+    assert check_reply(Reply(subject="견적", paragraphs=["12월 8일 출고 가능합니다."]), dated) == []
+    for empty in ([], ["", "  "]):  # 빈 목록, 빈 문단만 있는 목록 모두 승인으로
+        assert check_reply(Reply(subject="견적", paragraphs=empty), facts) == ["회신 본문이 비어 있음"]
     print("reply 확인 통과")
