@@ -39,6 +39,7 @@ class State(TypedDict, total=False):
     products: dict             # 제품 코드 → Odoo 조회 결과
     review_reasons: list[str]  # 비어 있지 않으면 견적서를 만들지 않고 회신은 승인
     quote_items: list          # 견적서에 넣을 (제품 id, 수량). lookup이 검증해 고른다
+    lead_days: int             # 주문 확정 후 전체가 준비되기까지 날 수. 견적서 품목 리드타임으로 넣는다
     notices: list[str]         # 회신에 넣을 안내 (납기, 최소 주문 수량, 결제 조건, 문서 근거)
     answers: list[Answer]
     quote: dict                # Odoo 견적서: id, name, untaxed, tax, total
