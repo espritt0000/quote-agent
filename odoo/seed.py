@@ -98,14 +98,19 @@ products = [
     ("GW-10", "IoT 게이트웨이", 120000, 35, 10, 1),
     ("CB-05", "전용 케이블 5m", 3000, 5000, 3, 100),
 ]
+# BoM에 부품이 하나도 없으면 Odoo는 주문 생산 제조 주문을 확정하지 않고 초안으로 둔다
+# (mrp/models/stock_rule.py의 _should_auto_confirm_procurement_mo) → 고객이 수락해도 생산 지시가 안 나간다.
+# 가상 부품 1개(정의서 7.1)를 넣어 수락과 동시에 확정되게 한다. 재고 관리 안 하는 소모품이라 부품 재고는 따지지 않는다.
+kit = env["product.product"].create({"name": "센서 부품 키트", "type": "consu", "sale_ok": False})
 for code, name, price, qty, lead_days, min_qty in products:
     product = env["product.template"].create({
         "default_code": code, "name": name, "list_price": price,
         "type": "consu", "is_storable": True,
         "x_min_order_qty": min_qty, "route_ids": routes,
     })
-    # 생산 기간은 Odoo 19에서 제품이 아니라 BoM에 들어간다. 부품은 넣지 않는다.
-    env["mrp.bom"].create({"product_tmpl_id": product.id, "product_qty": 1, "produce_delay": lead_days})
+    # 생산 기간은 Odoo 19에서 제품이 아니라 BoM에 들어간다
+    env["mrp.bom"].create({"product_tmpl_id": product.id, "product_qty": 1, "produce_delay": lead_days,
+                           "bom_line_ids": [(0, 0, {"product_id": kit.id, "product_qty": 1})]})
     if qty:  # 재고 조정으로 현재고를 넣는다
         env["stock.quant"].with_context(inventory_mode=True).create({
             "product_id": product.product_variant_id.id,

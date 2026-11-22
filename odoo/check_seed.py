@@ -38,13 +38,14 @@ for cid, partner, lines, expected in cases:
     print(f"[chk] {'OK' if ok else 'XX'} {cid} 공급가 {so.amount_untaxed:,.0f} (정답 {expected:,}) "
           f"할인 {so.order_line.mapped('discount')} 부가세 {so.amount_tax:,.0f}")
 
-# 포털 수락과 같은 동작(Confirm) → 재고 320개, 주문 500개면 제조 지시서는 180개여야 한다
+# 포털 수락과 같은 동작(Confirm) → 재고 320개, 주문 500개면 제조 지시서는 180개, 확정(confirmed) 상태여야 한다
 so = quote("대한물산", [("TS-200", 500)])
 so.action_confirm()
-mo_qty = sum(env["mrp.production"].search([("origin", "ilike", so.name)]).mapped("product_qty"))
-ok = mo_qty == 180
+mos = env["mrp.production"].search([("origin", "ilike", so.name)])
+mo_qty = sum(mos.mapped("product_qty"))
+ok = mo_qty == 180 and set(mos.mapped("state")) == {"confirmed"}
 failed += not ok
-print(f"[chk] {'OK' if ok else 'XX'} E07 확정 후 제조 지시 수량 {mo_qty:,.0f} (정답 180), "
+print(f"[chk] {'OK' if ok else 'XX'} E07 확정 후 제조 지시 수량 {mo_qty:,.0f} (정답 180), 상태 {mos.mapped('state')}, "
       f"TS-200 예상 재고 {find('TS-200').virtual_available:,.0f}")
 
 print(f"[chk] 결과: {len(cases) + 1 - failed}/{len(cases) + 1} 통과")
