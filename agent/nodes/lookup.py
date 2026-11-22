@@ -67,6 +67,8 @@ def lookup(state):
 def production_days(product, quantity):
     """생산이 필요하면 생산 기간(주말 포함 달력 날짜), 예상 재고로 다 되면 0."""
     # 예상 재고: 다른 고객에게 약속한 수량은 빠져 있다. 마이너스는 0
+    # shortcut: 견적 시점 재고 기준. 수락 전에 다른 주문이 재고를 가져가면 Odoo가 부족분 제조 주문을 늦게(지연) 잡는다,
+    # 고객 수락 처리(확장 과제)를 만들 때 수락 시점에 다시 계산한다
     return 0 if max(product["available"], 0) >= quantity else product["lead_days"]
 
 
