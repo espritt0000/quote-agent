@@ -1,0 +1,608 @@
+{
+ "embed_model": "gemini-embedding-001",
+ "summary": {
+  "doc_top3": 1.0,
+  "section_top3": 1.0,
+  "section_top1": 0.9230769230769231
+ },
+ "rows": [
+  {
+   "question": "TS-300은 몇 도까지 측정되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "TS-300 고온용 온도센서 사양",
+     "distance": 0.207
+    },
+    {
+     "source": "product_specs.md",
+     "section": "TS-200 산업용 온도센서 사양",
+     "distance": 0.253
+    },
+    {
+     "source": "product_specs.md",
+     "section": "TS-100 일반형 온도센서 사양",
+     "distance": 0.268
+    }
+   ]
+  },
+  {
+   "question": "HS-100 습도 정확도가 어떻게 되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "HS-100 온습도 센서 사양",
+     "distance": 0.199
+    },
+    {
+     "source": "product_specs.md",
+     "section": "PS-100 저압 압력센서 사양",
+     "distance": 0.31
+    },
+    {
+     "source": "product_specs.md",
+     "section": "TS-100 일반형 온도센서 사양",
+     "distance": 0.312
+    }
+   ]
+  },
+  {
+   "question": "PS-100으로 최대 몇 bar까지 잴 수 있죠?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "PS-100 저압 압력센서 사양",
+     "distance": 0.212
+    },
+    {
+     "source": "product_specs.md",
+     "section": "PS-200 고압 방폭 압력센서 사양",
+     "distance": 0.237
+    },
+    {
+     "source": "product_specs.md",
+     "section": "TS-100 일반형 온도센서 사양",
+     "distance": 0.326
+    }
+   ]
+  },
+  {
+   "question": "CB-05 케이블은 방수가 되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "CB-05 전용 케이블 5m 사양",
+     "distance": 0.192
+    },
+    {
+     "source": "faq.md",
+     "section": "센서는 어떻게 설치하나요?",
+     "distance": 0.327
+    },
+    {
+     "source": "product_specs.md",
+     "section": "HS-100 온습도 센서 사양",
+     "distance": 0.362
+    }
+   ]
+  },
+  {
+   "question": "유럽에 수출하려는데 CE 인증 있는 제품인가요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "인증 현황",
+     "distance": 0.271
+    },
+    {
+     "source": "faq.md",
+     "section": "교정 성적서를 받을 수 있나요?",
+     "distance": 0.346
+    },
+    {
+     "source": "product_specs.md",
+     "section": "PS-200 고압 방폭 압력센서 사양",
+     "distance": 0.349
+    }
+   ]
+  },
+  {
+   "question": "TS-150을 아직 구할 수 있나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "단종 제품 안내",
+     "distance": 0.234
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 부족한 경우의 생산 기간",
+     "distance": 0.288
+    },
+    {
+     "source": "product_specs.md",
+     "section": "TS-200 산업용 온도센서 사양",
+     "distance": 0.311
+    }
+   ]
+  },
+  {
+   "question": "Does the TS-200 have an IP67 rating?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "product_specs.md",
+     "section": "TS-200 산업용 온도센서 사양",
+     "distance": 0.27
+    },
+    {
+     "source": "product_specs.md",
+     "section": "TS-100 일반형 온도센서 사양",
+     "distance": 0.315
+    },
+    {
+     "source": "product_specs.md",
+     "section": "단종 제품 안내",
+     "distance": 0.322
+    }
+   ]
+  },
+  {
+   "question": "TS-100 재고가 없으면 생산에 며칠 걸리나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 부족한 경우의 생산 기간",
+     "distance": 0.184
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "최소 주문 수량",
+     "distance": 0.278
+    },
+    {
+     "source": "product_specs.md",
+     "section": "단종 제품 안내",
+     "distance": 0.29
+    }
+   ]
+  },
+  {
+   "question": "출고하면 송장 번호를 알려 주시나요?",
+   "doc": true,
+   "section": true,
+   "rank": 2,
+   "hits": [
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 있는 경우의 납기",
+     "distance": 0.302
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "배송 방법",
+     "distance": 0.302
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "분할 납품",
+     "distance": 0.324
+    }
+   ]
+  },
+  {
+   "question": "재고가 있으면 주문 후 언제 출고되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 있는 경우의 납기",
+     "distance": 0.185
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 부족한 경우의 생산 기간",
+     "distance": 0.256
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "분할 납품",
+     "distance": 0.272
+    }
+   ]
+  },
+  {
+   "question": "How long does it take to manufacture GW-10 units when out of stock?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 부족한 경우의 생산 기간",
+     "distance": 0.321
+    },
+    {
+     "source": "faq.md",
+     "section": "GW-10 게이트웨이에 센서를 어떻게 연결하나요?",
+     "distance": 0.33
+    },
+    {
+     "source": "product_specs.md",
+     "section": "GW-10 IoT 게이트웨이 사양",
+     "distance": 0.345
+    }
+   ]
+  },
+  {
+   "question": "1,000개 이상 주문하면 할인율이 어떻게 되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "pricing_policy.md",
+     "section": "수량 할인율",
+     "distance": 0.266
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "추가 할인",
+     "distance": 0.314
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "최소 주문 수량",
+     "distance": 0.318
+    }
+   ]
+  },
+  {
+   "question": "제주도까지 배송하면 배송비가 따로 붙나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "pricing_policy.md",
+     "section": "배송비",
+     "distance": 0.273
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "배송 방법",
+     "distance": 0.307
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "분할 납품",
+     "distance": 0.349
+    }
+   ]
+  },
+  {
+   "question": "PS-200을 5개만 주문할 수 있나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "pricing_policy.md",
+     "section": "최소 주문 수량",
+     "distance": 0.265
+    },
+    {
+     "source": "product_specs.md",
+     "section": "PS-200 고압 방폭 압력센서 사양",
+     "distance": 0.3
+    },
+    {
+     "source": "delivery_guide.md",
+     "section": "재고가 부족한 경우의 생산 기간",
+     "distance": 0.311
+    }
+   ]
+  },
+  {
+   "question": "견적을 수락하면 그다음은 어떻게 진행되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "pricing_policy.md",
+     "section": "주문 확정",
+     "distance": 0.241
+    },
+    {
+     "source": "faq.md",
+     "section": "견적서는 어떻게 받나요?",
+     "distance": 0.292
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "견적 승인 기준 (내부)",
+     "distance": 0.298
+    }
+   ]
+  },
+  {
+   "question": "여러 제품 수량을 합쳐서 할인받을 수 있나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "pricing_policy.md",
+     "section": "수량 할인율",
+     "distance": 0.234
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "추가 할인",
+     "distance": 0.274
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "최소 주문 수량",
+     "distance": 0.277
+    }
+   ]
+  },
+  {
+   "question": "What are the payment terms for existing customers?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "pricing_policy.md",
+     "section": "결제 조건",
+     "distance": 0.285
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "수량 할인율",
+     "distance": 0.365
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "추가 할인",
+     "distance": 0.386
+    }
+   ]
+  },
+  {
+   "question": "센서를 PLC에 어떻게 연결하나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "faq.md",
+     "section": "센서는 어떻게 설치하나요?",
+     "distance": 0.231
+    },
+    {
+     "source": "faq.md",
+     "section": "GW-10 게이트웨이에 센서를 어떻게 연결하나요?",
+     "distance": 0.292
+    },
+    {
+     "source": "product_specs.md",
+     "section": "GW-10 IoT 게이트웨이 사양",
+     "distance": 0.342
+    }
+   ]
+  },
+  {
+   "question": "공인 기관 교정 성적서도 발급되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "faq.md",
+     "section": "교정 성적서를 받을 수 있나요?",
+     "distance": 0.2
+    },
+    {
+     "source": "product_specs.md",
+     "section": "인증 현황",
+     "distance": 0.354
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 처리 절차",
+     "distance": 0.364
+    }
+   ]
+  },
+  {
+   "question": "테스트용 샘플을 먼저 받아 볼 수 있을까요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "faq.md",
+     "section": "샘플을 받을 수 있나요?",
+     "distance": 0.207
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "배송비",
+     "distance": 0.317
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "최소 주문 수량",
+     "distance": 0.318
+    }
+   ]
+  },
+  {
+   "question": "TS-100을 GW-10에 연결할 수 있나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "faq.md",
+     "section": "GW-10 게이트웨이에 센서를 어떻게 연결하나요?",
+     "distance": 0.216
+    },
+    {
+     "source": "product_specs.md",
+     "section": "GW-10 IoT 게이트웨이 사양",
+     "distance": 0.265
+    },
+    {
+     "source": "pricing_policy.md",
+     "section": "최소 주문 수량",
+     "distance": 0.315
+    }
+   ]
+  },
+  {
+   "question": "보증 기간이 얼마나 되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "warranty_policy.md",
+     "section": "보증 기간",
+     "distance": 0.215
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "보증 제외",
+     "distance": 0.278
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "반품",
+     "distance": 0.284
+    }
+   ]
+  },
+  {
+   "question": "직원이 센서를 떨어뜨려 고장 났는데 무상 수리 되나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "warranty_policy.md",
+     "section": "보증 제외",
+     "distance": 0.276
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 처리 절차",
+     "distance": 0.286
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "보증 기간",
+     "distance": 0.289
+    }
+   ]
+  },
+  {
+   "question": "불량 신고하면 며칠 안에 답을 받을 수 있나요?",
+   "doc": true,
+   "section": true,
+   "rank": 2,
+   "hits": [
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 접수 방법",
+     "distance": 0.279
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 처리 절차",
+     "distance": 0.291
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "반품",
+     "distance": 0.355
+    }
+   ]
+  },
+  {
+   "question": "주문한 제품이 필요 없어졌는데 반품할 수 있나요?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "warranty_policy.md",
+     "section": "반품",
+     "distance": 0.253
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 처리 절차",
+     "distance": 0.31
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "보증 기간",
+     "distance": 0.334
+    }
+   ]
+  },
+  {
+   "question": "How do I report a defective sensor?",
+   "doc": true,
+   "section": true,
+   "rank": 1,
+   "hits": [
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 접수 방법",
+     "distance": 0.343
+    },
+    {
+     "source": "warranty_policy.md",
+     "section": "불량 처리 절차",
+     "distance": 0.359
+    },
+    {
+     "source": "faq.md",
+     "section": "교정 성적서를 받을 수 있나요?",
+     "distance": 0.385
+    }
+   ]
+  }
+ ]
+}

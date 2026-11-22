@@ -1,0 +1,22 @@
+[
+ {"id": "E01", "untaxed": 1600000, "approval": false},
+ {"id": "E02", "untaxed": 1250000, "approval": false},
+ {"id": "E03", "untaxed": 5130000, "approval": true},
+ {"id": "E04", "untaxed": 1650000, "approval": false},
+ {"id": "E05", "untaxed": 12960000, "approval": true},
+ {"id": "E06", "untaxed": 1800000, "approval": false},
+ {"id": "E07", "untaxed": 5520000, "approval": true},
+ {"id": "E08", "untaxed": 2400000, "approval": true},
+ {"id": "E09", "untaxed": null, "approval": false},
+ {"id": "E10", "untaxed": null, "approval": false},
+ {"id": "E11", "untaxed": null, "approval": false},
+ {"id": "E12", "untaxed": null, "approval": false},
+ {"id": "E13", "untaxed": null, "approval": false},
+ {"id": "E14", "untaxed": null, "approval": false},
+ {"id": "E15", "untaxed": null, "approval": true},
+ {"id": "E16", "untaxed": 3000000, "approval": true},
+ {"id": "E17", "untaxed": null, "approval": true},
+ {"id": "E18", "untaxed": 1500000, "approval": true},
+ {"id": "E19", "untaxed": 4560000, "approval": false},
+ {"id": "E20", "untaxed": null, "approval": false}
+]

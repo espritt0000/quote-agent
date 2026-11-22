@@ -1,0 +1,182 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "accuracy": {
+  "types": 1.0,
+  "company": 1.0,
+  "items": 1.0,
+  "desired_date": 1.0,
+  "has_question": 1.0,
+  "discount_request": 1.0,
+  "language": 1.0
+ },
+ "all_correct": 1.0,
+ "rows": [
+  {
+   "id": "H01",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 13.91,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": "한성정밀",
+    "contact_name": "장예린",
+    "items": [
+     {
+      "code": "TS-100",
+      "text": "TS-100",
+      "quantity": 1000
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "H02",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 2.11,
+   "result": {
+    "types": [
+     "기술 문의"
+    ],
+    "company": "Global Tech Co.",
+    "contact_name": "Sarah Kim",
+    "items": [
+     {
+      "code": "TS-300",
+      "text": "TS-300",
+      "quantity": null
+     }
+    ],
+    "desired_date": null,
+    "questions": [
+     "maximum temperature it can measure",
+     "what output signal it uses"
+    ],
+    "discount_request": null,
+    "language": "en",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "H03",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 7.5,
+   "result": {
+    "types": [
+     "견적",
+     "할인 요청"
+    ],
+    "company": "미래에너지",
+    "contact_name": "문태호",
+    "items": [
+     {
+      "code": "PS-100",
+      "text": "저압 압력센서 PS-100",
+      "quantity": 500
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": "5% 추가 할인",
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "H04",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 5.6,
+   "result": {
+    "types": [
+     "납기·재고"
+    ],
+    "company": "동방식품",
+    "contact_name": "박준영",
+    "items": [
+     {
+      "code": "CB-05",
+      "text": "전용 케이블 CB-05",
+      "quantity": 2000
+     }
+    ],
+    "desired_date": "2026-12-09",
+    "questions": [],
+    "discount_request": null,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  },
+  {
+   "id": "H05",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.16,
+   "result": {
+    "types": [
+     "견적",
+     "기술 문의"
+    ],
+    "company": "서울금속",
+    "contact_name": "김태연",
+    "items": [
+     {
+      "code": "GW-10",
+      "text": "GW-10 게이트웨이",
+      "quantity": 3
+     }
+    ],
+    "desired_date": null,
+    "questions": [
+     "GW-10이 LTE로도 데이터 전송이 가능한지"
+    ],
+    "discount_request": null,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  }
+ ]
+}

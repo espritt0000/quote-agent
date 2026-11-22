@@ -1,0 +1,397 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "summary": {
+  "quote_accuracy": 1.0,
+  "approval_accuracy": 1.0,
+  "all_correct": 1.0,
+  "auto_sent_ratio": 0.6,
+  "errors": 0,
+  "avg_seconds": 32.083,
+  "max_seconds": 69.97,
+  "generate": 47,
+  "retries": 13,
+  "embed": 11,
+  "tokens_in": 25780,
+  "tokens_out": 7473
+ },
+ "rows": [
+  {
+   "id": "E01",
+   "seconds": 31.52,
+   "error": null,
+   "untaxed": 1600000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1014,
+   "tokens_out": 305,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E02",
+   "seconds": 31.4,
+   "error": null,
+   "untaxed": 1250000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1003,
+   "tokens_out": 304,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E03",
+   "seconds": 16.6,
+   "error": null,
+   "untaxed": 5130000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "공급가 5,130,000원 (500만 원 이상)"
+   ],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1006,
+   "tokens_out": 288,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E04",
+   "seconds": 45.31,
+   "error": null,
+   "untaxed": 1650000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1159,
+   "tokens_out": 459,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E05",
+   "seconds": 34.35,
+   "error": null,
+   "untaxed": 12960000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "공급가 12,960,000원 (500만 원 이상)"
+   ],
+   "generate": 2,
+   "retries": 1,
+   "embed": 0,
+   "tokens_in": 1181,
+   "tokens_out": 449,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E06",
+   "seconds": 33.79,
+   "error": null,
+   "untaxed": 1800000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1064,
+   "tokens_out": 319,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E07",
+   "seconds": 69.97,
+   "error": null,
+   "untaxed": 5520000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "공급가 5,520,000원 (500만 원 이상)",
+    "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+   ],
+   "generate": 3,
+   "retries": 3,
+   "embed": 1,
+   "tokens_in": 1830,
+   "tokens_out": 551,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E08",
+   "seconds": 41.7,
+   "error": null,
+   "untaxed": 2400000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+   ],
+   "generate": 3,
+   "retries": 2,
+   "embed": 1,
+   "tokens_in": 1747,
+   "tokens_out": 486,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E09",
+   "seconds": 22.87,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 3,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 1611,
+   "tokens_out": 332,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E10",
+   "seconds": 18.5,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 3,
+   "retries": 0,
+   "embed": 2,
+   "tokens_in": 1676,
+   "tokens_out": 546,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E11",
+   "seconds": 53.0,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 3,
+   "retries": 2,
+   "embed": 2,
+   "tokens_in": 1788,
+   "tokens_out": 492,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E12",
+   "seconds": 37.38,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 3,
+   "retries": 1,
+   "embed": 1,
+   "tokens_in": 1583,
+   "tokens_out": 324,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E13",
+   "seconds": 23.28,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1016,
+   "tokens_out": 293,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E14",
+   "seconds": 29.28,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 1,
+   "embed": 0,
+   "tokens_in": 1059,
+   "tokens_out": 363,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E15",
+   "seconds": 12.06,
+   "error": null,
+   "untaxed": null,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "수량 누락 또는 잘못됨: TS-300 None"
+   ],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 962,
+   "tokens_out": 198,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E16",
+   "seconds": 27.39,
+   "error": null,
+   "untaxed": 3000000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "추가 할인 요청: 10% 정도 추가 할인"
+   ],
+   "generate": 2,
+   "retries": 1,
+   "embed": 0,
+   "tokens_in": 1030,
+   "tokens_out": 338,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E17",
+   "seconds": 7.06,
+   "error": null,
+   "untaxed": null,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "단종품: TS-150"
+   ],
+   "generate": 2,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 1060,
+   "tokens_out": 318,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E18",
+   "seconds": 43.59,
+   "error": null,
+   "untaxed": 1500000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "기술 질문 포함: 답변과 견적 제품이 맞는지 확인",
+    "회신에 금지 표현: 할인"
+   ],
+   "generate": 3,
+   "retries": 1,
+   "embed": 1,
+   "tokens_in": 1748,
+   "tokens_out": 429,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E19",
+   "seconds": 28.78,
+   "error": null,
+   "untaxed": 4560000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1088,
+   "tokens_out": 342,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E20",
+   "seconds": 33.83,
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "generate": 2,
+   "retries": 1,
+   "embed": 1,
+   "tokens_in": 1155,
+   "tokens_out": 337,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  }
+ ]
+}
