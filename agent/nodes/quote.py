@@ -15,7 +15,7 @@ APPROVAL_AMOUNT = 5_000_000  # 공급가(부가세 제외) 이 금액 이상이�
 
 def quote(state):
     extraction = state["extraction"]
-    created = create_quote(state["customer"]["id"], state["quote_items"])  # 품목은 lookup이 검증해 골랐다
+    created = create_quote(state["customer"]["id"], state["quote_items"], state.get("lead_days", 0))  # 품목은 lookup이 검증해 골랐다
     reasons = approval_reasons(created["untaxed"], extraction.discount_request, extraction.questions)
     log.info("견적 → %s, 승인 이유 %s", created, reasons)
     return {"quote": created, "approval_reasons": reasons}

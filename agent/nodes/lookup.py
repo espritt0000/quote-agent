@@ -2,6 +2,8 @@
 
 - review_reasons: 하나라도 있으면 견적서를 만들지 않고, 회신은 사람 승인을 거친다.
 - quote_items: 견적서에 넣을 (제품 id, 수량). 최소 주문 수량 미달 품목은 빼고 안내만 한다.
+- lead_days: 주문 확정 후 품목 전체가 준비되기까지 걸리는 날 수(재고로 다 되면 0). 견적서 품목의 리드타임으로 넣으면
+  Odoo가 고객이 수락한 날에 더해 출고·제조 일정을 잡는다. 한 번에 출고가 기본, 분할은 고객이 원할 때 담당자가.
 - notices: 회신에 넣을 안내. 납기 계산처럼 숫자가 드는 판단은 여기서 코드가 하고, LLM은 문장만 쓴다.
 
 AI가 뽑은 제품 코드와 수량은 믿지 않고 코드로 다시 확인한다 (프롬프트 인젝션 3단계).
@@ -22,7 +24,9 @@ def lookup(state):
     is_quote = InquiryType.QUOTE in extraction.types
     tells_delivery = is_quote or InquiryType.DELIVERY in extraction.types
     desired = _parse_date(extraction.desired_date)
-    products, reasons, quote_items, notices = {}, [], [], []
+    received = mail["date"].date()
+    products, reasons, quote_items, notices, lead_days = {}, [], [], [], 0
+    some_in_stock = False  # 먼저 보낼 재고가 있어야 분할 납품을 안내한다
 
     for item in extraction.items:
         product = get_product(item.code) if item.code else None
@@ -44,7 +48,11 @@ def lookup(state):
             if is_quote:
                 quote_items.append((product["id"], item.quantity))
             if tells_delivery and item.quantity:
-                notices.append(delivery_notice(product, item.quantity, mail["date"].date(), desired))
+                notices.append(delivery_notice(product, item.quantity, received, desired))
+                lead_days = max(lead_days, production_days(product, item.quantity))
+                some_in_stock |= product["available"] > 0
+    if lead_days and some_in_stock:
+        notices.append("전체 수량이 준비되면 한 번에 출고 (재고분을 먼저 받으시려면 말씀해 주시면 분할 납품 가능)")
     if is_quote and not extraction.items:
         reasons.append("견적 품목이 없음")
     if extraction.confidence < MIN_CONFIDENCE:
@@ -52,21 +60,30 @@ def lookup(state):
 
     log.info("조회·검증 → 고객 %s, 견적 품목 %s, 사람 확인 이유 %s, 안내 %s",
              customer and customer["name"], quote_items, reasons, notices)
-    return {"customer": customer, "products": products, "review_reasons": reasons,
-            "quote_items": quote_items, "notices": notices}
+    return {"customer": customer, "products": products, "review_reasons": reasons, "quote_items": quote_items,
+            "lead_days": lead_days, "notices": notices}
+
+
+def production_days(product, quantity):
+    """생산이 필요하면 생산 기간(주말 포함 달력 날짜), 예상 재고로 다 되면 0."""
+    # 예상 재고: 다른 고객에게 약속한 수량은 빠져 있다. 마이너스는 0
+    # shortcut: 견적 시점 재고 기준. 수락 전에 다른 주문이 재고를 가져가면 Odoo가 부족분 제조 주문을 늦게(지연) 잡는다,
+    # 고객 수락 처리(확장 과제)를 만들 때 수락 시점에 다시 계산한다
+    return 0 if max(product["available"], 0) >= quantity else product["lead_days"]
 
 
 def delivery_notice(product, quantity, received, desired):
-    """재고와 생산 기간으로 출고 가능일을 계산한다 (요구사항 6장 납기 판단). 기준일은 메일 수신일."""
-    code, stock = product["code"], max(product["available"], 0)  # 예상 재고. 다른 고객에게 약속한 수량은 빠져 있다
-    if stock >= quantity:
+    """재고와 생산 기간으로 품목별 출고 가능일을 안내한다 (요구사항 6장 납기 판단)."""
+    code, stock, days = product["code"], max(product["available"], 0), production_days(product, quantity)
+    if not days:
         return f"{code} {quantity}개: 재고가 있어 주문 확정 후 바로 출고 가능"
-    ready = received + timedelta(days=product["lead_days"])  # 생산 기간은 주말 포함 달력 날짜
+    # 출고일은 고객이 주문을 확정한 날 기준이다. 예시 날짜는 메일 받은 날 확정했을 때
+    ready = received + timedelta(days=days)
+    when = f"주문 확정 후 {days}일 뒤 출고 가능({received} 확정 시 {ready})"
     if stock:
-        text = (f"{code} {quantity}개: 재고 {stock:.0f}개는 바로 출고, 나머지 {quantity - stock:.0f}개는 생산 후 "
-                f"{ready} 출고 가능 (원하시면 분할 납품, 아니면 {ready}에 한 번에 출고)")
+        text = f"{code} {quantity}개: 재고 {stock:.0f}개는 바로 출고 가능, 나머지 {quantity - stock:.0f}개는 생산이 필요해 {when}"
     else:
-        text = f"{code} {quantity}개: 재고가 없어 생산 후 {ready} 출고 가능"
+        text = f"{code} {quantity}개: 재고가 없어 생산이 필요해 {when}"
     if desired:
         text += f". 희망 납기 {desired}에 {'맞출 수 있음' if ready <= desired else '맞추기 어려움'}"
     return text
@@ -120,9 +137,17 @@ if __name__ == "__main__":
     d1 = date(2026, 12, 1)
     assert delivery_notice(p, 300, d1, None) == "TS-200 300개: 재고가 있어 주문 확정 후 바로 출고 가능"
     assert delivery_notice(p, 500, d1, date(2026, 12, 7)) == (
-        "TS-200 500개: 재고 320개는 바로 출고, 나머지 180개는 생산 후 2026-12-08 출고 가능 "
-        "(원하시면 분할 납품, 아니면 2026-12-08에 한 번에 출고). 희망 납기 2026-12-07에 맞추기 어려움")
+        "TS-200 500개: 재고 320개는 바로 출고 가능, 나머지 180개는 생산이 필요해 주문 확정 후 7일 뒤 출고 가능"
+        "(2026-12-01 확정 시 2026-12-08). 희망 납기 2026-12-07에 맞추기 어려움")
     assert delivery_notice({**p, "available": -50}, 10, d1, date(2026, 12, 8)).endswith(
-        "재고가 없어 생산 후 2026-12-08 출고 가능. 희망 납기 2026-12-08에 맞출 수 있음")  # 마이너스 재고는 0
+        "재고가 없어 생산이 필요해 주문 확정 후 7일 뒤 출고 가능(2026-12-01 확정 시 2026-12-08). "
+        "희망 납기 2026-12-08에 맞출 수 있음")  # 마이너스 재고는 0
     assert _parse_date("다음 주") is None
+
+    # 리드타임: 전체가 준비되기까지 날 수. 분할 안내는 먼저 보낼 재고가 있을 때만 (Odoo 재고는 seed 기준)
+    assert run(quote, ts200(300))["lead_days"] == 0  # 재고로 다 됨 → 바로 출고
+    part = run(quote, ts200(500))
+    assert part["lead_days"] == 7 and "분할 납품" in part["notices"][-1]
+    assert "분할 납품" in run(delivery, ts200(500))["notices"][-1]  # 납기만 물어도 분할을 제안한다 (F05)
+    assert production_days({**p, "available": -50}, 10) == 7
     print("lookup 확인 통과")

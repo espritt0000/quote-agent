@@ -91,14 +91,20 @@ def register_customer(name, email, lang):
     return partner_id
 
 
-def create_quote(customer_id, lines):
+def create_quote(customer_id, lines, lead_days=0):
     """견적서 초안(sale.order, 상태 draft)을 만든다. lines는 [(제품 id, 수량)].
 
     단가·할인·세금은 넣지 않는다. Odoo가 고객의 가격표로 계산한다 (CLAUDE.md 3장).
+    lead_days는 모든 품목의 리드타임(customer_lead). Odoo는 출고 마감을 "주문일 + 리드타임"으로 잡고, 주문일은
+    고객이 수락할 때 수락 시각으로 바뀐다 (sale_order_line.py의 _expected_date, sale_order.py의
+    _prepare_confirmation_values). 0이면 수락 순간이 마감이 되어 제조 주문이 지난 날짜에 시작된다.
+    배송 정책은 "모두 준비되면": 한 번에 출고가 기본이고, 분할은 담당자가 출고 지시서에서 바꾼다.
     """
     quote_id = call("sale.order", "create", vals_list=[{
         "partner_id": customer_id,
-        "order_line": [(0, 0, {"product_id": pid, "product_uom_qty": qty}) for pid, qty in lines],
+        "picking_policy": "one",
+        "order_line": [(0, 0, {"product_id": pid, "product_uom_qty": qty, "customer_lead": lead_days})
+                       for pid, qty in lines],
     }])[0]
     q = call("sale.order", "read", ids=[quote_id], fields=["name", "amount_untaxed", "amount_tax", "amount_total"])[0]
     return {"id": quote_id, "name": q["name"], "untaxed": q["amount_untaxed"],
