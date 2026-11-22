@@ -18,7 +18,7 @@ from evaluation.run_graph import DATA, REQUEST_GAP, to_mail
 
 
 class Counter(logging.Handler):
-    """로그에서 Gemini 요청을 센다. 생성은 토큰 로그와 재시도 경고, 임베딩은 RAG 검색 로그 한 줄이 1회."""
+    """로그에서 Gemini 요청을 센다. generate는 성공한 생성, retries는 실패한 생성 시도, embed는 임베딩(재시도 포함)."""
 
     def __init__(self):
         super().__init__()
@@ -32,9 +32,9 @@ class Counter(logging.Handler):
             self.generate += 1
             self.tokens_in += record.args[1] or 0
             self.tokens_out += record.args[2] or 0
-        elif record.msg.startswith(("LLM 서버", "LLM 답 형식 오류", "임베딩 서버")):
+        elif record.msg.startswith(("LLM 서버", "LLM 답 형식 오류")):
             self.retries += 1
-        elif record.msg.startswith("RAG 검색"):
+        elif record.msg.startswith(("RAG 검색", "임베딩 서버")):  # 임베딩은 재시도까지 embed에 센다 (생성과 나눠 센다)
             self.embed += 1
 
 
