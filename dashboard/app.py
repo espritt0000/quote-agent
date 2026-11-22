@@ -13,6 +13,7 @@ from dashboard import threads as th
 # 승인·다시 시도 때 노드 로그(발송 등)를 남긴다. 설정이 없으면 INFO 로그는 버려진다.
 # Streamlit은 이 파일을 클릭마다 다시 실행한다 → 처음 한 번만 설정 (안 막으면 실행마다 로그 파일을 새로 연다)
 if not logging.getLogger().handlers:  # Streamlit은 루트 로거를 안 건드린다 (streamlit/logger.py)
+    CHECKPOINT_DB.parent.mkdir(exist_ok=True)  # output/은 Git에 없다. 새로 받은 저장소에서 파일을 열다 죽지 않게
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s",
                         handlers=[logging.StreamHandler(),
                                   logging.FileHandler(CHECKPOINT_DB.parent / "dashboard.log", encoding="utf-8")])
