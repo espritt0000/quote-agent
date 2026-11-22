@@ -52,4 +52,11 @@ class Answers(BaseModel):
 
 class Reply(BaseModel):
     subject: str = Field(description="회신 메일 제목. 고객 언어로 쓴다")
-    body: str = Field(description="회신 메일 본문(일반 텍스트). 고객 언어로 쓴다")
+    # 본문을 글 하나로 받으면 LLM이 줄바꿈 없이 쓴다(10일차 회신 39통 중 34통). 문단을 칸으로 나눠 받는다
+    paragraphs: list[str] = Field(
+        description="회신 메일 본문의 문단 목록(일반 텍스트). 인사, 안내·답변 내용별, 끝인사, 서명을 각각 다른 문단으로. 고객 언어로 쓴다")
+
+    @property
+    def body(self):
+        """메일 본문. 문단을 빈 줄로 잇는다 (send.to_html이 빈 줄을 HTML 문단으로 바꾼다)."""
+        return "\n\n".join(self.paragraphs)
