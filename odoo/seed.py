@@ -5,6 +5,7 @@ import os
 # 7.4 회사 설정: 국가(KR)와 한국어는 reset.sh의 db init에서 이미 정했다
 company = env.company
 company.name = "세움테크"
+company.logo = LOGO_B64  # odoo/logo.png. reset.sh가 seed 앞에 붙여 넘긴다. 로그인 화면·견적서 PDF의 "Your logo" 자리
 company.account_price_include = "tax_excluded"  # 한국 회계 설정 기본값은 부가세 포함. 7장 단가는 부가세 별도다.
 env["res.lang"]._activate_lang("en_US")  # Global Tech Co.용 영어
 

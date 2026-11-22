@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# 컨테이너는 이 폴더를 못 보므로 로고 이미지를 글자(base64)로 바꿔 seed 맨 앞에 변수로 붙여 넘긴다.
+# 맨 앞에서 바꿔 두면 logo.png가 없을 때 set -e로 DB를 지우기 전에 멈춘다 (아래 <( ) 안의 실패는 못 잡는다)
+logo_b64=$(base64 -w0 logo.png)
+
 # 실행 중인 서버가 옛 DB 정보를 들고 있지 않게 잠시 멈춘다
 docker compose stop odoo
 trap 'docker compose start odoo' EXIT  # 중간에 실패해도 끝날 때 항상 다시 켠다
@@ -19,7 +23,7 @@ docker compose run --rm -T --entrypoint sh odoo -c '
     --password "$ODOO_PASSWORD" "$ODOO_DB"
   odoo module install -c /tmp/odoo.conf -d "$ODOO_DB" crm sale_management stock mrp
   odoo shell -c /tmp/odoo.conf -d "$ODOO_DB" --no-http
-' < seed.py | awk -v f="$key_file" '/^ODOO_API_KEY=/ {print > f; next} {print}'
+' < <(printf 'LOGO_B64 = "%s"\n' "$logo_b64"; cat seed.py) | awk -v f="$key_file" '/^ODOO_API_KEY=/ {print > f; next} {print}'
 
 # 새 API 키로 .env의 ODOO_API_KEY 줄을 바꾼다
 if [ -s "$key_file" ]; then
