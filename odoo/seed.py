@@ -85,7 +85,10 @@ mto.active = True
 # 기본은 "항상 주문 수량 전부 생산". 고객 출고 규칙을 "재고 먼저, 모자란 만큼만 생산"으로 바꾼다.
 mto.rule_ids.filtered(lambda r: r.location_dest_id.usage == "customer").procure_method = "mts_else_mto"
 routes = [(6, 0, [mto.id, env.ref("mrp.route_warehouse0_manufacture").id])]
-stock_location = env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1).lot_stock_id
+warehouse = env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1)
+# 창고는 재고 모듈 설치 때 그때의 회사 이름("My Company")으로 만들어진다. 위에서 회사 이름만 바꿨으니 창고도 맞춘다
+warehouse.name = company.name
+stock_location = warehouse.lot_stock_id
 
 # 7.1 제품과 재고: (코드, 제품명, 단가, 재고, 생산 기간(일), 최소 주문 수량)
 products = [
