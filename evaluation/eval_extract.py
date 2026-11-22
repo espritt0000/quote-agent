@@ -62,7 +62,7 @@ def main(split):
         print(f"  {f:17s} {acc:6.0%}")
     print(f"  {'모든 칸 정답':15s} {all_correct:6.0%}")
 
-    out = Path(__file__).resolve().parent / "results" / f"extract_{split}_{MODEL}.json"
+    out = Path(__file__).resolve().parent / "results" / f"extract_{split}_{MODEL}_{datetime.now():%m%d-%H%M%S}.json"  # 3회 반복 결과를 모두 남긴다
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"model": MODEL, "accuracy": accuracy, "all_correct": all_correct, "rows": rows},
                               ensure_ascii=False, indent=1), encoding="utf-8")
