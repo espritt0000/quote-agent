@@ -32,9 +32,9 @@ class Counter(logging.Handler):
             self.generate += 1
             self.tokens_in += record.args[1] or 0
             self.tokens_out += record.args[2] or 0
-        elif record.msg.startswith(("LLM 서버", "LLM 답 형식 오류")):
+        elif record.getMessage().startswith(("LLM 서버", "LLM 답 형식 오류")):  # 서버 문구는 "%s 서버"라 완성된 문장으로 본다
             self.retries += 1
-        elif record.msg.startswith(("RAG 검색", "임베딩 서버")):  # 임베딩은 재시도까지 embed에 센다 (생성과 나눠 센다)
+        elif record.getMessage().startswith(("RAG 검색", "임베딩 서버")):  # 임베딩은 재시도까지 embed에 센다 (생성과 나눠 센다)
             self.embed += 1
 
 

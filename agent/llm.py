@@ -26,7 +26,18 @@ log = logging.getLogger(__name__)
 
 
 class LLMError(Exception):
-    """여러 번 시도해도 형식에 맞는 답을 못 받았을 때."""
+    """Gemini가 쓸 수 있는 답을 주지 못했을 때 (서버 과부하, 연결 실패, 형식 오류). 호출한 쪽은 사람 확인으로 넘긴다."""
+
+
+def _wait_or_raise(e, attempt, what):
+    """서버가 바쁘면(429·500·503) 기다렸다 다시 시도하게 한다. 다른 오류나 마지막 시도면 진짜 원인으로 LLMError."""
+    if e.code not in RETRY_CODES:
+        raise LLMError(f"{what} 호출 실패 {e.code}: {e.message}") from e
+    # 마지막 실패도 로그에 남긴다: eval_graph가 이 문구로 요청 수를 센다
+    log.warning("%s 서버 %s (%s/%s)", what, e.code, attempt, MAX_TRIES)
+    if attempt == MAX_TRIES:  # 기다려도 다시 시도하지 않으니 바로 낸다
+        raise LLMError(f"{what} 서버 {e.code}: {MAX_TRIES}번 모두 실패 (서버 과부하, 잠시 뒤 다시 시도)") from e
+    time.sleep(10 * attempt)
 
 
 def generate(system, prompt, schema):
@@ -46,10 +57,7 @@ def generate(system, prompt, schema):
         except ValidationError as e:
             log.warning("LLM 답 형식 오류 (%s/%s): %s", attempt, MAX_TRIES, e.errors()[:2])
         except errors.APIError as e:
-            if e.code not in RETRY_CODES:
-                raise LLMError(f"LLM 호출 실패 {e.code}: {e.message}") from e
-            log.warning("LLM 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
-            time.sleep(10 * attempt)
+            _wait_or_raise(e, attempt, "LLM")
         except httpx.TransportError as e:  # 인터넷 끊김, 시간 초과. 호출한 쪽이 사람 확인으로 넘기도록
             raise LLMError(f"LLM 연결 실패: {type(e).__name__}") from e
     raise LLMError(f"{MAX_TRIES}번 시도했지만 형식에 맞는 답을 받지 못했다")
@@ -63,9 +71,6 @@ def embed(texts, task_type):
             response = _client.models.embed_content(model=EMBED_MODEL, contents=texts, config=config)
             return [e.values for e in response.embeddings]
         except errors.APIError as e:
-            if e.code not in RETRY_CODES or attempt == MAX_TRIES:
-                raise LLMError(f"임베딩 실패 {e.code}: {e.message}") from e
-            log.warning("임베딩 서버 %s, %s초 뒤 다시 시도 (%s/%s)", e.code, 10 * attempt, attempt, MAX_TRIES)
-            time.sleep(10 * attempt)
+            _wait_or_raise(e, attempt, "임베딩")
         except httpx.TransportError as e:
             raise LLMError(f"임베딩 연결 실패: {type(e).__name__}") from e
