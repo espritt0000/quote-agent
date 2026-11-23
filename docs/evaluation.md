@@ -1,4 +1,4 @@
-# 평가 결과 (10일차, 2026-11-22)
+# 평가 결과 (10일차 2026-11-22, 11일차 재측정 2026-11-23)
 
 모델: 생성 `gemini-3.5-flash-lite` (temperature 0), 임베딩 `gemini-embedding-001`. Odoo 19.0, 평가 전마다 `reset.sh`로 초기화.
 LLM이 들어가는 평가는 3회씩 돌렸다. 결과 파일은 `evaluation/results/`에 있다.

@@ -8,6 +8,7 @@
           │                               └─ 반려 → 끝 (담당자가 Odoo에서 고친다)
           └─ 승인 이유 없음 → 발송 → 끝   (견적서가 있으면 견적서 발송·CRM 기록, 없으면 메일만)
 사람 확인 이유(review_reasons)가 있으면 견적서를 만들지 않고, 회신은 승인을 거친다.
+흐름(노드, 분기)을 바꾸면 docs/architecture.svg도 고치고 PNG를 다시 만든다 (README "그림 고치기").
 """
 import sqlite3
 from pathlib import Path
