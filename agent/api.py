@@ -1,4 +1,4 @@
-"""에이전트 API: 외부 프로그램(UiPath, n8n 등)이 메일 처리·상태 조회·승인을 HTTP로 부른다.
+"""에이전트 API: UiPath 같은 외부 프로그램이 메일 처리·상태 조회·승인을 HTTP로 부른다.
 
 실행: uvicorn agent.api:app --host 127.0.0.1 --port 8000   → 문서 http://127.0.0.1:8000/docs
 모든 요청에 X-API-Key 헤더가 필요하다 (.env의 AGENT_API_KEY). 승인을 부르면 실제로 고객 메일이 나가기 때문이다.

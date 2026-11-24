@@ -54,7 +54,7 @@
   <rect class="box" x="30" y="455" width="200" height="100"/>
   <text x="130" y="482" class="h" text-anchor="middle">에이전트 API</text>
   <text x="130" y="504" class="t" text-anchor="middle">FastAPI · X-API-Key</text>
-  <text x="130" y="524" class="s" text-anchor="middle">UiPath·n8n이 HTTP로 호출</text>
+  <text x="130" y="524" class="s" text-anchor="middle">UiPath 등이 HTTP로 호출</text>
   <text x="130" y="541" class="s" text-anchor="middle">메일 처리 · 상태 · 승인</text>
   <path class="line" d="M230,490 H253"/>
 
