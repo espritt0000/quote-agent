@@ -29,3 +29,6 @@ Thumbs.db
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+
+# UiPath Studio가 만드는 로컬 캐시·설정 (uipath/.local, .objects, .settings 등)
+uipath/.*/
