@@ -1,0 +1,6 @@
+{
+  "Name": "quote-agent-caller",
+  "ProjectType": "Process",
+  "Description": "견적 메일 로봇: Gmail 트리거 → ProcessMail.cs → 에이전트 API",
+  "MainFile": "Main.xaml"
+}

@@ -26,8 +26,9 @@
 
 ![quote-agent 아키텍처](docs/architecture.png)
 
-- **입구:** Windows 작업 스케줄러가 `run_inbox`를 주기적으로 실행합니다. `run_inbox`는 Gmail `quote-agent` 라벨의 안 읽은 메일만 IMAP으로 읽어 그래프에 넣습니다. 개인 메일은 건드리지 않습니다.
-- **입구 2 (에이전트 API):** UiPath 같은 외부 프로그램이 HTTP로 메일을 넣고(`POST /mails`), 상태를 보고(`GET /threads/{id}`), 승인·반려합니다(`POST /threads/{id}/approve`). 그래프와 체크포인터는 `run_inbox`와 같은 것을 쓰고 입구만 다릅니다. 같은 `message_id`를 다시 보내면 그래프를 돌리지 않아 재시도해도 두 번 발송되지 않습니다. 승인이 곧 발송이라 모든 요청에 `X-API-Key` 헤더가 필요합니다.
+- **입구 (UiPath):** UiPath 클라우드의 Gmail 이벤트 트리거가 `quote-agent` 라벨에 들어온 메일을 감지해 무인 로봇 작업을 만듭니다(메일 도착 후 약 2~3분). 로봇(`uipath/`, C# 코드 워크플로)은 메일 한 통을 에이전트 API에 넘기기만 합니다. 거르기는 트리거 필터가, 승인은 대시보드가 맡습니다. API 키는 Orchestrator Credential Asset에 둡니다.
+- **에이전트 API:** 외부 프로그램이 HTTP로 메일을 넣고(`POST /mails`), 상태를 보고(`GET /threads/{id}`), 승인·반려합니다(`POST /threads/{id}/approve`). 같은 `message_id`를 다시 보내면 그래프를 돌리지 않아, 트리거가 같은 메일로 두 번 돌아도 두 번 발송되지 않습니다. 승인이 곧 발송이라 모든 요청에 `X-API-Key` 헤더가 필요합니다.
+- **예비 입구 (`run_inbox`):** UiPath 없이 Gmail `quote-agent` 라벨의 안 읽은 메일을 IMAP으로 읽어 같은 그래프에 넣는 명령입니다. 트리거가 켜져 있을 때는 쓰지 않습니다(아래 실행 방법).
 - **흐름 (LangGraph):** 모든 메일은 `extract → lookup → reply`를 거쳐 `send`로 발송됩니다(담당자가 반려한 메일만 발송하지 않습니다). 나머지 노드는 조건이 맞을 때만 거칩니다.
   - `register`: Odoo에 없는 신규 고객
   - `answer`: 기술 질문, 단종품, 클레임이 있어 문서 근거가 필요한 메일
@@ -67,7 +68,8 @@ LLM은 속을 수도 있고 틀릴 수도 있다고 보고, **LLM이 잘못 판�
 | 에이전트 흐름 | LangGraph (조건 분기, `interrupt` 승인, SQLite 체크포인터) |
 | RAG | Chroma (사양서·정책 문서 5개, 조각 31개) |
 | ERP/CRM | Odoo 19 Community (Docker, PostgreSQL 17), JSON-2 API |
-| 메일 | Gmail IMAP으로 읽기, Odoo가 Gmail SMTP로 발송 |
+| 메일 입구 | UiPath Orchestrator Gmail 이벤트 트리거 + 무인 로봇(C# 코드 워크플로) → FastAPI. 예비로 Gmail IMAP |
+| 메일 발송 | Odoo가 Gmail SMTP로 발송 |
 | 대시보드 | Streamlit |
 
 ## 실행 방법
@@ -89,7 +91,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 
 | 하는 일 | 명령 |
 |---|---|
-| 새 메일 처리 (한 번) | `python -m agent.run_inbox` |
+| 새 메일 처리 (한 번, UiPath 트리거를 끈 때만) | `python -m agent.run_inbox` |
 | 테스트 메일을 라벨에 넣기 (발송 없이) | `python -m evaluation.load_inbox E01 E07` |
 | 대시보드 | `python -m streamlit run dashboard/app.py` |
 | 에이전트 API | `uvicorn agent.api:app --host 127.0.0.1 --port 8000` → http://127.0.0.1:8000/docs (`.env`의 `AGENT_API_KEY` 필요) |
@@ -98,10 +100,23 @@ python -m rag.ingest                                  # 문서 → Chroma
 
 모든 고객 주소는 내 Gmail의 `+` 별칭(`내계정+고객@gmail.com`)이라 회신이 외부로 나가지 않습니다. `eval_graph`와 `run_inbox`는 승인이 필요 없는 견적을 실제로 발송합니다.
 
+UiPath 트리거가 켜져 있으면 `run_inbox`를 돌리지 않습니다. 둘은 같은 메일을 다른 thread_id(`api-<Gmail ID>`, `gmail-<IMAP 번호>`)로 기록해 서로 처리한 메일을 모르고, 로봇은 읽음 표시를 하지 않아 `run_inbox`가 그 메일을 다시 처리해 회신이 두 번 나갑니다. `run_inbox`는 UiPath 없이 돌리는 예비 입구입니다.
+
+<details>
+<summary>UiPath 입구 준비 (Orchestrator, 한 번)</summary>
+
+1. 에이전트 API 서버를 켜 둡니다. 로봇이 같은 PC의 `http://127.0.0.1:8000`을 부릅니다.
+2. Integration Service에서 Gmail 연결을 만들고, 폴더에 Credential Asset `AGENT_API_KEY`(비밀번호 칸 = `.env`의 키)를 만듭니다.
+3. `uip rpa pack uipath --output-path <폴더>` → `uip rpa publish <nupkg>`로 게시하고, 그 폴더에 프로세스를 만듭니다.
+4. 이벤트 트리거(Gmail, Email Received)를 만들고 필터를 라벨 **ID** 기준으로 둡니다: `ParentFolders[?contains(ID, 'Label_1')]`. 이름 칸에 ID를 넣으면 어떤 메일과도 맞지 않아 작업이 생기지 않습니다(13일차에 실제로 겪음).
+5. `python -m evaluation.load_inbox E01`로 메일을 넣고 2~3분 뒤 `uip or jobs list`로 작업을 확인합니다.
+</details>
+
 ## 폴더 구조
 
 ```
 agent/          그래프(graph.py), 노드(nodes/), Odoo·Gmail 연결(services/), LLM 연결(llm.py), 에이전트 API(api.py)
+uipath/         UiPath 로봇: Gmail 트리거(Main.xaml) → API 호출(ProcessMail.cs)
 rag/            문서 넣기(ingest.py), 검색(retriever.py)
 dashboard/      Streamlit 대시보드
 evaluation/     평가 스크립트와 결과
@@ -117,5 +132,5 @@ tests/          가짜 Gemini·가짜 그래프로 도는 검사
 
 - **대체품 자동 견적:** 지금은 단종품이면 문서 근거로 대체품을 안내하고 승인을 거칩니다. 견적까지 자동으로 만들지 않은 이유는 대체품이 고객 조건(온도 범위, 인증)을 만족하는지 사람이 판단해야 하기 때문입니다. 확장한다면 대체품 견적 초안을 승인 화면에 함께 띄웁니다.
 - **고객 수락 시점의 납기 재계산:** 납기는 견적 시점의 재고로 안내합니다. 그래서 고객이 수락하기 전에 다른 주문이 재고를 가져가면 안내한 납기가 실제와 달라질 수 있습니다. 확장한다면 수락 시점에 납기를 다시 계산하고, 달라지면 담당자에게 알립니다.
-- **실시간 감지:** 지금은 작업 스케줄러 폴링입니다. 하루 30~40건이면 몇 분 지연은 업무에 영향이 없습니다. RPA(UiPath) 같은 외부 프로그램이 메일을 받아 넘기는 입구는 에이전트 API로 만들었습니다(13일차). 남은 것은 메일 도착 알림(Gmail 푸시 알림)으로 폴링을 없애는 것입니다. 처리 흐름(그래프)과 중복 처리 방지(체크포인터)는 메일을 어디서 받든 그대로 씁니다.
+- **실시간 감지:** 메일 입구는 UiPath 이벤트 트리거로 만들었습니다(13일차). 다만 Gmail 트리거도 내부는 폴링이라 도착 후 작업까지 2~3분 걸립니다. 하루 30~40건이면 업무에 영향이 없습니다. 더 줄이려면 Gmail 푸시 알림을 받는 입구를 에이전트 API 앞에 둡니다. 처리 흐름(그래프)과 중복 처리 방지(체크포인터)는 메일을 어디서 받든 그대로 씁니다.
 - **재고 보충:** Odoo 재주문 규칙으로 예상 재고가 최소 수량 아래로 내려가면 담당자 보충 목록에 띄웁니다. 지금은 주문 생산만 합니다.

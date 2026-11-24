@@ -1,0 +1,55 @@
+{
+  "version": "2.0",
+  "resources": [
+    {
+      "activityDisplayName": "New Email Received: quote-agent",
+      "activityId": "NewEmailReceived_1",
+      "resource": "EventTrigger",
+      "key": "396cfa8b-2750-4c77-802a-6991297c745a",
+      "id": "EventTrigger396cfa8b-2750-4c77-802a-6991297c745a396cfa8b-2750-4c77-802a-6991297c745aFalse",
+      "value": {
+        "ConnectionId": {
+          "defaultValue": "396cfa8b-2750-4c77-802a-6991297c745a",
+          "isExpression": false,
+          "displayName": "Connection",
+          "description": "The connection to be used"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.2",
+        "ActivityName": "New Email Received: quote-agent",
+        "Connector": "uipath-google-gmail",
+        "ObjectName": "Message",
+        "Operation": "EMAIL_RECEIVED"
+      }
+    },
+    {
+      "activityDisplayName": "New Email Received: quote-agent",
+      "activityId": "NewEmailReceived_1",
+      "resource": "Property",
+      "key": "396cfa8b-2750-4c77-802a-6991297c745a.New Email Received: quote-agent",
+      "id": "Property396cfa8b-2750-4c77-802a-6991297c745a.New Email Received: quote-agentquote-agentFalseLabel_1False",
+      "value": {
+        "ParentFolders[*].Name": {
+          "defaultValue": "quote-agent",
+          "isExpression": false,
+          "displayName": "Email folder or label",
+          "description": "The folder where the email will arrive"
+        },
+        "ParentFolders[*].ID": {
+          "defaultValue": "Label_1",
+          "isExpression": false,
+          "displayName": "Folder ID",
+          "description": "The folder where the email will arrive"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.1",
+        "ActivityName": "New Email Received: quote-agent",
+        "ObjectName": "Message",
+        "DisplayLabel": "ParentFolders[*].Name",
+        "ParentResourceKey": "EventTrigger.396cfa8b-2750-4c77-802a-6991297c745a"
+      }
+    }
+  ]
+}

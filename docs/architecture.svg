@@ -42,21 +42,31 @@
   <text x="130" y="252" class="h" text-anchor="middle">Gmail</text>
   <text x="130" y="274" class="t" text-anchor="middle">quote-agent 라벨</text>
   <path class="line" d="M130,300 V338"/>
-  <text x="138" y="324" class="s">IMAP 읽기</text>
+  <text x="138" y="324" class="s">이벤트 트리거</text>
 
-  <rect class="box" x="30" y="340" width="200" height="95"/>
-  <text x="130" y="367" class="h" text-anchor="middle">run_inbox</text>
-  <text x="130" y="389" class="t" text-anchor="middle">작업 스케줄러가 주기 실행</text>
-  <text x="130" y="409" class="s" text-anchor="middle">안 읽은 메일 → 그래프</text>
-  <text x="130" y="426" class="s" text-anchor="middle">처리 뒤 읽음 표시</text>
-  <path class="line" d="M230,387 H253"/>
+  <rect class="box" x="30" y="340" width="200" height="95" style="fill:#fff6f0;stroke:#fa4616"/>
+  <text x="130" y="367" class="h" text-anchor="middle" style="fill:#fa4616">UiPath (클라우드)</text>
+  <text x="130" y="389" class="t" text-anchor="middle">Gmail 트리거 → 무인 로봇</text>
+  <text x="130" y="409" class="s" text-anchor="middle">ProcessMail.cs (C#)</text>
+  <text x="130" y="426" class="s" text-anchor="middle">API 키는 Credential Asset</text>
+  <path class="line" d="M130,435 V453"/>
+  <text x="138" y="449" class="s">POST /mails</text>
 
   <rect class="box" x="30" y="455" width="200" height="100"/>
   <text x="130" y="482" class="h" text-anchor="middle">에이전트 API</text>
   <text x="130" y="504" class="t" text-anchor="middle">FastAPI · X-API-Key</text>
-  <text x="130" y="524" class="s" text-anchor="middle">UiPath 등이 HTTP로 호출</text>
+  <text x="130" y="524" class="s" text-anchor="middle">같은 메일 ID는 한 번만 처리</text>
   <text x="130" y="541" class="s" text-anchor="middle">메일 처리 · 상태 · 승인</text>
   <path class="line" d="M230,490 H253"/>
+
+  <!-- 예비 입구: UiPath 없이 수동 실행 -->
+  <path class="skip" d="M30,262 H16 V627 H28"/>
+  <rect class="box opt" x="30" y="580" width="200" height="95"/>
+  <text x="130" y="606" class="h" text-anchor="middle">run_inbox (예비)</text>
+  <text x="130" y="627" class="t" text-anchor="middle">UiPath 없이 수동 실행</text>
+  <text x="130" y="646" class="s" text-anchor="middle">IMAP으로 안 읽은 메일 읽기</text>
+  <text x="130" y="663" class="s" text-anchor="middle">트리거가 켜져 있으면 안 씀</text>
+  <path class="skip" d="M230,627 H243 V520 H253"/>
 
   <!-- 그래프 -->
   <rect x="255" y="95" width="710" height="440" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.3"/>
