@@ -98,7 +98,7 @@ if __name__ == "__main__":
     from datetime import datetime, timedelta, timezone
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    user, domain = GMAIL_ADDRESS.split("@")
+    user, domain = (os.environ.get("CUSTOMER_GMAIL") or GMAIL_ADDRESS).split("@")  # 보낸 사람 = 고객 별칭
     sent_at = datetime(2026, 12, 1, 9, 5, tzinfo=timezone(timedelta(hours=9)))
     subject = "[연결 확인] 온도센서 견적 문의"
     with connect() as imap:  # 아래 전부 로그인 한 번으로

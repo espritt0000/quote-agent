@@ -149,7 +149,7 @@ def record_opportunity(quote, customer_id):
 
 if __name__ == "__main__":
     # 연결 확인: seed 데이터(요구사항 7장)와 맞는지 본다. 실행: python -m agent.services.erp_client
-    gmail_user, gmail_domain = os.environ["GMAIL_ADDRESS"].split("@")
+    gmail_user, gmail_domain = (os.environ.get("CUSTOMER_GMAIL") or os.environ["GMAIL_ADDRESS"]).split("@")
     daehan = find_customer(f"{gmail_user}+daehan@{gmail_domain}")
     print("대한물산:", {k: v for k, v in daehan.items() if k != "email"})
     assert daehan["pricelist"] == "Gold (KRW)" and daehan["payment_term"] == "월말 정산"

@@ -98,7 +98,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 | 명령어로 승인·반려 | `python -m agent.approve <thread_id> yes\|no` |
 | 평가 | `python -m evaluation.eval_extract dev`, `python -m evaluation.eval_rag`, `python -m evaluation.eval_graph` |
 
-모든 고객 주소는 내 Gmail의 `+` 별칭(`내계정+고객@gmail.com`)이라 회신이 외부로 나가지 않습니다. `eval_graph`와 `run_inbox`는 승인이 필요 없는 견적을 실제로 발송합니다.
+모든 고객 주소는 내가 가진 Gmail의 `+` 별칭(`고객계정+daehan@gmail.com`)이라 회신이 외부로 나가지 않습니다. 고객계정은 `.env`의 `CUSTOMER_GMAIL`(고객용 시험 Gmail)이고, 없으면 `GMAIL_ADDRESS`를 씁니다. `eval_graph`와 `run_inbox`는 승인이 필요 없는 견적을 실제로 발송합니다.
 
 UiPath 트리거가 켜져 있으면 `run_inbox`를 돌리지 않습니다. 둘은 같은 메일을 다른 thread_id(`api-<Gmail ID>`, `gmail-<IMAP 번호>`)로 기록해 서로 처리한 메일을 모르고, 로봇은 읽음 표시를 하지 않아 `run_inbox`가 그 메일을 다시 처리해 회신이 두 번 나갑니다. `run_inbox`는 UiPath 없이 돌리는 예비 입구입니다.
 
@@ -110,6 +110,7 @@ UiPath 트리거가 켜져 있으면 `run_inbox`를 돌리지 않습니다. 둘�
 3. `uip rpa pack uipath --output-path <폴더>` → `uip rpa publish <nupkg>`로 게시하고, 그 폴더에 프로세스를 만듭니다.
 4. 이벤트 트리거(Gmail, Email Received)를 만들고 필터를 라벨 **ID** 기준으로 둡니다: `ParentFolders[?contains(ID, 'Label_1')]`. 이름 칸에 ID를 넣으면 어떤 메일과도 맞지 않아 작업이 생기지 않습니다(13일차에 실제로 겪음).
 5. `python -m evaluation.load_inbox E01`로 메일을 넣고 2~3분 뒤 `uip or jobs list`로 작업을 확인합니다.
+6. 실제 메일로 시험하려면: 내 Gmail에 필터(받는사람 `내계정+quote@gmail.com` → `quote-agent` 라벨)를 만들고, 고객용 계정 Gmail의 "다른 주소에서 메일 보내기"에 `고객계정+daehan@gmail.com`을 추가해 그 주소로 `내계정+quote@gmail.com`에 보냅니다. 별칭 없이 보내면 Odoo 고객사와 주소가 달라 신규 고객으로 등록됩니다.
 </details>
 
 ## 폴더 구조

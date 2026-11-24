@@ -49,9 +49,9 @@ month_end = env["account.payment.term"].create({
 })
 env.ref("account.account_payment_term_immediate").name = "선결제"
 
-# 7.3 고객사. 이메일은 내 Gmail의 + 별칭이라 모든 메일이 내 메일함으로만 온다.
+# 7.3 고객사. 이메일은 고객용 시험 Gmail(CUSTOMER_GMAIL, 없으면 내 Gmail)의 + 별칭이라 회신이 내 시험 계정으로만 간다.
 # 그린팜은 신규 고객 시나리오(E18)라 넣지 않는다.
-gmail_user, gmail_domain = os.environ["GMAIL_ADDRESS"].split("@")
+gmail_user, gmail_domain = (os.environ.get("CUSTOMER_GMAIL") or os.environ["GMAIL_ADDRESS"]).split("@")
 customers = [
     ("대한물산", "daehan", gold, "ko_KR"),
     ("미래에너지", "mirae", gold, "ko_KR"),
