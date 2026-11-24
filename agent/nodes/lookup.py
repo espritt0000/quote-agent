@@ -103,7 +103,7 @@ if __name__ == "__main__":
 
     from agent.schemas import Extraction, Item
 
-    user, domain = os.environ["GMAIL_ADDRESS"].split("@")
+    user, domain = (os.environ.get("CUSTOMER_GMAIL") or os.environ["GMAIL_ADDRESS"]).split("@")
     KNOWN = f"{user}+daehan@{domain}"  # seed의 기존 고객
 
     def run(types, items, discount=None, confidence=1.0, sender=KNOWN, desired=None):

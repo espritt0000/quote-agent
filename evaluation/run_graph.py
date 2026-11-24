@@ -18,8 +18,8 @@ REQUEST_GAP = 4  # 초. 무료 등급은 분당 15회라 4초 간격이면 넘�
 
 
 def to_mail(raw):
-    """테스트 메일 JSON을 mail_client가 주는 형식으로 바꾼다. 보낸 사람은 내 Gmail의 + 별칭."""
-    user, domain = os.environ["GMAIL_ADDRESS"].split("@")
+    """테스트 메일 JSON을 mail_client가 주는 형식으로 바꾼다. 보낸 사람은 고객용 Gmail의 + 별칭(odoo/seed.py와 같은 규칙)."""
+    user, domain = (os.environ.get("CUSTOMER_GMAIL") or os.environ["GMAIL_ADDRESS"]).split("@")
     return {"from": f"{user}+{raw['sender_alias']}@{domain}", "from_name": raw["sender_name"],
             "subject": raw["subject"], "date": datetime.fromisoformat(raw["received_at"]), "body": raw["body"]}
 

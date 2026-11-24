@@ -62,6 +62,9 @@ namespace quoteagentcaller
                 string threadId = json.RootElement.GetProperty("thread_id").GetString();
                 string status = json.RootElement.GetProperty("status").GetString();
                 Log($"처리 결과 {threadId}: {status}");
+                // API는 처리가 실패해도 200과 status "실패"를 준다(체크포인터에 남기려고). 작업도 실패로 끝내야 Orchestrator에서 보인다
+                if (status == "실패")
+                    throw new Exception($"에이전트 처리 실패 {threadId}: 대시보드 실패 탭에서 다시 시도 (Gemini 503 등은 서버 로그 확인)");
                 if (status == "승인 대기")
                     Log("승인 대기: 담당자가 대시보드에서 승인하면 발송된다", LogLevel.Warn);
                 return (threadId, status);
