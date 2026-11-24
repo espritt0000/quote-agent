@@ -27,6 +27,7 @@
 ![quote-agent 아키텍처](docs/architecture.png)
 
 - **입구:** Windows 작업 스케줄러가 `run_inbox`를 주기적으로 실행합니다. `run_inbox`는 Gmail `quote-agent` 라벨의 안 읽은 메일만 IMAP으로 읽어 그래프에 넣습니다. 개인 메일은 건드리지 않습니다.
+- **입구 2 (에이전트 API):** UiPath·n8n 같은 외부 도구가 HTTP로 메일을 넣고(`POST /mails`), 상태를 보고(`GET /threads/{id}`), 승인·반려합니다(`POST /threads/{id}/approve`). 그래프와 체크포인터는 `run_inbox`와 같은 것을 쓰고 입구만 다릅니다. 같은 `message_id`를 다시 보내면 그래프를 돌리지 않아 재시도해도 두 번 발송되지 않습니다. 승인이 곧 발송이라 모든 요청에 `X-API-Key` 헤더가 필요합니다.
 - **흐름 (LangGraph):** 모든 메일은 `extract → lookup → reply`를 거쳐 `send`로 발송됩니다(담당자가 반려한 메일만 발송하지 않습니다). 나머지 노드는 조건이 맞을 때만 거칩니다.
   - `register`: Odoo에 없는 신규 고객
   - `answer`: 기술 질문, 단종품, 클레임이 있어 문서 근거가 필요한 메일
@@ -91,6 +92,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 | 새 메일 처리 (한 번) | `python -m agent.run_inbox` |
 | 테스트 메일을 라벨에 넣기 (발송 없이) | `python -m evaluation.load_inbox E01 E07` |
 | 대시보드 | `python -m streamlit run dashboard/app.py` |
+| 에이전트 API | `uvicorn agent.api:app --host 127.0.0.1 --port 8000` → http://127.0.0.1:8000/docs (`.env`의 `AGENT_API_KEY` 필요) |
 | 명령어로 승인·반려 | `python -m agent.approve <thread_id> yes\|no` |
 | 평가 | `python -m evaluation.eval_extract dev`, `python -m evaluation.eval_rag`, `python -m evaluation.eval_graph` |
 
@@ -99,7 +101,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 ## 폴더 구조
 
 ```
-agent/          그래프(graph.py), 노드(nodes/), Odoo·Gmail 연결(services/), LLM 연결(llm.py)
+agent/          그래프(graph.py), 노드(nodes/), Odoo·Gmail 연결(services/), LLM 연결(llm.py), 에이전트 API(api.py)
 rag/            문서 넣기(ingest.py), 검색(retriever.py)
 dashboard/      Streamlit 대시보드
 evaluation/     평가 스크립트와 결과
@@ -115,5 +117,5 @@ tests/          가짜 Gemini·가짜 그래프로 도는 검사
 
 - **대체품 자동 견적:** 지금은 단종품이면 문서 근거로 대체품을 안내하고 승인을 거칩니다. 견적까지 자동으로 만들지 않은 이유는 대체품이 고객 조건(온도 범위, 인증)을 만족하는지 사람이 판단해야 하기 때문입니다. 확장한다면 대체품 견적 초안을 승인 화면에 함께 띄웁니다.
 - **고객 수락 시점의 납기 재계산:** 납기는 견적 시점의 재고로 안내합니다. 그래서 고객이 수락하기 전에 다른 주문이 재고를 가져가면 안내한 납기가 실제와 달라질 수 있습니다. 확장한다면 수락 시점에 납기를 다시 계산하고, 달라지면 담당자에게 알립니다.
-- **실시간 감지:** 지금은 작업 스케줄러 폴링입니다. 하루 30~40건이면 몇 분 지연은 업무에 영향이 없습니다. 확장한다면 메일 도착 알림(Gmail 푸시 알림)이나 RPA·워크플로 도구(UiPath, n8n)가 에이전트 API를 호출하는 구조로 바꿉니다. 처리 흐름(그래프)과 중복 처리 방지(체크포인터)는 메일을 어디서 받든 그대로 쓰고, 바꿀 곳은 메일을 받는 입구와 Gmail 읽음 표시뿐입니다.
+- **실시간 감지:** 지금은 작업 스케줄러 폴링입니다. 하루 30~40건이면 몇 분 지연은 업무에 영향이 없습니다. RPA·워크플로 도구(UiPath, n8n)가 메일을 받아 넘기는 입구는 에이전트 API로 만들었습니다(13일차). 남은 것은 메일 도착 알림(Gmail 푸시 알림)으로 폴링을 없애는 것입니다. 처리 흐름(그래프)과 중복 처리 방지(체크포인터)는 메일을 어디서 받든 그대로 씁니다.
 - **재고 보충:** Odoo 재주문 규칙으로 예상 재고가 최소 수량 아래로 내려가면 담당자 보충 목록에 띄웁니다. 지금은 주문 생산만 합니다.

@@ -1,0 +1,102 @@
+"""에이전트 API: 외부 프로그램(UiPath, n8n 등)이 메일 처리·상태 조회·승인을 HTTP로 부른다.
+
+실행: uvicorn agent.api:app --host 127.0.0.1 --port 8000   → 문서 http://127.0.0.1:8000/docs
+모든 요청에 X-API-Key 헤더가 필요하다 (.env의 AGENT_API_KEY). 승인을 부르면 실제로 고객 메일이 나가기 때문이다.
+
+그래프·체크포인터는 run_inbox, 대시보드와 같은 것을 쓰고 입구만 다르다.
+thread_id는 api-<message_id>. 같은 message_id를 다시 보내면 그래프를 돌리지 않고 지금 상태만 돌려준다
+(UiPath가 시간 초과로 재시도해도 고객이 메일을 두 번 받지 않게. run_inbox가 체크포인터를 먼저 보는 것과 같은 이유).
+"""
+import logging
+import os
+import threading
+from secrets import compare_digest
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Header, HTTPException
+from pydantic import AwareDatetime, BaseModel, Field
+
+from agent.graph import CHECKPOINT_DB, build, open_checkpointer
+from dashboard.threads import decide, status  # 상태 판정·승인 잠금은 대시보드와 같은 규칙을 쓴다
+
+load_dotenv()
+API_KEY = os.environ.get("AGENT_API_KEY", "")
+if not API_KEY:  # 키 없이 뜨면 아무나 발송할 수 있다 → 아예 안 뜬다
+    raise RuntimeError(".env에 AGENT_API_KEY가 없다")
+
+if not logging.getLogger().handlers:  # uvicorn은 자기 로거만 설정한다. 노드 로그(입력·출력)를 남기려고 루트에 붙인다
+    CHECKPOINT_DB.parent.mkdir(exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s",
+                        handlers=[logging.StreamHandler(),
+                                  logging.FileHandler(CHECKPOINT_DB.parent / "api.log", encoding="utf-8")])
+log = logging.getLogger("api")
+graph = build(open_checkpointer())
+# 메일 처리를 한 번에 하나씩: Gemini 분당 15회를 넘지 않고, 같은 message_id가 동시에 와도 한 번만 돈다.
+# 메일 처리는 run_inbox(gmail-)와 thread_id가 달라 겹치지 않는다.
+# shortcut: 승인은 decide의 잠금이라 이 프로세스 안에서만 막는다. 같은 thread를 대시보드와 API에서 동시에 승인하면 못 막는다
+# (명령어 approve와 대시보드 사이의 기존 한계와 같다. 데모는 한 사람이 쓴다)
+_lock = threading.Lock()
+
+
+def check_key(x_api_key: str = Header(default="")):
+    if not compare_digest(x_api_key.encode(), API_KEY.encode()):  # 글자 단위 비교 시간 차로 키를 알아내지 못하게
+        raise HTTPException(401, "X-API-Key가 틀렸다")
+
+
+app = FastAPI(title="quote-agent", dependencies=[Depends(check_key)])
+
+
+class Mail(BaseModel):
+    """외부에서 받는 메일. 길이 제한은 LLM 입력 토큰(분당 250K)을 지키려고."""
+    # 실제 Message-ID는 <CA+x=y@mail.gmail.com>처럼 <>+=가 들어간다. 공백과 URL 경로를 깨는 글자만 막는다
+    message_id: str = Field(pattern=r"^[^\s/?#]{1,200}$", description="호출하는 쪽의 메일 ID. 같은 ID는 한 번만 처리")
+    sender: str = Field(pattern=r"^[^@\s]+@[^@\s]+$", max_length=200, description="보낸 사람 주소. 고객 확인·회신에 쓴다")
+    sender_name: str = Field("", max_length=100)
+    subject: str = Field(max_length=300)
+    date: AwareDatetime = Field(description="수신 시각(시간대 포함). 납기 계산의 기준일")
+    body: str = Field(max_length=20000)
+
+
+class Decision(BaseModel):
+    approved: bool
+
+
+def result(thread_id):
+    snapshot = graph.get_state({"configurable": {"thread_id": thread_id}})
+    if not snapshot.values:
+        raise HTTPException(404, f"{thread_id}가 없다")
+    values = snapshot.values
+    return {"thread_id": thread_id, "status": status(snapshot), "quote": values.get("quote"),
+            "approval_reasons": values.get("approval_reasons", [])}
+
+
+@app.post("/mails")
+def process_mail(mail: Mail):
+    thread_id = f"api-{mail.message_id}"
+    config = {"configurable": {"thread_id": thread_id}}
+    with _lock:
+        if graph.get_state(config).values:
+            log.info("이미 받은 메일 %s → 상태만 돌려준다", thread_id)
+        else:
+            log.info("새 메일 %s [%s]", thread_id, mail.subject)
+            state = {"from": mail.sender.lower(), "from_name": mail.sender_name, "subject": mail.subject,
+                     "date": mail.date, "body": mail.body}  # mail_client가 주는 형식과 같게
+            try:
+                graph.invoke({"mail": state}, config)
+            except Exception:  # 실패한 단계는 체크포인터에 남는다 → 응답 status "실패", 대시보드 실패 탭에서 다시 시도
+                log.exception("처리 실패 %s", thread_id)
+        return result(thread_id)
+
+
+@app.get("/threads/{thread_id}")
+def get_thread(thread_id: str):
+    return result(thread_id)
+
+
+@app.post("/threads/{thread_id}/approve")
+def approve_thread(thread_id: str, decision: Decision):
+    try:
+        decide(thread_id, decision.approved)  # 대시보드 승인 버튼과 같은 함수. 승인이면 여기서 발송된다
+    except ValueError as e:  # 없는 thread거나 승인 대기가 아니다 (이미 승인·반려됨)
+        raise HTTPException(409, str(e))
+    return result(thread_id)
