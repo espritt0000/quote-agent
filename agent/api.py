@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import AwareDatetime, BaseModel, Field
 
 from agent.graph import CHECKPOINT_DB, build, open_checkpointer
-from dashboard.threads import decide, status  # 상태 판정·승인 잠금은 대시보드와 같은 규칙을 쓴다
+from dashboard.threads import alert, decide, status  # 상태 판정·승인 잠금은 대시보드와 같은 규칙을 쓴다
 
 load_dotenv()
 API_KEY = os.environ.get("AGENT_API_KEY", "")
@@ -85,6 +85,7 @@ def process_mail(mail: Mail):
                 graph.invoke({"mail": state}, config)
             except Exception:  # 실패한 단계는 체크포인터에 남는다 → 응답 status "실패", 대시보드 실패 탭에서 다시 시도
                 log.exception("처리 실패 %s", thread_id)
+            alert(graph, thread_id)  # 승인 대기·실패·클레임이면 Discord. 같은 ID 재요청은 다시 알리지 않는다
         return result(thread_id)
 
 

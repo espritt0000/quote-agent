@@ -24,10 +24,13 @@ def post_mail(states, fails=False, **changes):
     graph = MagicMock()
     graph.get_state.side_effect = states
     graph.invoke.side_effect = RuntimeError("gemini") if fails else None
-    with patch.object(api, "graph", graph):
+    with patch.object(api, "graph", graph), patch.object(api, "alert") as alert:
         response = client.post("/mails", json={**MAIL, **changes})
+    alerts.append(alert.called)
     return response, graph.invoke.call_args
 
+
+alerts = []  # post_mail마다 Discord 알림을 불렀는지
 
 # 키가 없거나 틀리면 401 (그래프를 보기 전에 막는다)
 assert TestClient(api.app).post("/mails", json=MAIL).status_code == 401
@@ -52,6 +55,8 @@ assert response.status_code == 200 and call.args[1]["configurable"]["thread_id"]
 # 처리 중 실패해도 200으로 상태 "실패"를 돌려준다
 response, _ = post_mail([EMPTY, FAILED], fails=True)
 assert response.status_code == 200 and response.json()["status"] == "실패"
+
+assert alerts == [True, False, True, True]  # 새로 처리한 메일만 (실패 포함). 같은 ID 재요청은 다시 알리지 않는다
 
 # 입력 검사: 시간대 없는 날짜(납기 기준일이 모호), 주소 형식, message_id 글자
 for bad in ({"date": "2026-12-01T09:00:00"}, {"sender": "no-at-sign"}, {"message_id": "a/b"}):
