@@ -35,6 +35,7 @@
   - `quote`: 견적 문의이고, 사람 확인이 필요 없고, 견적할 품목이 있는 메일
   - `approve`: 승인 기준에 해당하는 메일. 여기서 그래프가 멈추고, 담당자가 승인하면 이어서 발송합니다.
 - **승인:** LangGraph `interrupt`로 멈춘 상태를 SQLite 체크포인터에 저장합니다. 그래서 대시보드처럼 다른 프로세스에서도 이어 갈 수 있습니다. 같은 저장소 덕분에 같은 메일을 두 번 처리하지 않습니다.
+- **담당자 알림 (Discord):** 메일 처리가 끝나면 입구(API, `run_inbox`, 대시보드 다시 시도)가 상태를 보고 Discord에 웹훅으로 올립니다. 채널은 받는 팀 기준으로 나눕니다: 승인 대기는 영업, 클레임 접수는 품질, 처리 실패는 운영 채널입니다. 담당자가 대시보드를 열어 두지 않아도 알 수 있게 하려는 것입니다. 알림만 보내고 승인은 대시보드에서 합니다. 알림이 실패해도 메일 처리는 계속되고, 고객 메일 주소는 메시지에 넣지 않습니다.
 - **역할 분담:** LLM(Gemini)은 분류·추출, 답변, 회신 문장만 맡습니다. 고객·재고 조회, 금액 계산, 견적서 PDF, 메일 발송, CRM 기록은 모두 Odoo가 합니다.
 
 <details>
@@ -71,6 +72,7 @@ LLM은 속을 수도 있고 틀릴 수도 있다고 보고, **LLM이 잘못 판�
 | 메일 입구 | UiPath Orchestrator Gmail 이벤트 트리거 + 무인 로봇(C# 코드 워크플로) → FastAPI. 예비로 Gmail IMAP |
 | 메일 발송 | Odoo가 Gmail SMTP로 발송 |
 | 대시보드 | Streamlit |
+| 담당자 알림 | Discord 웹훅 (`requests`로 POST, 다른 메신저로 바꾸면 `discord_client.py`만 고침) |
 
 ## 실행 방법
 
@@ -95,6 +97,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 | 테스트 메일을 라벨에 넣기 (발송 없이) | `python -m evaluation.load_inbox E01 E07` |
 | 대시보드 | `python -m streamlit run dashboard/app.py` |
 | 에이전트 API | `uvicorn agent.api:app --host 127.0.0.1 --port 8000` → http://127.0.0.1:8000/docs (`.env`의 `AGENT_API_KEY` 필요) |
+| Discord 알림 확인 (주소가 있는 채널마다 시험 글 1개, `.env`의 `DISCORD_WEBHOOK_URL_SALES`·`_QUALITY`·`_OPS`) | `python -m agent.services.discord_client` |
 | 명령어로 승인·반려 | `python -m agent.approve <thread_id> yes\|no` |
 | 평가 | `python -m evaluation.eval_extract dev`, `python -m evaluation.eval_rag`, `python -m evaluation.eval_graph` |
 
@@ -116,7 +119,7 @@ UiPath 트리거가 켜져 있으면 `run_inbox`를 돌리지 않습니다. 둘�
 ## 폴더 구조
 
 ```
-agent/          그래프(graph.py), 노드(nodes/), Odoo·Gmail 연결(services/), LLM 연결(llm.py), 에이전트 API(api.py)
+agent/          그래프(graph.py), 노드(nodes/), Odoo·Gmail·Discord 연결(services/), LLM 연결(llm.py), 에이전트 API(api.py)
 uipath/         UiPath 로봇: Gmail 트리거(Main.xaml) → API 호출(ProcessMail.cs)
 rag/            문서 넣기(ingest.py), 검색(retriever.py)
 dashboard/      Streamlit 대시보드

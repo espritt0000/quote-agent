@@ -169,5 +169,12 @@
   <text x="1015" y="483" class="s">조각 31개, 근거 문서를 회신에 남김</text>
   <path class="line" d="M965,457 H998"/>
 
+  <rect class="box" x="1000" y="560" width="250" height="105" style="fill:#f0f1fe;stroke:#5865f2"/>
+  <text x="1015" y="586" class="h" style="fill:#5865f2">Discord (담당자 알림)</text>
+  <text x="1015" y="608" class="t">영업 · 품질 · 운영 채널</text>
+  <text x="1015" y="628" class="s">승인 대기 · 클레임 · 처리 실패</text>
+  <text x="1015" y="646" class="s">알림만, 승인은 대시보드</text>
+  <path class="line" d="M965,515 H982 V612 H998"/>
+
   <text x="30" y="712" class="s">LLM은 판단과 문장만 맡는다. 금액은 Odoo 가격표가 계산하고, 판매주문 확정은 고객 포털 수락으로만 일어난다.</text>
 </svg>

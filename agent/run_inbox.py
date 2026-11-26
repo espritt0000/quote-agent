@@ -12,24 +12,29 @@ import time
 
 from agent.graph import CHECKPOINT_DB, build, open_checkpointer
 from agent.services.mail_client import connect, fetch_unread, mark_read
+from dashboard.threads import alert
 
 log = logging.getLogger("run_inbox")
 REQUEST_GAP = 4  # 초. Gemini 무료 등급 분당 15회를 넘지 않게 메일 사이를 띄운다
 
 
 def process(graph, imap, mail):
-    config = {"configurable": {"thread_id": f"gmail-{mail['uid']}"}}
+    thread_id = f"gmail-{mail['uid']}"
+    config = {"configurable": {"thread_id": thread_id}}
     snapshot = graph.get_state(config)
     if not snapshot.values:  # 처음 보는 메일
         log.info("새 메일 uid=%s [%s]", mail["uid"], mail["subject"])
-        graph.invoke({"mail": mail}, config)
+        graph.invoke({"mail": mail}, config)  # 첫 실패는 알리지 않는다: 안 읽음으로 남아 다음 실행 때 한 번 더 시도
+        alert(graph, thread_id)
     elif snapshot.next and snapshot.next != ("approve",):  # 지난번에 이 노드에서 실패 → 거기서부터 이어서
         log.info("이어서 처리 uid=%s, 실패했던 단계 %s", mail["uid"], snapshot.next)
         try:
             graph.invoke(None, config)
         except Exception:  # 두 번째 실패면 멈춘다. 계속 재시도하면 메일 한 통이 Gemini 하루 한도를 다 쓴다
             mark_read(imap, mail["uid"])  # 실패한 단계는 체크포인터에 남는다 → 9일차 대시보드 실패 목록
+            alert(graph, thread_id)
             raise
+        alert(graph, thread_id)
     else:  # 이미 끝났거나 승인 대기. 그래프를 다시 돌리지 않고 읽음 표시만
         log.info("이미 처리됨 uid=%s (다음 단계 %s)", mail["uid"], snapshot.next or "없음")
     mark_read(imap, mail["uid"])
