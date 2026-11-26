@@ -11,7 +11,8 @@ log = logging.getLogger(__name__)
 
 def register(state):
     mail, extraction = state["mail"], state["extraction"]
-    name = extraction.company or mail["from_name"] or mail["from"]  # 회사 이름이 없으면 보낸 사람 이름으로
+    # 회사 이름이 없으면 보낸 사람 이름으로. 주소는 쓰지 않는다: 이름이 Discord 알림·회신 인사말에 실린다
+    name = extraction.company or mail["from_name"] or "신규 고객"
     # 먼저 찾는다: 지난 실행에서 고객사만 만들고 실패했다면, 재시도 때 또 만들지 않고 그것을 쓴다
     if find_customer(mail["from"]) is None:
         register_customer(name, mail["from"], "en_US" if extraction.language == "en" else "ko_KR")
@@ -36,4 +37,10 @@ if __name__ == "__main__":
          mock.patch(f"{__name__}.register_customer") as create:
         register(state)
         assert create.call_count == 0  # 재시도: 지난번에 만든 고객사가 있으면 또 만들지 않는다
+    nameless = {**state, "mail": {"from": "a@x.com", "from_name": ""},
+                "extraction": SimpleNamespace(company=None, language="ko")}
+    with mock.patch(f"{__name__}.find_customer", side_effect=[None, found]), \
+         mock.patch(f"{__name__}.register_customer") as create:
+        register(nameless)
+        assert create.call_args.args[0] == "신규 고객"  # 이름이 없어도 주소를 고객사 이름으로 쓰지 않는다
     print("register 확인 통과")

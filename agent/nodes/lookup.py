@@ -11,6 +11,7 @@ AI가 뽑은 제품 코드와 수량은 믿지 않고 코드로 다시 확인한
 import logging
 from datetime import date, timedelta
 
+from agent.nodes.extract import KST
 from agent.schemas import InquiryType
 from agent.services.erp_client import find_customer, get_product
 
@@ -25,7 +26,8 @@ def lookup(state):
     is_quote = InquiryType.QUOTE in extraction.types
     tells_delivery = is_quote or InquiryType.DELIVERY in extraction.types
     desired = _parse_date(extraction.desired_date)
-    received = mail["date"].date()
+    # extract와 같은 기준(한국 수신일). UiPath 입구는 UTC로 넘겨서, 한국 새벽 메일이 하루 전 날짜가 되던 것
+    received = mail["date"].astimezone(KST).date()
     products, reasons, quote_items, notices, lead_days = {}, [], [], [], 0
     told_delivery = False
     some_in_stock = False  # 먼저 보낼 재고가 있어야 분할 납품을 안내한다
@@ -110,10 +112,11 @@ if __name__ == "__main__":
     user, domain = (os.environ.get("CUSTOMER_GMAIL") or os.environ["GMAIL_ADDRESS"]).split("@")
     KNOWN = f"{user}+daehan@{domain}"  # seed의 기존 고객
 
-    def run(types, items, discount=None, confidence=1.0, sender=KNOWN, desired=None):
+    def run(types, items, discount=None, confidence=1.0, sender=KNOWN, desired=None,
+            at=datetime(2026, 12, 1, 9, tzinfo=KST)):
         extraction = Extraction(types=types, company=None, contact_name=None, items=items, desired_date=desired,
                                 questions=[], discount_request=discount, language="ko", confidence=confidence)
-        return lookup({"mail": {"from": sender, "date": datetime(2026, 12, 1, 9)}, "extraction": extraction})
+        return lookup({"mail": {"from": sender, "date": at}, "extraction": extraction})
 
     def reasons_for(*args, **kwargs):
         return run(*args, **kwargs)["review_reasons"]
@@ -155,4 +158,8 @@ if __name__ == "__main__":
     assert part["lead_days"] == 7 and "분할 납품" in part["notices"][-1]
     assert "분할 납품" in run(delivery, ts200(500))["notices"][-1]  # 납기만 물어도 분할을 제안한다 (F05)
     assert production_days({**p, "available": -50}, 10) == 7
+    # UiPath는 UTC로 넘긴다: 11-30 23:00 UTC = 한국 12-01 08:00 → 기준일은 12-01
+    from datetime import timezone
+    dawn = run(quote, ts200(500), at=datetime(2026, 11, 30, 23, tzinfo=timezone.utc))
+    assert "(2026-12-01 확정 시 2026-12-08)" in dawn["notices"][0], dawn["notices"]
     print("lookup 확인 통과")

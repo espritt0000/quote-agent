@@ -38,6 +38,10 @@ def reply(state):
     problems = check_reply(written, facts)
     log.info("회신 → %s, 검사 문제 %s", written.model_dump_json(), problems)
     reasons = state.get("approval_reasons", []) + state["review_reasons"] + problems
+    discount = state["extraction"].discount_request
+    # 할인 승인은 quote 노드가 붙인다. 견적서 없이 온 할인 요청(할인만, 품목 전부 최소 수량 미달)도 사람이 보게
+    if discount and "quote" not in state:
+        reasons.append(f"추가 할인 요청: {discount}")
     return {"reply": written, "approval_reasons": reasons}
 
 
@@ -97,4 +101,16 @@ if __name__ == "__main__":
     assert check_reply(Reply(subject="견적", paragraphs=["12월 8일 출고 가능합니다."]), dated) == []
     for empty in ([], ["", "  "]):  # 빈 목록, 빈 문단만 있는 목록 모두 승인으로
         assert check_reply(Reply(subject="견적", paragraphs=empty), facts) == ["회신 본문이 비어 있음"]
+
+    # 견적서 없는 할인 요청도 승인으로 (가짜 LLM, Gemini 0회)
+    from unittest import mock
+
+    from agent.schemas import Extraction
+    ask = Extraction(types=["할인 요청"], company=None, contact_name=None, items=[], desired_date=None,
+                     questions=[], discount_request="5% 추가 할인", language="ko", confidence=1.0)
+    base = {"extraction": ask, "customer": {"name": "대한물산"}, "products": {}, "notices": [], "review_reasons": []}
+    with mock.patch(f"{__name__}.generate", return_value=Reply(subject="회신", paragraphs=["문의 감사합니다."])):
+        assert reply(base)["approval_reasons"] == ["추가 할인 요청: 5% 추가 할인"]
+        quoted = {**base, "quote": {"name": "S00009"}, "quote_items": [], "approval_reasons": ["추가 할인 요청: 5% 추가 할인"]}
+        assert reply(quoted)["approval_reasons"] == ["추가 할인 요청: 5% 추가 할인"]  # quote 노드가 붙였으면 한 번만
     print("reply 확인 통과")
