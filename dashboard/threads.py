@@ -46,30 +46,31 @@ def failed_error(snapshot):
 
 
 def alert_text(thread_id, snapshot):
-    """담당자가 봐야 할 상태(승인 대기, 실패, 클레임 접수)면 알림 문장, 아니면 None."""
+    """담당자가 봐야 할 상태면 (받을 팀, 알림 문장), 아니면 None. 승인 대기 → 영업, 실패 → 운영, 클레임 → 품질."""
     values, state, mail = snapshot.values, status(snapshot), snapshot.values.get("mail", {})
     who = (values.get("customer") or {}).get("name") or mail.get("from_name") or "신규 고객"
     # 고객 메일 주소는 넣지 않는다: 외부 서비스(Discord)에 남기지 않으려고. 누군지는 고객사 이름으로 충분
     head = f"{who} | {mail.get('subject', '')} | {thread_id}"
     if state == PENDING:
         quote = (values.get("quote") or {}).get("name", "견적서 없는 회신")
-        return f"🔔 승인 대기: {head}\n{quote} · 이유: {', '.join(values.get('approval_reasons', []))}\n→ 대시보드 승인 대기 탭"
+        return "SALES", f"🔔 승인 대기: {head}\n{quote} · 이유: {', '.join(values.get('approval_reasons', []))}\n→ 대시보드 승인 대기 탭"
     if state == FAILED:
         # 오류 이름만 보낸다: 문구에 고객 주소가 들어갈 수 있다(예: 같은 주소 고객사 2곳). 자세한 문구는 대시보드 실패 탭
         error = failed_error(snapshot)  # 체크포인터에서 다시 읽으면 "OdooError('...')" 문자열이다 (11-25 측정)
         kind = error.split("(", 1)[0] if isinstance(error, str) else type(error).__name__
-        return f"⚠️ 처리 실패: {head}\n멈춘 단계 {snapshot.next[0]}: {kind}\n→ 대시보드 실패 탭에서 다시 시도"
+        return "OPS", f"⚠️ 처리 실패: {head}\n멈춘 단계 {snapshot.next[0]}: {kind}\n→ 대시보드 실패 탭에서 다시 시도"
     if state == DONE and is_claim(values):
-        return f"📮 클레임 접수 (고객에게 접수 확인 회신 발송): {head}\n→ 대시보드 클레임 탭, 품질팀 전달"
+        return "QUALITY", f"📮 클레임 접수 (고객에게 접수 확인 회신 발송): {head}\n→ 대시보드 클레임 탭, 품질팀 전달"
     return None
 
 
 def alert(graph, thread_id):
     """메일 처리가 한 번 끝난 뒤 입구(run_inbox, API, 다시 시도)가 부른다.
     approve 노드 안에서 보내지 않는 이유: 승인 뒤 재개하면 멈춘 노드를 처음부터 다시 실행해 알림이 두 번 간다."""
-    text = alert_text(thread_id, graph.get_state({"configurable": {"thread_id": thread_id}}))
-    if text:
-        discord_client.notify(text)
+    found = alert_text(thread_id, graph.get_state({"configurable": {"thread_id": thread_id}}))
+    if found:
+        team, text = found
+        discord_client.notify(text, team)
 
 
 def decide(thread_id, approved):
@@ -99,17 +100,20 @@ if __name__ == "__main__":
     assert status(snap(())) == DONE  # 승인 없이 바로 발송된 메일
     mail = {"subject": "견적 요청", "from_name": "김민수"}
     claim = Extraction.model_construct(types=[InquiryType.CLAIM])
-    pending = alert_text("t1", snap(("approve",), mail=mail, customer={"name": "대한물산"},
-                                    quote={"name": "S00001"}, approval_reasons=["공급가 500만 원 이상"]))
-    assert pending.startswith("🔔 승인 대기: 대한물산 | 견적 요청 | t1") and "S00001 · 이유: 공급가 500만 원 이상" in pending
-    assert "견적서 없는 회신" in alert_text("t1", snap(("approve",), mail=mail, customer=None, approval_reasons=["수량 누락"]))
-    assert "김민수 |" in alert_text("t1", snap(("approve",), mail=mail, approval_reasons=[]))  # 고객 조회 전이면 보낸 사람 이름
+    text = lambda *args: alert_text(*args)[1]  # noqa: E731
+    team, pending = alert_text("t1", snap(("approve",), mail=mail, customer={"name": "대한물산"},
+                                          quote={"name": "S00001"}, approval_reasons=["공급가 500만 원 이상"]))
+    assert team == "SALES" and pending.startswith("🔔 승인 대기: 대한물산 | 견적 요청 | t1")
+    assert "S00001 · 이유: 공급가 500만 원 이상" in pending
+    assert "견적서 없는 회신" in text("t1", snap(("approve",), mail=mail, customer=None, approval_reasons=["수량 누락"]))
+    assert "김민수 |" in text("t1", snap(("approve",), mail=mail, approval_reasons=[]))  # 고객 조회 전이면 보낸 사람 이름
     leak = "OdooError('같은 메일 주소의 고객사가 2곳이다: a+b@example.com')"  # 다시 읽은 오류 문자열 그대로
-    failed = alert_text("t1", snap(("reply",), error=leak, mail=mail))
-    assert "멈춘 단계 reply: OdooError\n" in failed and "@" not in failed  # 고객 주소를 Discord에 보내지 않는다
-    assert "reply: ValueError\n" in alert_text("t1", snap(("reply",), error=ValueError("a@b.c"), mail=mail))  # 예외 객체
+    team, failed = alert_text("t1", snap(("reply",), error=leak, mail=mail))
+    assert team == "OPS" and "멈춘 단계 reply: OdooError\n" in failed and "@" not in failed  # 고객 주소를 보내지 않는다
+    assert "reply: ValueError\n" in text("t1", snap(("reply",), error=ValueError("a@b.c"), mail=mail))  # 예외 객체
     assert alert_text("t1", snap(("reply",), mail=mail)) is None                      # 처리 중
-    assert alert_text("t1", snap((), mail=mail, extraction=claim)).startswith("📮 클레임 접수")
+    team, claimed = alert_text("t1", snap((), mail=mail, extraction=claim))
+    assert team == "QUALITY" and claimed.startswith("📮 클레임 접수")
     assert alert_text("t1", snap((), mail=mail, extraction=claim, approved=False)) is None  # 반려된 건 담당자가 이미 안다
     assert alert_text("t1", snap((), mail=mail)) is None                              # 바로 발송된 견적
     print("threads 확인 통과")
