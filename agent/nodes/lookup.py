@@ -15,6 +15,7 @@ from agent.schemas import InquiryType
 from agent.services.erp_client import find_customer, get_product
 
 log = logging.getLogger(__name__)
+STOCK_POLICY = "재고는 주문 확정 순서로 배정되어, 확정 시점의 재고에 따라 납기가 달라질 수 있음"
 MIN_CONFIDENCE = 0.7  # 이보다 낮으면 사람 확인. 10일차 평가에서 오분류와 비교해 조정한다
 
 
@@ -26,6 +27,7 @@ def lookup(state):
     desired = _parse_date(extraction.desired_date)
     received = mail["date"].date()
     products, reasons, quote_items, notices, lead_days = {}, [], [], [], 0
+    told_delivery = False
     some_in_stock = False  # 먼저 보낼 재고가 있어야 분할 납품을 안내한다
 
     for item in extraction.items:
@@ -49,8 +51,11 @@ def lookup(state):
                 quote_items.append((product["id"], item.quantity))
             if tells_delivery and item.quantity:
                 notices.append(delivery_notice(product, item.quantity, received, desired))
+                told_delivery = True
                 lead_days = max(lead_days, production_days(product, item.quantity))
                 some_in_stock |= product["available"] > 0
+    if told_delivery:  # 견적은 재고를 잡아 두지 않는다. 다른 고객이 먼저 확정하면 납기가 늦어질 수 있음을 미리 알린다
+        notices.append(STOCK_POLICY)
     if lead_days and some_in_stock:
         notices.append("전체 수량이 준비되면 한 번에 출고 (재고분을 먼저 받으시려면 말씀해 주시면 분할 납품 가능)")
     if is_quote and not extraction.items:
@@ -67,8 +72,7 @@ def lookup(state):
 def production_days(product, quantity):
     """생산이 필요하면 생산 기간(주말 포함 달력 날짜), 예상 재고로 다 되면 0."""
     # 예상 재고: 다른 고객에게 약속한 수량은 빠져 있다. 마이너스는 0
-    # shortcut: 견적 시점 재고 기준. 수락 전에 다른 주문이 재고를 가져가면 Odoo가 부족분 제조 주문을 늦게(지연) 잡는다,
-    # 고객 수락 처리(확장 과제)를 만들 때 수락 시점에 다시 계산한다
+    # 견적 시점 재고 기준이다. 수락 전에 다른 주문이 재고를 가져가면 agent/recheck.py가 이 함수로 다시 계산해 담당자에게 알린다
     return 0 if max(product["available"], 0) >= quantity else product["lead_days"]
 
 
@@ -146,6 +150,7 @@ if __name__ == "__main__":
 
     # 리드타임: 전체가 준비되기까지 날 수. 분할 안내는 먼저 보낼 재고가 있을 때만 (Odoo 재고는 seed 기준)
     assert run(quote, ts200(300))["lead_days"] == 0  # 재고로 다 됨 → 바로 출고
+    assert run(quote, ts200(300))["notices"][-1] == STOCK_POLICY  # 납기를 안내하면 재고 배정 원칙도
     part = run(quote, ts200(500))
     assert part["lead_days"] == 7 and "분할 납품" in part["notices"][-1]
     assert "분할 납품" in run(delivery, ts200(500))["notices"][-1]  # 납기만 물어도 분할을 제안한다 (F05)

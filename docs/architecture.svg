@@ -56,7 +56,7 @@
   <text x="130" y="482" class="h" text-anchor="middle">에이전트 API</text>
   <text x="130" y="504" class="t" text-anchor="middle">FastAPI · X-API-Key</text>
   <text x="130" y="524" class="s" text-anchor="middle">같은 메일 ID는 한 번만 처리</text>
-  <text x="130" y="541" class="s" text-anchor="middle">메일 처리 · 상태 · 승인</text>
+  <text x="130" y="541" class="s" text-anchor="middle">5분마다 견적 납기 재확인</text>
   <path class="line" d="M230,490 H253"/>
 
   <!-- 예비 입구: UiPath 없이 수동 실행 -->
@@ -172,7 +172,7 @@
   <rect class="box" x="1000" y="560" width="250" height="105" style="fill:#f0f1fe;stroke:#5865f2"/>
   <text x="1015" y="586" class="h" style="fill:#5865f2">Discord (담당자 알림)</text>
   <text x="1015" y="608" class="t">영업 · 품질 · 운영 채널</text>
-  <text x="1015" y="628" class="s">승인 대기 · 클레임 · 처리 실패</text>
+  <text x="1015" y="628" class="s">승인 대기·납기 변경 · 클레임 · 실패</text>
   <text x="1015" y="646" class="s">알림만, 승인은 대시보드</text>
   <path class="line" d="M965,515 H982 V612 H998"/>
 

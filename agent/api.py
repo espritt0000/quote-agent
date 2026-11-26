@@ -1,6 +1,7 @@
 """에이전트 API: UiPath 같은 외부 프로그램이 메일 처리·상태 조회·승인을 HTTP로 부른다.
 
 실행: uvicorn agent.api:app --host 127.0.0.1 --port 8000   → 문서 http://127.0.0.1:8000/docs
+켜져 있는 동안 5분마다 열린 견적의 납기를 다시 확인한다 (agent/recheck.py).
 모든 요청에 X-API-Key 헤더가 필요하다 (.env의 AGENT_API_KEY). 승인을 부르면 실제로 고객 메일이 나가기 때문이다.
 
 그래프·체크포인터는 run_inbox, 대시보드와 같은 것을 쓰고 입구만 다르다.
@@ -10,12 +11,14 @@ thread_id는 api-<message_id>. 같은 message_id를 다시 보내면 그래프�
 import logging
 import os
 import threading
+from contextlib import asynccontextmanager
 from secrets import compare_digest
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import AwareDatetime, BaseModel, Field
 
+from agent import recheck
 from agent.graph import CHECKPOINT_DB, build, open_checkpointer
 from dashboard.threads import alert, decide, status  # 상태 판정·승인 잠금은 대시보드와 같은 규칙을 쓴다
 
@@ -43,7 +46,14 @@ def check_key(x_api_key: str = Header(default="")):
         raise HTTPException(401, "X-API-Key가 틀렸다")
 
 
-app = FastAPI(title="quote-agent", dependencies=[Depends(check_key)])
+@asynccontextmanager
+async def lifespan(app):
+    # 서버가 켜져 있는 동안 5분마다 열린 견적 납기 재확인 (14일차). 서버가 꺼지면 함께 멈춘다(daemon)
+    threading.Thread(target=recheck.loop, daemon=True, name="recheck").start()
+    yield
+
+
+app = FastAPI(title="quote-agent", dependencies=[Depends(check_key)], lifespan=lifespan)
 
 
 class Mail(BaseModel):
