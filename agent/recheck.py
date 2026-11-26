@@ -30,20 +30,30 @@ def late_text(quote, products):
     detail = ", ".join(f"{line['code']} {line['qty']:.0f}개 중 재고 {max(product['available'], 0):.0f}개"
                        for line, product in late)
     before = "바로 출고" if not promised else f"{promised:.0f}일 뒤 출고"
-    return (f"📅 납기 변경 (수락 전): {quote['customer']} | {quote['name']}\n"
+    # 초안은 고객이 아직 못 봤다. 대시보드 승인 대기일 수도, 반려 뒤 담당자가 고쳐 보낼 것(F10)·실패·직접 만든 견적일 수도 있다.
+    # 재확인은 Odoo만 보고 대시보드 기록(체크포인터)은 모르니 조건을 붙여 안내한다. Odoo에서 취소하라고 하면 승인이 남아 발송될 수 있다
+    if quote["state"] == "draft":
+        when, todo = "보내기 전", "아직 고객에게 보내지 않은 견적입니다. 대시보드 승인 대기에 있으면 반려하고, 고객에게 보낼 때는 리드타임을 고치세요"
+    else:
+        when, todo = "수락 전", "이전 견적을 먼저 취소하고, 고객에게 새 납기로 진행할지 확인하세요"
+    return (f"📅 납기 변경 ({when}): {quote['customer']} | {quote['name']}\n"
             f"약속: {before} → 지금 재고로는 {days:.0f}일 뒤 출고 ({detail})\n"
-            f"→ 이전 견적을 먼저 취소하고, 고객에게 새 납기로 진행할지 확인하세요: {quote['url']}")
+            f"→ {todo}: {quote['url']}")
 
 
 def check_quotes(alerted):
     """열린 견적을 모두 확인한다. alerted에 (견적 id, 약속)을 기억해 같은 문제를 다시 알리지 않는다.
     약속을 열쇠에 넣는 이유: 담당자가 리드타임을 고쳐 다시 보냈는데 또 못 지키게 되면 새 문제로 알린다."""
     quotes = open_quotes()
+    products = {}  # 이번 회차에 읽은 제품. 열린 견적은 수백 개까지 쌓이지만 제품은 10종 안팎이라 한 번씩만 Odoo에 묻는다
     for quote in quotes:
         key = (quote["id"], max((line["lead"] for line in quote["lines"]), default=0))
         if not quote["lines"] or key in alerted:
             continue
-        text = late_text(quote, {line["code"]: get_product(line["code"]) for line in quote["lines"]})
+        for line in quote["lines"]:
+            if line["code"] not in products:
+                products[line["code"]] = get_product(line["code"])
+        text = late_text(quote, products)
         if text and discord_client.notify(text, "SALES"):  # 보내지 못했으면 기억하지 않는다 → 다음 회차에 다시
             alerted.add(key)
     log.info("견적 납기 재확인: 열린 견적 %d개, 알린 견적 누적 %d개", len(quotes), len(alerted))
@@ -65,7 +75,7 @@ def loop():
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="  %(name)s: %(message)s")
     ts200 = {"code": "TS-200", "available": 220, "lead_days": 7}
-    quote = {"id": 1, "name": "S00001", "customer": "대한물산", "url": "http://localhost:8069/odoo/sales/1", "lines": [{"code": "TS-200", "qty": 300.0, "lead": 0.0}]}
+    quote = {"id": 1, "name": "S00001", "customer": "대한물산", "state": "sent", "url": "http://localhost:8069/odoo/sales/1", "lines": [{"code": "TS-200", "qty": 300.0, "lead": 0.0}]}
     text = late_text(quote, {"TS-200": ts200})
     assert text.startswith("📅 납기 변경 (수락 전): 대한물산 | S00001"), text
     assert "약속: 바로 출고 → 지금 재고로는 7일 뒤 출고 (TS-200 300개 중 재고 220개)" in text, text
@@ -76,6 +86,8 @@ if __name__ == "__main__":
     assert "재고 0개" in late_text(quote, {"TS-200": {**ts200, "available": -50}})     # 마이너스 재고는 0
     assert late_text(quote, {"TS-200": None}) is None                                  # Odoo에서 사라진 제품
     assert late_text(quote, {"TS-200": {**ts200, "lead_days": None}}) is None          # BoM 없는 제품 (단종품)
+    draft = late_text({**quote, "state": "draft"}, {"TS-200": ts200})
+    assert draft.startswith("📅 납기 변경 (보내기 전)") and "승인 대기에 있으면 반려" in draft and "취소" not in draft, draft
 
     from unittest.mock import patch
     alerted = set()
@@ -85,6 +97,12 @@ if __name__ == "__main__":
         check_quotes(alerted)
         check_quotes(alerted)
         assert notify.call_count == 1 and notify.call_args.args[1] == "SALES"         # 같은 견적은 한 번만
+    other = {**quote, "id": 2, "name": "S00002"}
+    with patch(f"{__name__}.open_quotes", return_value=[quote, other]), \
+            patch(f"{__name__}.get_product", return_value=ts200) as get, \
+            patch.object(discord_client, "notify", return_value=True) as notify:
+        check_quotes(set())
+        assert notify.call_count == 2 and get.call_count == 1                          # 같은 제품은 회차당 한 번만 읽는다
     with patch(f"{__name__}.open_quotes", return_value=[quote]), \
             patch(f"{__name__}.get_product", return_value=ts200), \
             patch.object(discord_client, "notify", return_value=False) as notify:
