@@ -30,8 +30,10 @@ def late_text(quote, products):
     detail = ", ".join(f"{line['code']} {line['qty']:.0f}개 중 재고 {max(product['available'], 0):.0f}개"
                        for line, product in late)
     before = "바로 출고" if not promised else f"{promised:.0f}일 뒤 출고"
-    if quote["state"] == "draft":  # 고객이 아직 못 본 승인 대기 견적. Odoo에서 취소해도 대시보드 승인이 남아 발송될 수 있다
-        when, todo = "승인 대기", "아직 고객에게 보내지 않은 견적입니다. 대시보드에서 반려하고, 고객에게 새 납기를 안내하세요"
+    # 초안은 고객이 아직 못 봤다. 대시보드 승인 대기일 수도, 반려 뒤 담당자가 고쳐 보낼 것(F10)·실패·직접 만든 견적일 수도 있다.
+    # 재확인은 Odoo만 보고 대시보드 기록(체크포인터)은 모르니 조건을 붙여 안내한다. Odoo에서 취소하라고 하면 승인이 남아 발송될 수 있다
+    if quote["state"] == "draft":
+        when, todo = "보내기 전", "아직 고객에게 보내지 않은 견적입니다. 대시보드 승인 대기에 있으면 반려하고, 고객에게 보낼 때는 리드타임을 고치세요"
     else:
         when, todo = "수락 전", "이전 견적을 먼저 취소하고, 고객에게 새 납기로 진행할지 확인하세요"
     return (f"📅 납기 변경 ({when}): {quote['customer']} | {quote['name']}\n"
@@ -85,7 +87,7 @@ if __name__ == "__main__":
     assert late_text(quote, {"TS-200": None}) is None                                  # Odoo에서 사라진 제품
     assert late_text(quote, {"TS-200": {**ts200, "lead_days": None}}) is None          # BoM 없는 제품 (단종품)
     draft = late_text({**quote, "state": "draft"}, {"TS-200": ts200})
-    assert draft.startswith("📅 납기 변경 (승인 대기)") and "대시보드에서 반려" in draft and "취소" not in draft, draft
+    assert draft.startswith("📅 납기 변경 (보내기 전)") and "승인 대기에 있으면 반려" in draft and "취소" not in draft, draft
 
     from unittest.mock import patch
     alerted = set()
