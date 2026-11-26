@@ -4,6 +4,7 @@ Odoo 19의 JSON-2 API(POST /json/2/<모델>/<메서드>)를 API 키로 호출한
 XML-RPC/JSON-RPC는 Odoo 19에서 deprecated(Odoo 22에서 제거 예정)라 쓰지 않는다.
 """
 import os
+from datetime import date
 
 import requests
 from dotenv import load_dotenv
@@ -75,6 +76,30 @@ def get_product(code):
         "lead_days": lead_days,
         "sellable": p["sale_ok"],               # 단종품은 False
     }
+
+
+def open_quotes():
+    """고객이 아직 수락·거절하지 않은 견적(초안·보냄, 유효기간 안). 납기 재확인(agent/recheck.py)이 쓴다.
+
+    초안도 넣는다: 승인 대기 중에 재고가 줄면 담당자가 승인 전에 알아야 한다.
+    만료된 견적은 뺀다: 포털에서 수락할 수 없다 (sale_order.py _has_to_be_signed).
+    """
+    today = date.today().isoformat()
+    orders = call("sale.order", "search_read", fields=["name", "partner_id", "order_line"],
+                  domain=[("state", "in", ["draft", "sent"]), "|", ("validity_date", "=", False),
+                          ("validity_date", ">=", today)])
+    line_ids = [i for o in orders for i in o["order_line"]]
+    lines = call("sale.order.line", "read", ids=line_ids, fields=["product_id", "product_uom_qty", "customer_lead"])
+    product_ids = list({l["product_id"][0] for l in lines if l["product_id"]})
+    codes = {p["id"]: p["default_code"] for p in call("product.product", "read", ids=product_ids, fields=["default_code"])}
+    by_id = {l["id"]: l for l in lines}
+    # 담당자가 알림에서 바로 여는 견적 화면 주소. 브라우저 로그인 주소(web.base.url, localhost)를 쓴다:
+    # .env의 127.0.0.1로 열면 로그인이 다시 필요하다. "sales"는 견적 화면의 주소 이름(sale_order_views.xml)
+    base_url = call("ir.config_parameter", "get_param", key="web.base.url")
+    return [{"id": o["id"], "name": o["name"], "customer": o["partner_id"][1], "url": f"{base_url}/odoo/sales/{o['id']}",
+             "lines": [{"code": codes[l["product_id"][0]], "qty": l["product_uom_qty"], "lead": l["customer_lead"]}
+                       for l in map(by_id.get, o["order_line"]) if l["product_id"] and codes[l["product_id"][0]]]}
+            for o in orders]
 
 
 def register_customer(name, email, lang):
