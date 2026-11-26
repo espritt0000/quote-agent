@@ -85,7 +85,7 @@ def open_quotes():
     만료된 견적은 뺀다: 포털에서 수락할 수 없다 (sale_order.py _has_to_be_signed).
     """
     today = date.today().isoformat()
-    orders = call("sale.order", "search_read", fields=["name", "partner_id", "order_line"],
+    orders = call("sale.order", "search_read", fields=["name", "state", "partner_id", "order_line"],
                   domain=[("state", "in", ["draft", "sent"]), "|", ("validity_date", "=", False),
                           ("validity_date", ">=", today)])
     line_ids = [i for o in orders for i in o["order_line"]]
@@ -96,7 +96,7 @@ def open_quotes():
     # 담당자가 알림에서 바로 여는 견적 화면 주소. 브라우저 로그인 주소(web.base.url, localhost)를 쓴다:
     # .env의 127.0.0.1로 열면 로그인이 다시 필요하다. "sales"는 견적 화면의 주소 이름(sale_order_views.xml)
     base_url = call("ir.config_parameter", "get_param", key="web.base.url")
-    return [{"id": o["id"], "name": o["name"], "customer": o["partner_id"][1], "url": f"{base_url}/odoo/sales/{o['id']}",
+    return [{"id": o["id"], "name": o["name"], "state": o["state"], "customer": o["partner_id"][1], "url": f"{base_url}/odoo/sales/{o['id']}",
              "lines": [{"code": codes[l["product_id"][0]], "qty": l["product_uom_qty"], "lead": l["customer_lead"]}
                        for l in map(by_id.get, o["order_line"]) if l["product_id"] and codes[l["product_id"][0]]]}
             for o in orders]
