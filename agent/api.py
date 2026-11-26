@@ -20,6 +20,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 from agent import recheck
 from agent.graph import CHECKPOINT_DB, build, open_checkpointer
+from agent.services import discord_client
 from dashboard.threads import alert, decide, status  # 상태 판정·승인 잠금은 대시보드와 같은 규칙을 쓴다
 
 load_dotenv()
@@ -60,6 +61,8 @@ class Mail(BaseModel):
     """외부에서 받는 메일. 길이 제한은 LLM 입력 토큰(분당 250K)을 지키려고."""
     # 실제 Message-ID는 <CA+x=y@mail.gmail.com>처럼 <>+=가 들어간다. 공백과 URL 경로를 깨는 글자만 막는다
     message_id: str = Field(pattern=r"^[^\s/?#]{1,200}$", description="호출하는 쪽의 메일 ID. 같은 ID는 한 번만 처리")
+    event_object_id: str = Field("", max_length=200,
+                                 description="트리거가 고른 메일 ID(UiPathEventObjectId). message_id와 같아야 처리한다")
     sender: str = Field(pattern=r"^[^@\s]+@[^@\s]+$", max_length=200, description="보낸 사람 주소. 고객 확인·회신에 쓴다")
     sender_name: str = Field("", max_length=100)
     subject: str = Field(max_length=300)
@@ -80,8 +83,28 @@ def result(thread_id):
             "approval_reasons": values.get("approval_reasons", [])}
 
 
+def check_event(mail):
+    """로봇이 트리거가 고른 메일을 가져왔는지 확인한다. 아니면 운영 채널에 알리고 409.
+    11-26: 로봇이 트리거 인자를 못 받아 매번 '최근 메일'을 가져왔고, 같은 ID를 '이미 받은 메일'로 넘겨 4통 중 3통이 조용히 사라졌다.
+    ID가 비어 있어도 막는다: 인자 연결이 빠지면 비어서 오고, 그때가 바로 그 버그다."""
+    if mail.event_object_id and mail.event_object_id == mail.message_id:
+        return
+    got = mail.event_object_id or "(없음: 로봇 Main.xaml의 UiPathEvent* 인자 확인)"
+    # 처리 안 된 건 트리거 메일이다. 제목은 가져온 메일 것이라 따로 표시하고, 트리거 메일은 Gmail 링크로 바로 연다.
+    # 다시 넣는 방법은 없다: 트리거는 같은 메일로 다시 돌지 않고, run_inbox는 로봇이 처리한 메일까지 다시 처리해 회신이 두 번 나간다
+    # shortcut: 링크의 u/0은 브라우저의 첫 번째 Google 계정이다. 영업 계정이 첫 번째가 아니면 다른 계정이 열린다
+    link = f"https://mail.google.com/mail/u/0/#all/{mail.event_object_id}" if mail.event_object_id else "(링크 없음)"
+    text = (f"⚠️ 로봇이 트리거와 다른 메일을 가져옴. 처리 안 된 트리거 메일: {got}\n"
+            f"가져온 메일 {mail.message_id} (제목 \"{mail.subject}\")은 자기 작업에서 따로 처리된다\n"
+            f"→ 트리거 메일을 열어 담당자가 직접 회신하세요: {link}")
+    log.warning(text)
+    discord_client.notify(text, "OPS")  # 고객 주소는 넣지 않는다 (제목만)
+    raise HTTPException(409, f"트리거 메일 {got}와 가져온 메일 {mail.message_id}가 다르다")
+
+
 @app.post("/mails")
 def process_mail(mail: Mail):
+    check_event(mail)
     thread_id = f"api-{mail.message_id}"
     config = {"configurable": {"thread_id": thread_id}}
     with _lock:

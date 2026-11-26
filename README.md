@@ -27,7 +27,7 @@
 ![quote-agent 아키텍처](docs/architecture.png)
 
 - **입구 (UiPath):** UiPath 클라우드의 Gmail 이벤트 트리거가 `quote-agent` 라벨에 들어온 메일을 감지해 무인 로봇 작업을 만듭니다(메일 도착 후 약 2~3분). 로봇(`uipath/`, C# 코드 워크플로)은 메일 한 통을 에이전트 API에 넘기기만 합니다. 거르기는 트리거 필터가, 승인은 대시보드가 맡습니다. API 키는 Orchestrator Credential Asset에 둡니다.
-- **에이전트 API:** 외부 프로그램이 HTTP로 메일을 넣고(`POST /mails`), 상태를 보고(`GET /threads/{id}`), 승인·반려합니다(`POST /threads/{id}/approve`). 같은 `message_id`를 다시 보내면 그래프를 돌리지 않아, 트리거가 같은 메일로 두 번 돌아도 두 번 발송되지 않습니다. 승인이 곧 발송이라 모든 요청에 `X-API-Key` 헤더가 필요합니다.
+- **에이전트 API:** 외부 프로그램이 HTTP로 메일을 넣고(`POST /mails`), 상태를 보고(`GET /threads/{id}`), 승인·반려합니다(`POST /threads/{id}/approve`). 같은 `message_id`를 다시 보내면 그래프를 돌리지 않아, 트리거가 같은 메일로 두 번 돌아도 두 번 발송되지 않습니다. 로봇은 트리거가 고른 메일 ID(`event_object_id`)도 함께 보내고, 가져온 메일과 다르거나 비어 있으면 API가 처리하지 않고 운영 채널에 알립니다(메일이 몰릴 때 로봇이 최신 메일만 집어 나머지가 사라지던 버그를 막는 장치). 승인이 곧 발송이라 모든 요청에 `X-API-Key` 헤더가 필요합니다.
 - **예비 입구 (`run_inbox`):** UiPath 없이 Gmail `quote-agent` 라벨의 안 읽은 메일을 IMAP으로 읽어 같은 그래프에 넣는 명령입니다. 트리거가 켜져 있을 때는 쓰지 않습니다(아래 실행 방법).
 - **흐름 (LangGraph):** 모든 메일은 `extract → lookup → reply`를 거쳐 `send`로 발송됩니다(담당자가 반려한 메일만 발송하지 않습니다). 나머지 노드는 조건이 맞을 때만 거칩니다.
   - `register`: Odoo에 없는 신규 고객

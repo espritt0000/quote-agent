@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from agent import api  # noqa: E402
 
 client = TestClient(api.app, headers={"X-API-Key": "test-key"})
-MAIL = {"message_id": "m1", "sender": "Buyer@Example.com", "sender_name": "김구매", "subject": "견적",
+MAIL = {"message_id": "m1", "event_object_id": "m1", "sender": "Buyer@Example.com", "sender_name": "김구매", "subject": "견적",
         "date": "2026-12-01T09:00:00+09:00", "body": "TS-200 500개 견적 부탁드립니다."}
 EMPTY = SimpleNamespace(values={}, next=(), tasks=[])
 PENDING = SimpleNamespace(values={"quote": {"name": "S00001"}, "approval_reasons": ["공급가"]},
@@ -24,13 +24,18 @@ def post_mail(states, fails=False, **changes):
     graph = MagicMock()
     graph.get_state.side_effect = states
     graph.invoke.side_effect = RuntimeError("gemini") if fails else None
-    with patch.object(api, "graph", graph), patch.object(api, "alert") as alert:
+    if "message_id" in changes:  # 로봇은 트리거가 고른 ID를 그대로 함께 보낸다
+        changes.setdefault("event_object_id", changes["message_id"])
+    with patch.object(api, "graph", graph), patch.object(api, "alert") as alert, \
+            patch.object(api.discord_client, "notify") as notify:
         response = client.post("/mails", json={**MAIL, **changes})
     alerts.append(alert.called)
+    ops.append([c.args[1] for c in notify.call_args_list])
     return response, graph.invoke.call_args
 
 
 alerts = []  # post_mail마다 Discord 알림을 불렀는지
+ops = []     # post_mail마다 check_event가 보낸 Discord 알림의 팀
 
 # 키가 없거나 틀리면 401 (그래프를 보기 전에 막는다)
 assert TestClient(api.app).post("/mails", json=MAIL).status_code == 401
@@ -57,6 +62,13 @@ response, _ = post_mail([EMPTY, FAILED], fails=True)
 assert response.status_code == 200 and response.json()["status"] == "실패"
 
 assert alerts == [True, False, True, True]  # 새로 처리한 메일만 (실패 포함). 같은 ID 재요청은 다시 알리지 않는다
+assert ops == [[], [], [], []]               # 트리거 메일과 같으면 운영 알림 없음
+
+# 로봇이 트리거가 고른 메일이 아닌 메일을 가져왔으면(11-26 버그) 처리하지 않고 운영 채널에 알린다. ID가 비어도 같다
+for event_id in ("m-other", ""):
+    response, call = post_mail([EMPTY, PENDING], event_object_id=event_id)
+    assert response.status_code == 409 and call is None, event_id   # 그래프를 돌리지 않는다 (Gemini 0회)
+    assert ops[-1] == ["OPS"], event_id
 
 # 입력 검사: 시간대 없는 날짜(납기 기준일이 모호), 주소 형식, message_id 글자
 for bad in ({"date": "2026-12-01T09:00:00"}, {"sender": "no-at-sign"}, {"message_id": "a/b"}):

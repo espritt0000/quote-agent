@@ -19,6 +19,7 @@
         "BindingsVersion": "2.2",
         "ActivityName": "New Email Received: quote-agent",
         "Connector": "uipath-google-gmail",
+        "FilterExpression": "(ParentFolders[?ID=='Label_1'])",
         "ObjectName": "Message",
         "Operation": "EMAIL_RECEIVED"
       }

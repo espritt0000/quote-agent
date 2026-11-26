@@ -16,8 +16,12 @@ namespace quoteagentcaller
         const string BaseUrl = "http://127.0.0.1:8000";  // 로봇과 API 서버가 같은 PC에서 돈다
 
         [Workflow]
-        public (string ThreadId, string Status) Execute(GmailMessage mail)
+        public (string ThreadId, string Status) Execute(GmailMessage mail, string eventObjectId)
         {
+            // 트리거가 고른 메일 ID(eventObjectId)도 API에 넘긴다. 가져온 메일과 다르거나 비어 있으면 API가 처리하지 않고
+            // 운영 채널에 알린 뒤 409를 준다 → 아래에서 작업이 실패로 끝난다 (11-26: 인자가 빠져 4통 중 3통이 조용히 사라졌다)
+            Log($"트리거 메일 {eventObjectId ?? "(없음)"} / 가져온 메일 {mail.MessageId}");
+
             // API 키는 Orchestrator Credential Asset(비밀번호 칸)에 둔다. 배포된 로봇은 저장소의 .env를 볼 수 없다
             var (_, password) = system.GetCredential("AGENT_API_KEY");
             string apiKey = new NetworkCredential("", password).Password;
@@ -28,6 +32,7 @@ namespace quoteagentcaller
             var body = new Dictionary<string, string>
             {
                 ["message_id"] = mail.MessageId,  // Gmail 메일 ID. 같은 메일로 작업이 두 번 돌아도 API가 한 번만 처리한다
+                ["event_object_id"] = eventObjectId ?? "",
                 ["sender"] = mail.FromAddress,
                 ["sender_name"] = mail.FromDisplayName ?? "",
                 ["subject"] = mail.Subject ?? "",
@@ -55,7 +60,7 @@ namespace quoteagentcaller
             using (response)
             {
                 string text = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                if (!response.IsSuccessStatusCode)  // 401 키 틀림, 422 입력 형식 오류
+                if (!response.IsSuccessStatusCode)  // 401 키 틀림, 409 트리거 메일과 다름(운영 채널 알림), 422 입력 형식 오류
                     throw new Exception($"API 오류 {(int)response.StatusCode}: {text}");
 
                 using var json = JsonDocument.Parse(text);
