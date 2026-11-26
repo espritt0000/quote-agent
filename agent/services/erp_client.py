@@ -4,7 +4,7 @@ Odoo 19의 JSON-2 API(POST /json/2/<모델>/<메서드>)를 API 키로 호출한
 XML-RPC/JSON-RPC는 Odoo 19에서 deprecated(Odoo 22에서 제거 예정)라 쓰지 않는다.
 """
 import os
-from datetime import date
+from datetime import datetime, timezone
 
 import requests
 from dotenv import load_dotenv
@@ -34,8 +34,10 @@ def call(model, method, **params):
 
 def find_customer(email):
     """메일 보낸 사람 주소로 고객사를 찾는다. 없으면 None(신규 고객)."""
+    # =ilike는 대소문자를 무시하지만 SQL LIKE라 _·%가 와일드카드다(kim_a@가 kimxa@ 고객으로 잡힌다). 글자로 바꾼다
+    pattern = email.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     found = call("res.partner", "search_read",
-                 domain=[("email", "=ilike", email), ("is_company", "=", True)],
+                 domain=[("email", "=ilike", pattern), ("is_company", "=", True)],
                  fields=["name", "email", "lang", "property_product_pricelist", "property_payment_term_id"],
                  limit=2, context={"lang": "ko_KR"})  # 결제 조건 이름은 번역 필드라 한국어로 읽는다 ("선결제")
     if len(found) > 1:  # 누구인지 확정할 수 없다. 신규로 보고 또 만들면 중복만 늘어난다 → 사람이 정리
@@ -84,7 +86,9 @@ def open_quotes():
     초안도 넣는다: 승인 대기 중에 재고가 줄면 담당자가 승인 전에 알아야 한다.
     만료된 견적은 뺀다: 포털에서 수락할 수 없다 (sale_order.py _has_to_be_signed).
     """
-    today = date.today().isoformat()
+    # Odoo와 같은 날짜로 만료를 본다: Odoo는 시작할 때 TZ를 UTC로 고정하고(_monkeypatches/__init__.py)
+    # fields.Date.today()로 만료를 판단한다. 한국 날짜를 쓰면 마지막 날 9시간 동안 수락 가능한 견적을 뺀다
+    today = datetime.now(timezone.utc).date().isoformat()
     orders = call("sale.order", "search_read", fields=["name", "state", "partner_id", "order_line"],
                   domain=[("state", "in", ["draft", "sent"]), "|", ("validity_date", "=", False),
                           ("validity_date", ">=", today)])
@@ -179,6 +183,9 @@ if __name__ == "__main__":
     print("대한물산:", {k: v for k, v in daehan.items() if k != "email"})
     assert daehan["pricelist"] == "Gold (KRW)" and daehan["payment_term"] == "월말 정산"
     assert find_customer(f"{gmail_user}+greenfarm@{gmail_domain}") is None  # 그린팜은 신규 고객
+    assert find_customer(f"{gmail_user}+DAEHAN@{gmail_domain}")["id"] == daehan["id"]  # 대소문자는 무시
+    assert find_customer(f"{gmail_user}+_aehan@{gmail_domain}") is None  # _·%는 와일드카드가 아니다
+    assert find_customer(f"%+daehan@{gmail_domain}") is None
 
     ts200 = get_product("TS-200")
     print("TS-200:", ts200)

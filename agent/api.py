@@ -39,6 +39,9 @@ graph = build(open_checkpointer())
 # 메일 처리는 run_inbox(gmail-)와 thread_id가 달라 겹치지 않는다.
 # shortcut: 승인은 decide의 잠금이라 이 프로세스 안에서만 막는다. 같은 thread를 대시보드와 API에서 동시에 승인하면 못 막는다
 # (명령어 approve와 대시보드 사이의 기존 한계와 같다. 데모는 한 사람이 쓴다)
+# shortcut: 한 번에 하나라 503(메일당 최대 약 1분 30초)이 겹친 채 4통 이상 몰리면 뒤 메일은 로봇 5분 제한을 넘긴다.
+# 로봇 작업은 실패로 남지만 처리·발송은 끝까지 간다(동기 처리기는 끊겨도 안 멈춤: anyio to_thread abandon_on_cancel=False).
+# 그 메일은 다시 시도하지 않는다. 잦아지면 접수만 하고 202를 준 뒤 뒤에서 처리, 로봇은 상태를 따로 묻게 바꾼다
 _lock = threading.Lock()
 
 

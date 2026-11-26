@@ -14,7 +14,6 @@ output/
 
 # 벡터DB 파일 (rag/ingest.py로 다시 만들 수 있다)
 chroma_db/
-vectorstore/
 
 # 로그
 *.log
