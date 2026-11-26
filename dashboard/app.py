@@ -62,11 +62,14 @@ def show_pending(rows):
             st.markdown(f"**견적서:** {quote_text(v)}")
             for reason in v.get("approval_reasons", []):  # review_reasons도 reply 노드가 여기에 합쳐 둔다
                 st.warning(reason)
-            st.text_input("회신 제목", v["reply"].subject, disabled=True, key=f"subj-{tid}")
-            st.text_area("회신 본문", v["reply"].body, height=250, disabled=True, key=f"body-{tid}")
+            subject = st.text_input("회신 제목", v["reply"].subject, key=f"subj-{tid}")
+            body = st.text_area("회신 본문 (문단은 빈 줄로 나눈다)", v["reply"].body, height=250, key=f"body-{tid}")
+            edited = (subject, body) != (v["reply"].subject, v["reply"].body)
+            if edited:  # 견적서 PDF·금액은 여기서 못 고친다 (Odoo가 계산). 고친 글은 회신 검사를 다시 하지 않는다
+                st.caption("고친 회신으로 발송합니다. 견적서 금액은 바뀌지 않습니다.")
             left, right, _ = st.columns([1, 1, 4])
             if left.button("승인 → 발송", key=f"ok-{tid}", type="primary"):
-                act("승인·발송", lambda: th.decide(tid, True))
+                act("승인·발송", lambda: th.decide(tid, True, (subject, body) if edited else None))
             if right.button("반려", key=f"no-{tid}"):
                 act("반려", lambda: th.decide(tid, False))
 

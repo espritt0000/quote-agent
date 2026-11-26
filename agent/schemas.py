@@ -32,7 +32,7 @@ class Extraction(BaseModel):
                     "그 기간의 마지막 날로 바꾼다. 납기 언급이 없으면 null")
     questions: list[str] = Field(
         description="견적과 납기 가능 여부 외에 따로 답해야 하는 질문(사양, 인증, 사용 조건, 결제·정책). "
-                    "할인 요청과 클레임 내용은 넣지 않는다. 없으면 빈 목록")
+                    "할인 요청과 불량 증상 같은 클레임 내용은 넣지 않는다. 없으면 빈 목록")
     discount_request: str | None = Field(
         description="고객이 직접 요청한 추가 할인 내용(예: 10% 할인). 대량 구매·예산 언급만 있으면 null")
     language: Literal["ko", "en"] = Field(description="메일 본문 언어")

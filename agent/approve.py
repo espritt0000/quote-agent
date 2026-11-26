@@ -11,11 +11,17 @@ from langgraph.types import Command
 from agent.graph import build, open_checkpointer
 
 
-def resume(thread_id, approved):
+def resume(thread_id, approved, edited=None):
+    """edited: 대시보드에서 고친 (제목, 본문). 주면 그 회신으로 승인·발송한다."""
     graph = build(open_checkpointer())
     config = {"configurable": {"thread_id": thread_id}}
     if graph.get_state(config).next != ("approve",):  # 없는 thread거나 이미 처리된 메일
         raise ValueError(f"{thread_id}는 승인 대기 상태가 아니다")
+    if edited and approved:
+        subject, body = edited
+        if not subject.strip() or not body.strip():  # 빈 메일이 고객에게 나가지 않게
+            raise ValueError("회신 제목과 본문을 비울 수 없다")
+        approved = {"subject": subject.strip(), "body": body}  # approve 노드가 받아 reply를 바꾼다
     return graph.invoke(Command(resume=approved), config)
 
 
