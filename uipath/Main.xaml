@@ -1,32 +1,47 @@
-<Activity mc:Ignorable="sap sap2010 sads" x:Class="Main" sap2010:ExpressionActivityEditor.ExpressionActivityEditor="C#" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
- xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
- xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
- xmlns:sads="http://schemas.microsoft.com/netfx/2010/xaml/activities/debugger"
- xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
- xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
- xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
- xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
- xmlns:ugage="clr-namespace:UiPath.GSuite.Activities.Gmail.Enums;assembly=UiPath.GSuite.Activities"
- xmlns:ugagm="clr-namespace:UiPath.GSuite.Activities.Gmail.Models;assembly=UiPath.GSuite.Activities"
- xmlns:ugagt="clr-namespace:UiPath.GSuite.Activities.Gmail.Triggers;assembly=UiPath.GSuite.Activities"
- xmlns:ugm="clr-namespace:UiPath.GSuite.Models;assembly=UiPath.GSuite"
- xmlns:ui="http://schemas.uipath.com/workflow/activities"
- xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.GSuite.Activities"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ugage="clr-namespace:UiPath.GSuite.Activities.Gmail.Enums;assembly=UiPath.GSuite.Activities" xmlns:ugagm="clr-namespace:UiPath.GSuite.Activities.Gmail.Models;assembly=UiPath.GSuite.Activities" xmlns:ugagt="clr-namespace:UiPath.GSuite.Activities.Gmail.Triggers;assembly=UiPath.GSuite.Activities" xmlns:ugm="clr-namespace:UiPath.GSuite.Models;assembly=UiPath.GSuite" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.GSuite.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="UiPathEventConnector" Type="InArgument(x:String)" />
+    <x:Property Name="UiPathEvent" Type="InArgument(x:String)" />
+    <x:Property Name="UiPathEventObjectType" Type="InArgument(x:String)" />
+    <x:Property Name="UiPathEventObjectId" Type="InArgument(x:String)" />
+    <x:Property Name="UiPathAdditionalEventData" Type="InArgument(x:String)" />
+  </x:Members>
+  <this:Main.UiPathEventConnector>
+    <InArgument x:TypeArguments="x:String" />
+  </this:Main.UiPathEventConnector>
+  <this:Main.UiPathEvent>
+    <InArgument x:TypeArguments="x:String" />
+  </this:Main.UiPathEvent>
+  <this:Main.UiPathEventObjectType>
+    <InArgument x:TypeArguments="x:String" />
+  </this:Main.UiPathEventObjectType>
+  <this:Main.UiPathEventObjectId>
+    <InArgument x:TypeArguments="x:String" />
+  </this:Main.UiPathEventObjectId>
+  <this:Main.UiPathAdditionalEventData>
+    <InArgument x:TypeArguments="x:String" />
+  </this:Main.UiPathAdditionalEventData>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
-      <x:String>System.Activities</x:String>
-      <x:String>System.Activities.Statements</x:String>
-      <x:String>System.Activities.Expressions</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
       <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Statements</x:String>
       <x:String>System.Collections</x:String>
       <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
       <x:String>System.Linq</x:String>
       <x:String>System.Net.Mail</x:String>
       <x:String>UiPath.Core</x:String>
       <x:String>UiPath.Core.Activities</x:String>
-      <x:String>UiPath.GSuite.Models</x:String>
       <x:String>UiPath.GSuite.Activities.Gmail.Models</x:String>
+      <x:String>UiPath.GSuite.Models</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Reflection</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -44,20 +59,29 @@
       <AssemblyReference>UiPath.System.Activities</AssemblyReference>
       <AssemblyReference>UiPath.GSuite</AssemblyReference>
       <AssemblyReference>UiPath.GSuite.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
       <AssemblyReference>quote-agent-caller.Core</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="견적 메일 → 에이전트 API" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="견적 메일 → 에이전트 API" sap:VirtualizedContainerService.HintSize="1204,783.6566666666666" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="ugm:GmailMessage" Name="email" />
       <Variable x:TypeArguments="x:String" Name="threadId" />
       <Variable x:TypeArguments="x:String" Name="status" />
     </Sequence.Variables>
-    <!-- 통합 트리거는 루트 Sequence의 첫 활동이어야 한다. 실행 중에는 Orchestrator 트리거가 고른 메일 한 통이 Result로 들어온다(여기서 다시 거르지 않는다).
-         Folder(quote-agent = Label_1)는 감시할 라벨 설정값이다. Orchestrator 트리거의 데이터 필터에도 같은 값을 둔다: 바꿀 때 두 곳을 함께 바꾼다 -->
-    <ugagt:NewEmailReceived DisplayName="New Email Received: quote-agent" sap2010:WorkflowViewState.IdRef="NewEmailReceived_1" BrowserFolderName="{x:Null}" ConnectionAccountName="{x:Null}" ConnectionId="396cfa8b-2750-4c77-802a-6991297c745a" ContinueOnError="{x:Null}" Filter="{x:Null}" FilterExpression="{x:Null}" JobData="{x:Null}" UiPathEvent="{x:Null}" UiPathEventConnector="{x:Null}" UiPathEventObjectId="{x:Null}" UiPathEventObjectType="{x:Null}" AuthScopesInvalid="False" IncludeAttachmentsMode="None" MarkAsRead="False" UseConnectionService="True" WithAttachmentsOnly="False">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ugagt:NewEmailReceived sap2010:Annotation.AnnotationText="통합 트리거는 루트 Sequence의 첫 활동이어야 한다. Orchestrator 트리거가 작업마다 메일 ID를 UiPathEvent* 인자로 넘기고, 이 활동은 그 ID(UiPathEventObjectId)로 메일을 가져온다. 인자가 없으면 '라벨의 최근 1시간 메일'을 가져와, 메일이 몰리면 모든 작업이 같은 최신 메일을 처리한다(11-26 재현). Folder(quote-agent = Label_1)는 Orchestrator 트리거 데이터 필터와 같은 값으로 둔다." ConnectionAccountName="{x:Null}" ContinueOnError="{x:Null}" Filter="{x:Null}" JobData="{x:Null}" AuthScopesInvalid="False" BrowserFolderId="Label_1" BrowserFolderName="quote-agent" ConnectionId="396cfa8b-2750-4c77-802a-6991297c745a" DisplayName="New Email Received: quote-agent" FilterExpression="(ParentFolders[?ID=='Label_1'])" sap:VirtualizedContainerService.HintSize="450,259" sap2010:WorkflowViewState.IdRef="NewEmailReceived_1" IncludeAttachmentsMode="None" MarkAsRead="False" UseConnectionService="True" WithAttachmentsOnly="False">
       <ugagt:NewEmailReceived.Folder>
-        <ugagm:TriggerFolderArgument BrowserFolderId="Label_1" BrowserFolderName="quote-agent" ConnectionDescriptor="{x:Null}" ConnectionKey="396cfa8b-2750-4c77-802a-6991297c745a" InputMode="Browse">
+        <ugagm:TriggerFolderArgument ConnectionDescriptor="{x:Null}" BrowserFolderId="Label_1" BrowserFolderName="quote-agent" ConnectionKey="396cfa8b-2750-4c77-802a-6991297c745a" InputMode="Browse">
           <ugagm:TriggerFolderArgument.Backup>
             <usau:BackupSlot x:TypeArguments="ugage:FolderInputMode" StoredValue="Browse">
               <usau:BackupSlot.BackupValues>
@@ -69,20 +93,43 @@
       </ugagt:NewEmailReceived.Folder>
       <ugagt:NewEmailReceived.Result>
         <OutArgument x:TypeArguments="ugm:GmailMessage">
-          <CSharpReference x:TypeArguments="ugm:GmailMessage">email</CSharpReference>
+          <CSharpReference x:TypeArguments="ugm:GmailMessage" sap2010:WorkflowViewState.IdRef="CSharpReference`1_1">email</CSharpReference>
         </OutArgument>
       </ugagt:NewEmailReceived.Result>
+      <ugagt:NewEmailReceived.UiPathEvent>
+        <InArgument x:TypeArguments="x:String">
+          <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_2">UiPathEvent</CSharpValue>
+        </InArgument>
+      </ugagt:NewEmailReceived.UiPathEvent>
+      <ugagt:NewEmailReceived.UiPathEventConnector>
+        <InArgument x:TypeArguments="x:String">
+          <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_1">UiPathEventConnector</CSharpValue>
+        </InArgument>
+      </ugagt:NewEmailReceived.UiPathEventConnector>
+      <ugagt:NewEmailReceived.UiPathEventObjectId>
+        <InArgument x:TypeArguments="x:String">
+          <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_4">UiPathEventObjectId</CSharpValue>
+        </InArgument>
+      </ugagt:NewEmailReceived.UiPathEventObjectId>
+      <ugagt:NewEmailReceived.UiPathEventObjectType>
+        <InArgument x:TypeArguments="x:String">
+          <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_3">UiPathEventObjectType</CSharpValue>
+        </InArgument>
+      </ugagt:NewEmailReceived.UiPathEventObjectType>
     </ugagt:NewEmailReceived>
-    <ui:InvokeWorkflowFile DisplayName="ProcessMail - 에이전트 API 호출" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" WorkflowFileName="ProcessMail.cs" UnSafe="False">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="ProcessMail - 에이전트 API 호출" sap:VirtualizedContainerService.HintSize="450,168" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="ProcessMail.cs">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="ugm:GmailMessage" x:Key="mail">
-          <CSharpValue x:TypeArguments="ugm:GmailMessage">email</CSharpValue>
+          <CSharpValue x:TypeArguments="ugm:GmailMessage" sap2010:WorkflowViewState.IdRef="CSharpValue`1_5">email</CSharpValue>
+        </InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="eventObjectId">
+          <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_6">UiPathEventObjectId</CSharpValue>
         </InArgument>
         <OutArgument x:TypeArguments="x:String" x:Key="ThreadId">
-          <CSharpReference x:TypeArguments="x:String">threadId</CSharpReference>
+          <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_2">threadId</CSharpReference>
         </OutArgument>
         <OutArgument x:TypeArguments="x:String" x:Key="Status">
-          <CSharpReference x:TypeArguments="x:String">status</CSharpReference>
+          <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_3">status</CSharpReference>
         </OutArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
