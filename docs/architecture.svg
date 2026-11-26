@@ -103,7 +103,7 @@
   <!-- 1줄 → 2줄 -->
   <path class="line" d="M935,187 H948 V268 H355 V308"/>
   <path class="skip" d="M525,268 V306"/>
-  <text x="533" y="292" class="k">견적 안 함 (사람 확인 필요, 기술 문의만 등)</text>
+  <text x="533" y="292" class="k">견적 안 함 (사람 확인 필요, 기술 문의만, 관계없는 메일 등)</text>
 
   <!-- 2줄: quote → reply → approve → send -->
   <rect class="box opt" x="285" y="310" width="140" height="75"/>
@@ -141,7 +141,7 @@
   <text x="473" y="562" class="s">승인·반려 → 그래프 재개 (resume)</text>
   <rect class="box" x="285" y="580" width="380" height="95"/>
   <text x="300" y="606" class="h">Streamlit 대시보드 (담당자)</text>
-  <text x="300" y="627" class="t">승인 대기: 회신 본문, 승인 이유, 견적서</text>
+  <text x="300" y="627" class="t">승인 대기: 회신(고쳐서 승인 가능) · 승인 이유 · 견적서</text>
   <text x="300" y="647" class="t">전체 현황 · 클레임 · 실패(다시 시도)</text>
   <text x="300" y="665" class="s">목록은 체크포인터에서 읽는다 (Odoo·Gemini 호출 0회)</text>
 

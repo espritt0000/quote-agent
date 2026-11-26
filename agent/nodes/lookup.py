@@ -9,6 +9,7 @@
 AI가 뽑은 제품 코드와 수량은 믿지 않고 코드로 다시 확인한다 (프롬프트 인젝션 3단계).
 """
 import logging
+import re
 from datetime import date, timedelta
 
 from agent.nodes.extract import KST
@@ -17,14 +18,18 @@ from agent.services.erp_client import find_customer, get_product
 
 log = logging.getLogger(__name__)
 STOCK_POLICY = "재고는 주문 확정 순서로 배정되어, 확정 시점의 재고에 따라 납기가 달라질 수 있음"
+QUOTE_NUMBER = re.compile(r"S\d{5}")  # Odoo 견적서 번호 형식
 MIN_CONFIDENCE = 0.7  # 이보다 낮으면 사람 확인. 10일차 평가에서 오분류와 비교해 조정한다
 
 
 def lookup(state):
     mail, extraction = state["mail"], state["extraction"]
     customer = find_customer(mail["from"])  # None이면 신규 고객 → 다음 노드(register)가 등록
-    is_quote = InquiryType.QUOTE in extraction.types
-    tells_delivery = is_quote or InquiryType.DELIVERY in extraction.types
+    types = extraction.types
+    # 클레임에 다른 문의가 섞이면 사람에게: 고장 품목과 살 품목이 한 목록이라 불량 5개를 "최소 수량 미달"로 안내했다
+    mixed_claim = InquiryType.CLAIM in types and len(types) > 1
+    is_quote = InquiryType.QUOTE in types and not mixed_claim
+    tells_delivery = is_quote or (InquiryType.DELIVERY in types and not mixed_claim)
     desired = _parse_date(extraction.desired_date)
     # extract와 같은 기준(한국 수신일). UiPath 입구는 UTC로 넘겨서, 한국 새벽 메일이 하루 전 날짜가 되던 것
     received = mail["date"].astimezone(KST).date()
@@ -32,21 +37,32 @@ def lookup(state):
     told_delivery = False
     some_in_stock = False  # 먼저 보낼 재고가 있어야 분할 납품을 안내한다
 
+    quote_refs = []  # 고객이 품목 자리에 쓴 견적서 번호(S00012). 제품으로 찾으면 "제품 코드를 알려 달라"가 된다 (11-27 Y20)
     for item in extraction.items:
-        product = get_product(item.code) if item.code else None
+        compact = re.sub(r"[\s-]", "", item.code or "").upper()  # S-00012, s 00012도 같은 번호
+        if QUOTE_NUMBER.fullmatch(compact):
+            if is_quote:  # 클레임의 "S00012로 받은 제품"에 "수락하시면 확정"을 붙이면 틀린 안내
+                quote_refs.append(compact)
+            continue
+        code = normalize_code(item.code) if item.code else None
+        product = get_product(code) if code else None
         if product is None:
             if is_quote:  # 기술 문의만 있으면 답변 단계가 판단한다. 견적일 때만 필수 정보 누락
-                reasons.append(f"Odoo에 없는 제품: {item.code or item.text}")
+                reasons.append(f"Odoo에 없는 제품: {code or item.text}")
+                notices.append(f"{code or item.text}: 확인되는 제품이 없음. 정확한 제품 코드를 알려 주시면 견적서를 보내 드림")
             continue
-        products[item.code] = product
+        products[code] = product
         if not product["sellable"]:
             if is_quote:
-                reasons.append(f"단종품: {item.code}")  # 대체품 안내는 답변 노드가 문서에서 찾는다
+                reasons.append(f"단종품: {code}")  # 대체품 안내는 답변 노드가 문서에서 찾는다
         elif is_quote and (item.quantity is None or item.quantity <= 0):
-            reasons.append(f"수량 누락 또는 잘못됨: {item.code} {item.quantity}")
-            notices.append(f"{item.code}: 수량이 없어 견적서를 만들지 못함. 필요한 수량을 알려 주시면 견적서를 보내 드림")
+            reasons.append(f"수량 누락 또는 잘못됨: {code} {item.quantity}")
+            # "수량이 없어"는 LLM이 "제품은 수량이 없어"(재고 없음)로 옮겼다. 메일에 안 적혔다는 뜻을 분명히
+            # 범위("200~300개")도 None으로 온다. "적혀 있지 않아"는 범위를 쓴 고객에게 틀린 말 (11-27 Y11)
+            notices.append(f"{code}: 메일에서 주문 수량을 하나로 확인하지 못해 견적서를 만들지 못함. "
+                           "필요한 수량을 하나로 알려 주시면 견적서를 보내 드림")
         elif is_quote and item.quantity < product["min_order_qty"]:
-            notices.append(f"{item.code} {item.quantity}개: 최소 주문 수량 {product['min_order_qty']}개보다 적어 "
+            notices.append(f"{code} {item.quantity}개: 최소 주문 수량 {product['min_order_qty']}개보다 적어 "
                            f"이번 견적에서 제외. {product['min_order_qty']}개부터 주문 가능")
         else:
             if is_quote:
@@ -60,15 +76,49 @@ def lookup(state):
         notices.append(STOCK_POLICY)
     if lead_days and some_in_stock:
         notices.append("전체 수량이 준비되면 한 번에 출고 (재고분을 먼저 받으시려면 말씀해 주시면 분할 납품 가능)")
+    # 사람 확인 이유마다 고객에게 전할 안내도 붙인다. 안내가 없으면 회신 LLM이 쓸 내용이 없어 빈 회신이 됐다
+    if quote_refs:  # 에이전트는 주문을 확정하지 않는다. 확정은 고객의 포털 수락으로만 (CLAUDE.md 3장)
+        reasons.append(f"견적서 번호 언급: {', '.join(quote_refs)}")
+        notices.append(f"{', '.join(quote_refs)} 견적서는 받으신 메일의 버튼(고객 포털)에서 수락하시면 주문이 확정됨. "
+                       "견적 내용을 바꾸시려면 담당자가 확인한 뒤 연락드림")
     if is_quote and not extraction.items:
         reasons.append("견적 품목이 없음")
+        notices.append("메일 본문에서 품목과 수량을 찾지 못함(첨부 파일은 읽지 못함). 본문에 적어 주시면 견적서를 보내 드림")
+    if mixed_claim:
+        others = [t.value for t in types if t != InquiryType.CLAIM]  # 고객이 보낸 것만 말한다 ("견적·문의"로 묶으면 안 보낸 것까지)
+        reasons.append(f"클레임과 다른 문의({'·'.join(others)})가 함께 있음: 담당자가 따로 처리")
+        # 할인 요청은 아래 "가격 조정" 안내가 맡는다. "할인"은 회신 검사 금지어라 안내에 넣지 않는다
+        told = [t for t in others if t != InquiryType.DISCOUNT.value]
+        if told:
+            notices.append(f"함께 보내 주신 {'·'.join(told)} 건은 담당자가 확인한 뒤 따로 연락드림")
+    if not types:  # 광고·제휴 제안 등. 고객 등록·답변 없이 고정 문장 회신을 사람이 보낸다 (graph, reply)
+        reasons.append("견적·문의와 관계없는 메일")
+    if extraction.discount_request:  # 승인 이유는 quote·reply 노드가 붙인다. "할인"은 회신 검사 금지어라 피한다
+        notices.append("요청하신 가격 조정은 담당자가 검토한 뒤 따로 연락드림")
+    # 고객은 보낸 주소로 찾는다. 메일에 적힌 회사가 다르면 다른 회사 가격으로 견적이 나가므로 사람에게 (11-27 Y17)
+    if customer and extraction.company and not same_company(extraction.company, customer["name"]):
+        reasons.append(f"메일의 회사({extraction.company})와 보낸 주소의 고객사({customer['name']})가 다름")
+        notices.append("담당자가 고객 정보를 확인한 뒤 연락드림")
     if extraction.confidence < MIN_CONFIDENCE:
         reasons.append(f"분류 확신 낮음: {extraction.confidence}")
+        notices.append("담당자가 메일 내용을 확인한 뒤 연락드림")
 
     log.info("조회·검증 → 고객 %s, 견적 품목 %s, 사람 확인 이유 %s, 안내 %s",
              customer and customer["name"], quote_items, reasons, notices)
     return {"customer": customer, "products": products, "review_reasons": reasons, "quote_items": quote_items,
             "lead_days": lead_days, "notices": notices}
+
+
+def normalize_code(code):
+    """ts200, TS 200, ts-200 → TS-200. 적힌 코드의 표기만 제품 코드 형식(영문-숫자)에 맞춘다. 지어내지 않는다"""
+    compact = re.sub(r"[\s-]", "", code).upper()
+    return re.sub(r"^([A-Z]+)(\d+)$", r"\1-\2", compact)
+
+
+def same_company(written, registered):
+    """미래에너지(주), 주식회사 미래에너지, Global Tech → 등록 이름과 같은 회사로 본다. 한쪽이 다른 쪽을 품으면 같다"""
+    a, b = (re.sub(r"\(주\)|㈜|주식회사|[\s.,]", "", s).lower() for s in (written, registered))
+    return a in b or b in a
 
 
 def production_days(product, quantity):
@@ -113,8 +163,8 @@ if __name__ == "__main__":
     KNOWN = f"{user}+daehan@{domain}"  # seed의 기존 고객
 
     def run(types, items, discount=None, confidence=1.0, sender=KNOWN, desired=None,
-            at=datetime(2026, 12, 1, 9, tzinfo=KST)):
-        extraction = Extraction(types=types, company=None, contact_name=None, items=items, desired_date=desired,
+            at=datetime(2026, 12, 1, 9, tzinfo=KST), company=None):
+        extraction = Extraction(types=types, company=company, contact_name=None, items=items, desired_date=desired,
                                 questions=[], discount_request=discount, language="ko", confidence=confidence)
         return lookup({"mail": {"from": sender, "date": at}, "extraction": extraction})
 
@@ -133,6 +183,34 @@ if __name__ == "__main__":
     assert reasons_for(quote, [Item(code="TS-150", text="TS-150", quantity=100)]) == ["단종품: TS-150"]
     assert reasons_for(quote, ts200(500), sender="nobody@example.com") == []  # 신규 고객은 register가 등록
     assert "확신" in reasons_for(quote, ts200(500), confidence=0.5)[0]
+
+    # 낯선 메일 시험(11-26)에서 고친 것
+    unknown = run(quote, [Item(code="TS-500", text="TS-500", quantity=100)])
+    assert "확인되는 제품이 없음" in unknown["notices"][0]  # 사람 확인 이유에는 고객 안내도
+    assert "주문 수량을 하나로" in run(quote, ts200(None))["notices"][0]  # 재고 없음으로 읽히지 않게, 범위에도 맞게
+    assert "가격 조정" in run(quote, ts200(500), discount="15%")["notices"][-1]
+    assert [normalize_code(c) for c in ("ts200", "TS 200", "ts-200", "GW-10")] == ["TS-200"] * 3 + ["GW-10"]
+    assert len(run(quote, [Item(code="ts200", text="ts200", quantity=150)])["quote_items"]) == 1
+    ps100 = lambda q: Item(code="PS-100", text="PS-100", quantity=q)  # noqa: E731
+    mixed = run([InquiryType.CLAIM, InquiryType.QUOTE], [ps100(5), ps100(100)])
+    assert mixed["quote_items"] == [] and "클레임과 다른 문의" in mixed["review_reasons"][0]
+    assert "함께 보내 주신 견적 건" in mixed["notices"][-1]
+    mixed_discount = run([InquiryType.CLAIM, InquiryType.DISCOUNT], [ps100(5)], discount="10%")
+    assert not any("할인" in n for n in mixed_discount["notices"])  # 금지어를 안내에 넣지 않는다
+    assert any("가격 조정" in n for n in mixed_discount["notices"])
+    assert run([InquiryType.CLAIM], [Item(code="S00012", text="S00012", quantity=5)])["review_reasons"] == []  # 클레임엔 번호 안내 안 함
+    assert "S00012" in run(quote, [Item(code="S-00012", text="S-00012", quantity=None)])["review_reasons"][0]
+    assert not any("최소 주문" in n for n in mixed["notices"])  # 불량 5개를 주문 수량으로 보지 않는다
+    assert run([InquiryType.CLAIM], [ps100(5)])["review_reasons"] == []  # 클레임만이면 자동 회신 그대로
+    assert reasons_for([], [], sender="nobody@example.com") == ["견적·문의와 관계없는 메일"]
+    ref = run(quote, [Item(code="S00012", text="S00012", quantity=None)])
+    assert "견적서 번호" in ref["review_reasons"][0] and "고객 포털" in ref["notices"][0]
+    assert not any("제품" in r for r in ref["review_reasons"])  # 제품 코드로 찾지 않는다
+    # 11-27: 보낸 주소는 대한물산인데 메일에는 다른 회사 → 견적서 없이 사람에게
+    other = run(quote, ts200(500), company="미래에너지")
+    assert "다름" in other["review_reasons"][0]
+    assert reasons_for(quote, ts200(500), company="(주) 대한물산") == []  # 표기만 다르면 같은 회사
+    assert same_company("Global Tech", "Global Tech Co.") and not same_company("대한물산", "미래에너지")
 
     under = run(quote, ts200(50) + [Item(code="PS-100", text="PS-100", quantity=100)])
     assert len(under["quote_items"]) == 1 and "최소 주문 수량 100개" in under["notices"][0]  # 미달 품목만 뺀다

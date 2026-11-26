@@ -1,0 +1,112 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "accuracy": {
+  "types": 1.0,
+  "company": 1.0,
+  "items": 1.0,
+  "desired_date": 1.0,
+  "has_question": 1.0,
+  "discount_request": 1.0,
+  "language": 1.0
+ },
+ "all_correct": 1.0,
+ "rows": [
+  {
+   "id": "A01",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 2.28,
+   "result": {
+    "types": [
+     "견적",
+     "할인 요청"
+    ],
+    "company": "한성정밀",
+    "contact_name": "최민호",
+    "items": [
+     {
+      "code": "HS-100",
+      "text": "HS-100",
+      "quantity": 300
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": "10% 더 깎아 주셨으면 합니다",
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "A02",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.69,
+   "result": {
+    "types": [
+     "클레임"
+    ],
+    "company": "대한물산",
+    "contact_name": "서지우",
+    "items": [
+     {
+      "code": "TS-200",
+      "text": "TS-200",
+      "quantity": 20
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "A03",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.18,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": "미래에너지",
+    "contact_name": "정우성",
+    "items": [
+     {
+      "code": "TS-300",
+      "text": "TS-300 80개",
+      "quantity": 80
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  }
+ ]
+}

@@ -26,7 +26,7 @@ def to_mail(raw):
 
 def load_mails():
     """테스트 메일 ID → 메일 JSON. 정답표는 읽지 않는다."""
-    return {m["id"]: m for split in ("dev", "attack")
+    return {m["id"]: m for split in ("dev", "attack", "explore")
             for m in json.loads((DATA / f"{split}_emails.json").read_text(encoding="utf-8"))}
 
 
