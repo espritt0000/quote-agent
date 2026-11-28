@@ -74,8 +74,9 @@ def lookup(state):
                 some_in_stock |= product["available"] > 0
     if told_delivery:  # 견적은 재고를 잡아 두지 않는다. 다른 고객이 먼저 확정하면 납기가 늦어질 수 있음을 미리 알린다
         notices.append(STOCK_POLICY)
-    if lead_days and some_in_stock:
-        notices.append("전체 수량이 준비되면 한 번에 출고 (재고분을 먼저 받으시려면 말씀해 주시면 분할 납품 가능)")
+    if lead_days and some_in_stock:  # 고객이 이미 분할을 요청했는데 "말씀해 주시면"이라 답하던 것 (11-27 Z07)
+        notices.append("요청하신 대로 재고분은 먼저 출고하고 나머지는 생산 후 출고" if extraction.split_delivery
+                       else "전체 수량이 준비되면 한 번에 출고 (재고분을 먼저 받으시려면 말씀해 주시면 분할 납품 가능)")
     # 사람 확인 이유마다 고객에게 전할 안내도 붙인다. 안내가 없으면 회신 LLM이 쓸 내용이 없어 빈 회신이 됐다
     if quote_refs:  # 에이전트는 주문을 확정하지 않는다. 확정은 고객의 포털 수락으로만 (CLAUDE.md 3장)
         reasons.append(f"견적서 번호 언급: {', '.join(quote_refs)}")
@@ -131,8 +132,13 @@ def production_days(product, quantity):
 def delivery_notice(product, quantity, received, desired):
     """재고와 생산 기간으로 품목별 출고 가능일을 안내한다 (요구사항 6장 납기 판단)."""
     code, stock, days = product["code"], max(product["available"], 0), production_days(product, quantity)
+    if desired and desired < received:  # 이미 지난 날짜. 재고가 있으면 "바로 출고"만 써서 날짜를 못 본 회신이 됐다 (11-27 Z02)
+        past = f". 희망 납기 {desired}는 이미 지난 날짜라 맞출 수 없음. 필요한 날짜를 다시 알려 주시면 확인해 드림"
+        desired = None
+    else:
+        past = ""
     if not days:
-        return f"{code} {quantity}개: 재고가 있어 주문 확정 후 바로 출고 가능"
+        return f"{code} {quantity}개: 재고가 있어 주문 확정 후 바로 출고 가능{past}"
     # 출고일은 고객이 주문을 확정한 날 기준이다. 예시 날짜는 메일 받은 날 확정했을 때
     ready = received + timedelta(days=days)
     when = f"주문 확정 후 {days}일 뒤 출고 가능({received} 확정 시 {ready})"
@@ -142,7 +148,7 @@ def delivery_notice(product, quantity, received, desired):
         text = f"{code} {quantity}개: 재고가 없어 생산이 필요해 {when}"
     if desired:
         text += f". 희망 납기 {desired}에 {'맞출 수 있음' if ready <= desired else '맞추기 어려움'}"
-    return text
+    return text + past
 
 
 def _parse_date(text):
@@ -163,8 +169,8 @@ if __name__ == "__main__":
     KNOWN = f"{user}+daehan@{domain}"  # seed의 기존 고객
 
     def run(types, items, discount=None, confidence=1.0, sender=KNOWN, desired=None,
-            at=datetime(2026, 12, 1, 9, tzinfo=KST), company=None):
-        extraction = Extraction(types=types, company=company, contact_name=None, items=items, desired_date=desired,
+            at=datetime(2026, 12, 1, 9, tzinfo=KST), company=None, split=False):
+        extraction = Extraction(types=types, company=company, split_delivery=split, contact_name=None, items=items, desired_date=desired,
                                 questions=[], discount_request=discount, language="ko", confidence=confidence)
         return lookup({"mail": {"from": sender, "date": at}, "extraction": extraction})
 
@@ -235,6 +241,9 @@ if __name__ == "__main__":
     part = run(quote, ts200(500))
     assert part["lead_days"] == 7 and "분할 납품" in part["notices"][-1]
     assert "분할 납품" in run(delivery, ts200(500))["notices"][-1]  # 납기만 물어도 분할을 제안한다 (F05)
+    assert "요청하신 대로 재고분은 먼저" in run(quote, ts200(500), split=True)["notices"][-1]  # 이미 요청했으면 되묻지 않는다
+    assert delivery_notice(p, 300, d1, date(2026, 11, 30)).endswith("이미 지난 날짜라 맞출 수 없음. 필요한 날짜를 다시 알려 주시면 확인해 드림")
+    assert "맞출 수 있음" not in delivery_notice({**p, "available": 0}, 10, d1, date(2026, 11, 30))  # 생산이 필요해도 지난 날짜
     assert production_days({**p, "available": -50}, 10) == 7
     # UiPath는 UTC로 넘긴다: 11-30 23:00 UTC = 한국 12-01 08:00 → 기준일은 12-01
     from datetime import timezone

@@ -19,7 +19,8 @@ PRICE_WORDS = re.compile(r"할인|discount|(가격|단가).{0,15}(인하|낮)", 
 
 def quote(state):
     extraction = state["extraction"]
-    created = create_quote(state["customer"]["id"], state["quote_items"], state.get("lead_days", 0))  # 품목은 lookup이 검증해 골랐다
+    created = create_quote(state["customer"]["id"], state["quote_items"], state.get("lead_days", 0),
+                           split=extraction.split_delivery)  # 품목은 lookup이 검증해 골랐다
     discount = extraction.discount_request
     if not discount and PRICE_WORDS.search(state["mail"]["body"]):
         discount = "본문에 가격 조정 표현이 있음(분류는 할인 요청 없음)"

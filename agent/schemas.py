@@ -35,6 +35,8 @@ class Extraction(BaseModel):
                     "할인 요청과 불량 증상 같은 클레임 내용은 넣지 않는다. 없으면 빈 목록")
     discount_request: str | None = Field(
         description="고객이 직접 요청한 추가 할인 내용(예: 10% 할인). 대량 구매·예산 언급만 있으면 null")
+    split_delivery: bool = Field(
+        default=False, description="고객이 재고분 먼저 받기·나눠 받기(분할 납품)를 직접 요청하면 true")
     language: Literal["ko", "en"] = Field(description="메일 본문 언어")
     confidence: float = Field(description="분류·추출 결과에 대한 확신(0~1). 애매하면 낮게")
 
