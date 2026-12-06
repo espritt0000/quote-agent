@@ -80,6 +80,14 @@ def get_product(code):
     }
 
 
+def product_names():
+    """판매 중인 제품의 {코드: 이름}. 고객이 코드 대신 이름("온습도센서")을 쓸 때 lookup이 맞춰 본다."""
+    # shortcut: 판매 중인 제품만(단종품 TS-150은 이름으로 못 찾고 코드로만). 이름은 한국어뿐이라 영어 이름도 못 찾는다
+    found = call("product.product", "search_read", domain=[("default_code", "!=", False), ("sale_ok", "=", True)],
+                 fields=["default_code", "name"], context={"lang": "ko_KR"})
+    return {p["default_code"]: p["name"] for p in found}
+
+
 def open_quotes():
     """고객이 아직 수락·거절하지 않은 견적(초안·보냄, 유효기간 안). 납기 재확인(agent/recheck.py)이 쓴다.
 
@@ -193,6 +201,8 @@ if __name__ == "__main__":
     assert (ts200["price"], ts200["available"], ts200["lead_days"], ts200["min_order_qty"]) == (12000, 320, 7, 100)
     assert get_product("TS-150")["sellable"] is False  # 단종품
     assert get_product("XX-999") is None
+    names = product_names()
+    assert names["HS-100"] == "온습도 센서" and "TS-150" not in names  # 단종품은 빠진다
     # 읽기만 확인한다. 쓰기(create_quote, record_opportunity, send_quote)는 DB에 기록이 남거나 메일이 나가서
     # 그래프 실행으로 확인하고, 가격표 계산은 odoo/check_seed.py가 확인한다(시험 견적은 되돌림)
     print("erp_client 확인 통과")

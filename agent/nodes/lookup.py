@@ -14,7 +14,7 @@ from datetime import date, timedelta
 
 from agent.nodes.extract import KST
 from agent.schemas import InquiryType
-from agent.services.erp_client import find_customer, get_product
+from agent.services.erp_client import find_customer, get_product, product_names
 
 log = logging.getLogger(__name__)
 STOCK_POLICY = "재고는 주문 확정 순서로 배정되어, 확정 시점의 재고에 따라 납기가 달라질 수 있음"
@@ -39,6 +39,8 @@ def lookup(state):
     told_delivery = False
     some_in_stock = False  # 먼저 보낼 재고가 있어야 분할 납품을 안내한다
 
+    # 코드 없이 이름만 쓴 품목이 있을 때만 제품 이름 목록을 읽는다 (Odoo 호출 1회)
+    names = product_names() if any(not i.code for i in extraction.items) else {}
     quote_refs = []  # 고객이 품목 자리에 쓴 견적서 번호(S00012). 제품으로 찾으면 "제품 코드를 알려 달라"가 된다 (11-27 Y20)
     for item in extraction.items:
         compact = re.sub(r"[\s-]", "", item.code or "").upper()  # S-00012, s 00012도 같은 번호
@@ -47,9 +49,16 @@ def lookup(state):
                 quote_refs.append(compact)
             continue
         code = normalize_code(item.code) if item.code else None
+        candidates = [] if code else match_name(item.text, names)
+        if len(candidates) == 1:  # 이름으로 찾아도 아래 get_product로 Odoo에서 다시 확인한다
+            code = candidates[0]
         product = get_product(code) if code else None
         if product is None:
-            if is_quote:  # 기술 문의만 있으면 답변 단계가 판단한다. 견적일 때만 필수 정보 누락
+            if is_quote and len(candidates) > 1:  # "온도센서"처럼 여러 제품에 맞으면 고르지 않고 묻는다
+                listed = ", ".join(f"{c} {names[c]}" for c in candidates)
+                reasons.append(f"여러 제품에 맞는 이름: {item.text} → {', '.join(candidates)}")
+                notices.append(f"{item.text}: 해당하는 제품이 여러 개({listed}). 원하시는 제품 코드를 알려 주시면 견적서를 보내 드림")
+            elif is_quote:  # 기술 문의만 있으면 답변 단계가 판단한다. 견적일 때만 필수 정보 누락
                 reasons.append(f"Odoo에 없는 제품: {code or item.text}")
                 notices.append(f"{code or item.text}: 확인되는 제품이 없음. 정확한 제품 코드를 알려 주시면 견적서를 보내 드림")
             continue
@@ -119,6 +128,19 @@ def normalize_code(code):
     """ts200, TS 200, ts-200 → TS-200. 적힌 코드의 표기만 제품 코드 형식(영문-숫자)에 맞춘다. 지어내지 않는다"""
     compact = re.sub(r"[\s-]", "", code).upper()
     return re.sub(r"^([A-Z]+)(\d+)$", r"\1-\2", compact)
+
+
+def match_name(text, names):
+    """고객이 쓴 품목 이름 → 맞는 제품 코드 목록. 띄어쓰기·대소문자를 빼고 한쪽이 다른 쪽을 품으면 맞는다.
+
+    "온습도센서 100개" ⊃ "온습도 센서", "게이트웨이" ⊂ "IoT 게이트웨이". 여러 개면 lookup이 고객에게 묻는다
+    """
+    # 추출이 품목 표현에 수량을 붙일 때가 있다("게이트웨이 3대"). 수량을 지우고 비교한다 ("5m"는 남는다)
+    # shortcut: "케이블 5m짜리"처럼 뒤에 붙은 말은 못 지운다. 자주 보이면 낱말 단위 비교로 바꾼다
+    t = re.sub(r"\d+\s*(개|대|pcs|ea|units?)|\s", "", text, flags=re.IGNORECASE).lower()
+    if len(t) < 2:  # 한 글자는 거의 모든 이름에 들어간다
+        return []
+    return [code for code, name in names.items() if (n := re.sub(r"\s", "", name).lower()) in t or t in n]
 
 
 def same_company(written, registered):
@@ -227,6 +249,18 @@ if __name__ == "__main__":
     assert "다름" in other["review_reasons"][0]
     assert reasons_for(quote, ts200(500), company="(주) 대한물산") == []  # 표기만 다르면 같은 회사
     assert same_company("Global Tech", "Global Tech Co.") and not same_company("대한물산", "미래에너지")
+
+    # 12-07: 코드 대신 이름. 이름 목록은 seed의 판매 제품 일부를 흉내 낸 가짜 (match_name은 Odoo를 안 부른다)
+    fake = {"TS-100": "일반형 온도센서", "TS-300": "고온용 온도센서", "HS-100": "온습도 센서", "GW-10": "IoT 게이트웨이"}
+    assert match_name("고온용온도센서 10개", fake) == ["TS-300"]
+    assert match_name("온도 센서", fake) == ["TS-100", "TS-300"]  # 여러 개 → 묻는다
+    assert match_name("온습도센서", fake) == ["HS-100"]  # "온도센서"와 헷갈리지 않는다
+    assert match_name("게이트웨이 3대", fake) == ["GW-10"] and match_name("온습도 센서 120 EA", fake) == ["HS-100"]
+    assert match_name("iot gateway", fake) == [] and match_name("센", fake) == []
+    by_name = run(quote, [Item(code=None, text="산업용 온도센서", quantity=300)])  # Odoo 이름: TS-200 "산업용 온도센서"
+    assert by_name["review_reasons"] == [] and list(by_name["products"]) == ["TS-200"]
+    many = run(quote, [Item(code=None, text="압력센서", quantity=50)])
+    assert "여러 제품" in many["review_reasons"][0] and "PS-100" in many["notices"][0] and "PS-200" in many["notices"][0]
 
     under = run(quote, ts200(50) + [Item(code="PS-100", text="PS-100", quantity=100)])
     assert len(under["quote_items"]) == 1 and "최소 주문 수량 100개" in under["notices"][0]  # 미달 품목만 뺀다

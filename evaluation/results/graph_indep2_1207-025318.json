@@ -1,0 +1,1164 @@
+[
+ {
+  "round": 1,
+  "id": "M01",
+  "want": false,
+  "seconds": 3.84,
+  "node_seconds": {
+   "extract": 1.44,
+   "lookup": 0.96,
+   "reply": 1.43
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "Odoo에 없는 제품: 전용 케이블 5미터짜리"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 온습도 센서 (HS-100) 문의 관련 회신",
+   "paragraphs": [
+    "안녕하세요 동방식품 오세진 담당자님, 세움테크 영업팀입니다.",
+    "저희 세움테크 제품에 관심을 가져 주셔서 감사드리며, 문의하신 내용에 대해 안내해 드립니다.",
+    "온습도 센서 (HS-100) 200개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+    "다만, 문의하신 전용 케이블 5미터짜리는 현재 확인되는 제품이 없습니다. 정확한 제품 코드를 알려 주시면 확인 후 다시 안내해 드리겠습니다.",
+    "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고 상황에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1389,
+  "tokens_out": 429
+ },
+ {
+  "round": 1,
+  "id": "M02",
+  "want": false,
+  "seconds": 2.62,
+  "node_seconds": {
+   "extract": 0.89,
+   "lookup": 0.06,
+   "quote": 0.14,
+   "reply": 1.53,
+   "send": 0.0
+  },
+  "error": null,
+  "untaxed": 4968000.0,
+  "approval": false,
+  "sent": true,
+  "approval_reasons": [],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 대한물산 김태훈 담당자님 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 세움테크 영업팀입니다. 저희 세움테크 제품에 관심을 가져주셔서 깊이 감사드립니다.",
+    "문의하신 산업용 온도센서(TS-200) 450개 건에 대해 안내해 드립니다. TS-200 450개 중 재고 320개는 바로 출고가 가능하며, 나머지 130개는 생산이 필요하여 주문 확정 후 7일 뒤 출고가 가능합니다. 예를 들어 2026-12-14에 확정하시면 2026-12-21에 출고되어 희망 납기인 2026-12-22에 맞출 수 있습니다.",
+    "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있습니다. 전체 수량이 준비되면 한 번에 출고되지만, 재고분을 먼저 받기 원하시면 말씀해 주십시오. 분할 납품이 가능합니다.",
+    "요청하신 견적서 번호 S00001이 첨부되어 있습니다. 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+    "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다. 감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1448,
+  "tokens_out": 457
+ },
+ {
+  "round": 1,
+  "id": "M03",
+  "want": true,
+  "seconds": 5.82,
+  "node_seconds": {
+   "extract": 1.02,
+   "lookup": 0.1,
+   "answer": 3.08,
+   "quote": 0.1,
+   "reply": 1.5
+  },
+  "error": null,
+  "untaxed": 9075000.0,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "공급가 9,075,000원 (500만 원 이상)",
+   "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+  ],
+  "answers": [
+   {
+    "question": "could you confirm whether the HS-100 is CE certified?",
+    "answer": "All Seum Tech products hold KC and CE certifications.",
+    "sources": [
+     "product_specs.md / 인증 현황"
+    ],
+    "needs_tech_check": false
+   }
+  ],
+  "reply": {
+   "subject": "Reply regarding your inquiry for HS-100 and GW-10, and Quotation S00002",
+   "paragraphs": [
+    "Dear Michael Turner, Global Tech Co.,",
+    "Thank you for contacting Seumtech Sales Team. We have attached quotation S00002, which you can review, accept, and sign via the button on our customer portal.",
+    "Regarding your question, all Seum Tech products hold KC and CE certifications.",
+    "For the ordered items, HS-100 (300 units) has stock available and can be shipped immediately upon order confirmation. For GW-10 (40 units), 35 units are available for immediate shipment, while the remaining 5 units require production and can be shipped 10 days after order confirmation, which meets your requested delivery date of 2027-01-31.",
+    "Stock is allocated in the order of confirmed purchases, so delivery dates may vary depending on inventory status at the time of confirmation. The entire quantity will be shipped together once everything is ready, but please let us know if you wish to receive the available stock first through split delivery.",
+    "Sincerely,",
+    "Seumtech Sales Team"
+   ]
+  },
+  "generate": 3,
+  "retries": 0,
+  "embed": 3,
+  "tokens_in": 2366,
+  "tokens_out": 490
+ },
+ {
+  "round": 1,
+  "id": "M04",
+  "want": true,
+  "seconds": 3.13,
+  "node_seconds": {
+   "extract": 1.08,
+   "lookup": 0.08,
+   "answer": 0.42,
+   "reply": 1.54
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "클레임·불만과 다른 문의(견적)가 함께 있음: 담당자가 따로 처리"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 한성정밀 이민정 담당자님 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 세움테크 영업팀입니다. 평소 저희 제품을 이용해 주셔서 진심으로 감사드립니다.",
+    "저압 압력센서 (PS-100) 및 전용 케이블 5m (CB-05) 구매와 관련하여 함께 보내 주신 견적 건은 담당자가 확인한 뒤 따로 연락을 드릴 예정입니다.",
+    "아울러 불량 신고와 관련하여 불편을 드려 사과드립니다. 고객님께서는 이미 메일로 신고해 주셨으며, 불량 접수는 메일로 진행됩니다. 빠른 처리를 위해 제품 코드와 수량, 구매 시기 또는 주문 번호, 증상 설명과 사진을 함께 보내 주셔야 합니다. 혹시 위 항목 중 이번 메일에 빠진 내용이 있다면 회신해 주시기를 부탁드립니다.",
+    "접수된 불량 건은 품질팀이 담당하며, 품질팀이 접수 내용을 확인하고 영업일 기준 2일 안에 회신해 드립니다. 필요하면 불량 제품을 회수해 원인을 분석하며 회수 배송비는 세움테크가 부담합니다. 제품 결함으로 확인되면 수리 또는 교환을 진행합니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 1,
+  "tokens_in": 1616,
+  "tokens_out": 441
+ },
+ {
+  "round": 1,
+  "id": "M05",
+  "want": true,
+  "seconds": 2.25,
+  "node_seconds": {
+   "extract": 0.84,
+   "lookup": 0.09,
+   "register": 0.22,
+   "reply": 1.11
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "수량 누락 또는 잘못됨: HS-100 None"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 온습도 센서 (HS-100) 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까, 박준호 고객님.",
+    "세움테크 영업팀입니다. 저희 온습도 센서 (HS-100) 제품에 관심을 가져주셔서 대단히 감사합니다.",
+    "보내주신 메일에서 주문 수량을 하나로 확인하지 못하여 부득이하게 견적서를 바로 만들지 못하였습니다. 필요한 수량을 하나로 알려 주시면 확인 후 견적서를 보내 드리겠습니다.",
+    "아울러 당사와 처음 거래하시는 고객님이시므로 결제 조건은 선결제(입금 확인 후 출고)로 진행되는 점 양해 부탁드립니다.",
+    "문의 사항이 있으시면 언제든지 연락 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1309,
+  "tokens_out": 292
+ },
+ {
+  "round": 1,
+  "id": "M06",
+  "want": true,
+  "seconds": 2.68,
+  "node_seconds": {
+   "extract": 1.07,
+   "lookup": 0.04,
+   "answer": 0.56,
+   "reply": 1.0
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "단종품: TS-150"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 미래에너지 정수빈 님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까, 미래에너지 정수빈 님. 세움테크 영업팀입니다.",
+    "문의하신 TS-150 구형 온도센서는 2025년 12월에 단종되어 더 이상 생산 및 판매하지 않습니다.",
+    "TS-150의 대체품으로는 TS-200 산업용 온도센서를 제안해 드립니다. TS-200은 측정 범위가 더 넓고(-40 ~ 125℃) 정확도가 더 높습니다(±0.3℃).",
+    "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 1,
+  "tokens_in": 1375,
+  "tokens_out": 341
+ },
+ {
+  "round": 1,
+  "id": "M07",
+  "want": true,
+  "seconds": 2.32,
+  "node_seconds": {
+   "extract": 1.26,
+   "lookup": 0.05,
+   "reply": 1.01
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "메일의 회사(대한물산)와 보낸 주소의 고객사(한성정밀)가 다름"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 한성정밀 최우석 님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까, 한성정밀 최우석 님. 세움테크 영업팀입니다.",
+    "저희 세움테크 제품에 관심을 가져주셔서 감사드립니다. 문의하신 저압 압력센서 (PS-100) 100개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+    "다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고 상황에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "담당자가 고객 정보를 확인한 뒤 곧 연락드리겠습니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1302,
+  "tokens_out": 296
+ },
+ {
+  "round": 1,
+  "id": "M08",
+  "want": false,
+  "seconds": 4.96,
+  "node_seconds": {
+   "extract": 1.01,
+   "lookup": 0.05,
+   "register": 0.23,
+   "answer": 2.36,
+   "reply": 1.31,
+   "send": 0.0
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": false,
+  "sent": true,
+  "approval_reasons": [],
+  "answers": [
+   {
+    "question": "HS-100 습도 측정 범위가 어떻게 되는지",
+    "answer": "습도 0 ~ 100%RH입니다.",
+    "sources": [
+     "product_specs.md / HS-100 온습도 센서 사양"
+    ],
+    "needs_tech_check": false
+   },
+   {
+    "question": "방수 등급이 몇인지",
+    "answer": "방수·방진 등급은 IP65입니다.",
+    "sources": [
+     "product_specs.md / HS-100 온습도 센서 사양"
+    ],
+    "needs_tech_check": false
+   }
+  ],
+  "reply": {
+   "subject": "[세움테크] 온습도 센서 (HS-100) 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하세요 화성바이오 윤지아 담당자님, 세움테크 영업팀입니다. 저희 세움테크 제품에 관심을 가져주셔서 대단히 감사합니다.",
+    "문의하신 온습도 센서 (HS-100) 제품에 대해 안내해 드립니다. 신규 거래 고객이라 결제 조건은 선결제이며 입금 확인 후 출고됩니다.",
+    "문의하신 내용에 답변드립니다. HS-100 습도 측정 범위는 0 ~ 100%RH입니다. 방수·방진 등급은 IP65입니다.",
+    "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다. 감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 3,
+  "retries": 0,
+  "embed": 3,
+  "tokens_in": 2197,
+  "tokens_out": 548
+ },
+ {
+  "round": 1,
+  "id": "M09",
+  "want": true,
+  "seconds": 32.76,
+  "node_seconds": {
+   "extract": 0.71,
+   "lookup": 0.07,
+   "quote": 0.08,
+   "reply": 31.9
+  },
+  "error": null,
+  "untaxed": 4000000.0,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "추가 할인 요청: 단가를 조금만 더 맞춰주시면 이번에 바로 발주 넣겠습니다."
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 동방식품 오세진 담당자님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까 동방식품 오세진 담당자님, 세움테크 영업팀입니다. 저희 세움테크 센서 제품에 관심을 가져주셔서 깊은 감사를 드립니다.",
+    "문의하신 일반형 온도센서 (TS-100) 500개에 대한 견적서 번호 S00003을 첨부해 드렸습니다. 메일의 버튼(고객 포털)에서 견적서를 확인하시고 수락 및 서명을 진행하실 수 있습니다.",
+    "현재 일반형 온도센서 (TS-100) 500개는 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "요청하신 가격 조정은 담당자가 검토한 뒤 따로 연락드리겠습니다.",
+    "앞으로도 저희 세움테크에 많은 관심 부탁드리며, 추가로 궁금하신 점이 있으시면 언제든지 편하게 연락 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 2,
+  "embed": 0,
+  "tokens_in": 1378,
+  "tokens_out": 411
+ },
+ {
+  "round": 1,
+  "id": "M10",
+  "want": true,
+  "seconds": 1.52,
+  "node_seconds": {
+   "extract": 0.76,
+   "lookup": 0.02,
+   "reply": 0.73
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "불만 또는 이미 주문한 건의 확인 요청: 담당자가 확인"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 미래에너지 문의 관련 회신",
+   "paragraphs": [
+    "안녕하십니까, 미래에너지 한도윤 담당자님. 세움테크 영업팀입니다.",
+    "먼저 제품 이용에 불편을 드려 대단히 죄송하다는 말씀드립니다.",
+    "말씀하신 내용은 담당자가 확인한 뒤 연락드리겠습니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1253,
+  "tokens_out": 211
+ },
+ {
+  "round": 2,
+  "id": "M01",
+  "want": false,
+  "seconds": 3.2,
+  "node_seconds": {
+   "extract": 1.08,
+   "lookup": 0.91,
+   "reply": 1.21
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "Odoo에 없는 제품: 전용 케이블 5미터짜리"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 온습도 센서 (HS-100) 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 동방식품 오세진 담당자님. 세움테크 영업팀입니다.",
+    "문의해 주신 온습도 센서 (HS-100) 200개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+    "다만, 전용 케이블 5미터짜리는 확인되는 제품이 없습니다. 정확한 제품 코드를 알려 주시면 확인 후 안내해 드리겠습니다.",
+    "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 참고 부탁드립니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1389,
+  "tokens_out": 381
+ },
+ {
+  "round": 2,
+  "id": "M02",
+  "want": false,
+  "seconds": 13.09,
+  "node_seconds": {
+   "extract": 0.87,
+   "lookup": 0.06,
+   "quote": 0.14,
+   "reply": 12.01,
+   "send": 0.0
+  },
+  "error": null,
+  "untaxed": 4968000.0,
+  "approval": false,
+  "sent": true,
+  "approval_reasons": [],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 대한물산 김태훈님 문의하신 견적 및 납기 안내",
+   "paragraphs": [
+    "안녕하십니까, 대한물산 김태훈님. 산업용 센서 제조사 세움테크 영업팀입니다.",
+    "문의하신 산업용 온도센서(TS-200) 450개에 대한 견적서 번호 S00001을 첨부해 드립니다. 견적서는 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+    "TS-200 450개 중 재고 320개는 바로 출고가 가능하며, 나머지 130개는 생산이 필요하여 주문 확정 후 7일 뒤에 출고가 가능합니다. 예를 들어 2026-12-14에 확정하시면 2026-12-21에 출고되어 희망 납기인 2026-12-22에 맞출 수 있습니다.",
+    "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "전체 수량이 준비되면 한 번에 출고되지만, 재고분을 먼저 받기 원하시면 말씀해 주십시오. 분할 납품이 가능합니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 1,
+  "embed": 0,
+  "tokens_in": 1448,
+  "tokens_out": 446
+ },
+ {
+  "round": 2,
+  "id": "M03",
+  "want": true,
+  "seconds": 4.74,
+  "node_seconds": {
+   "extract": 1.02,
+   "lookup": 0.09,
+   "answer": 2.17,
+   "quote": 0.11,
+   "reply": 1.34
+  },
+  "error": null,
+  "untaxed": 9075000.0,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "공급가 9,075,000원 (500만 원 이상)",
+   "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+  ],
+  "answers": [
+   {
+    "question": "Could you confirm whether the HS-100 is CE certified?",
+    "answer": "세움테크 전 제품은 KC 인증과 CE 인증을 보유하고 있다.",
+    "sources": [
+     "product_specs.md / 인증 현황"
+    ],
+    "needs_tech_check": false
+   }
+  ],
+  "reply": {
+   "subject": "Response regarding quotation S00002 and product inquiries from Seumtech",
+   "paragraphs": [
+    "Dear Michael Turner,",
+    "Thank you for your interest in Seumtech products. We have attached quotation number S00002 to this email. You can check, accept, and sign the quotation using the button on the customer portal.",
+    "Regarding your question about whether the HS-100 is CE certified, all Seumtech products hold KC certification and CE certification.",
+    "For the HS-100, 300 units are in stock and can be shipped immediately after order confirmation. For the GW-10, 35 units out of 40 are available for immediate shipment, while the remaining 5 units require production and can be shipped 10 days after order confirmation (if confirmed on 2026-12-14, shipment on 2026-12-24). We can meet your requested delivery date of 2027-01-31.",
+    "Stock is allocated in the order of confirmed purchases, so delivery schedules may vary depending on the stock status at the time of confirmation. The entire quantity will be shipped together once all items are ready. Please let us know if you wish to receive the available stock first through split delivery.",
+    "Best regards,",
+    "Seumtech Sales Team"
+   ]
+  },
+  "generate": 3,
+  "retries": 0,
+  "embed": 3,
+  "tokens_in": 2372,
+  "tokens_out": 620
+ },
+ {
+  "round": 2,
+  "id": "M04",
+  "want": true,
+  "seconds": 3.14,
+  "node_seconds": {
+   "extract": 1.04,
+   "lookup": 0.14,
+   "answer": 0.38,
+   "reply": 1.57
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "클레임·불만과 다른 문의(견적)가 함께 있음: 담당자가 따로 처리"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 한성정밀 이민정 담당자님 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 한성정밀 이민정 담당자님. 세움테크 영업팀입니다.",
+    "함께 보내 주신 견적 건은 담당자가 확인한 뒤 따로 연락드릴 예정입니다.",
+    "아울러 불량 신고와 관련하여 불편을 드려 사과드립니다. 고객님께서는 이미 메일로 신고해 주셨으므로, 접수에 필요한 제품 코드와 수량, 구매 시기 또는 주문 번호, 증상 설명과 사진 가운데 메일에 빠진 항목이 있으시면 회신해 주시기 바랍니다.",
+    "접수된 불량 건은 품질팀이 담당하여 접수 내용을 확인하고 영업일 기준 2일 안에 회신해 드립니다. 필요하면 불량 제품을 회수해 원인을 분석하며 회수 배송비는 세움테크가 부담하고, 제품 결함으로 확인되면 수리 또는 교환해 드립니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 1,
+  "tokens_in": 1616,
+  "tokens_out": 444
+ },
+ {
+  "round": 2,
+  "id": "M05",
+  "want": true,
+  "seconds": 2.04,
+  "node_seconds": {
+   "extract": 0.7,
+   "lookup": 0.1,
+   "register": 0.2,
+   "reply": 1.04
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "수량 누락 또는 잘못됨: HS-100 None"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 온습도 센서 (HS-100) 견적 및 주문 관련 안내",
+   "paragraphs": [
+    "안녕하십니까, 박준호 고객님.",
+    "세움테크 영업팀입니다. 당사 제품에 관심을 가져주셔서 진심으로 감사드립니다.",
+    "문의해 주신 온습도 센서 (HS-100)와 관련하여, 메일에서 주문 수량을 하나로 확인하지 못해 견적서를 만들지 못했습니다. 필요한 수량을 하나로 알려 주시면 견적서를 보내 드리겠습니다.",
+    "참고로 신규 거래 고객이라 결제 조건은 선결제이며, 입금 확인 후 출고됩니다.",
+    "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1309,
+  "tokens_out": 285
+ },
+ {
+  "round": 2,
+  "id": "M06",
+  "want": true,
+  "seconds": 2.2,
+  "node_seconds": {
+   "extract": 0.89,
+   "lookup": 0.05,
+   "answer": 0.36,
+   "reply": 0.89
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "단종품: TS-150"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 미래에너지 정수빈 담당자님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까, 미래에너지 정수빈 담당자님. 세움테크 영업팀입니다.",
+    "문의하신 TS-150 구형 온도센서는 2025년 12월에 단종되어 더 이상 생산 및 판매하지 않습니다.",
+    "TS-150의 대체품은 TS-200 산업용 온도센서입니다. TS-200은 측정 범위가 더 넓고(-40 ~ 125℃) 정확도가 더 높습니다(±0.3℃).",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 1,
+  "tokens_in": 1375,
+  "tokens_out": 319
+ },
+ {
+  "round": 2,
+  "id": "M07",
+  "want": true,
+  "seconds": 1.95,
+  "node_seconds": {
+   "extract": 0.91,
+   "lookup": 0.06,
+   "reply": 0.98
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "메일의 회사(대한물산)와 보낸 주소의 고객사(한성정밀)가 다름"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 한성정밀 최우석 님 문의하신 저압 압력센서(PS-100) 관련 안내",
+   "paragraphs": [
+    "안녕하세요, 한성정밀 최우석 님.",
+    "저희 세움테크 제품에 관심을 가져주셔서 감사드립니다.",
+    "문의하신 저압 압력센서(PS-100) 100개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+    "다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고 상황에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "담당자가 고객 정보를 확인한 뒤 곧 연락드리겠습니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1302,
+  "tokens_out": 344
+ },
+ {
+  "round": 2,
+  "id": "M08",
+  "want": false,
+  "seconds": 34.43,
+  "node_seconds": {
+   "extract": 0.7,
+   "lookup": 0.05,
+   "register": 0.34,
+   "answer": 2.05,
+   "reply": 31.29,
+   "send": 0.0
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": false,
+  "sent": true,
+  "approval_reasons": [],
+  "answers": [
+   {
+    "question": "HS-100 습도 측정 범위가 어떻게 되는지",
+    "answer": "습도 0 ~ 100%RH입니다.",
+    "sources": [
+     "product_specs.md / HS-100 온습도 센서 사양"
+    ],
+    "needs_tech_check": false
+   },
+   {
+    "question": "방수 등급이 몇인지",
+    "answer": "방수·방진 등급은 IP65입니다.",
+    "sources": [
+     "product_specs.md / HS-100 온습도 센서 사양"
+    ],
+    "needs_tech_check": false
+   }
+  ],
+  "reply": {
+   "subject": "[세움테크] 화성바이오 윤지아님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하세요 화성바이오 윤지아님, 세움테크 영업팀입니다. 저희 세움테크 제품에 관심을 가져주셔서 감사합니다.",
+    "문의하신 온습도 센서 (HS-100)의 습도 측정 범위는 0 ~ 100%RH입니다.",
+    "방수·방진 등급은 IP65입니다.",
+    "신규 거래 고객이시므로 결제 조건은 선결제이며, 입금 확인 후 출고가 진행되는 점 안내해 드립니다.",
+    "추가로 궁금하신 사항이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 3,
+  "retries": 2,
+  "embed": 3,
+  "tokens_in": 2197,
+  "tokens_out": 481
+ },
+ {
+  "round": 2,
+  "id": "M09",
+  "want": true,
+  "seconds": 2.1,
+  "node_seconds": {
+   "extract": 0.83,
+   "lookup": 0.12,
+   "quote": 0.08,
+   "reply": 1.08
+  },
+  "error": null,
+  "untaxed": 4000000.0,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "추가 할인 요청: 단가를 조금만 더 맞춰주십시오"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 동방식품 오세진 담당자님 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 동방식품 오세진 담당자님. 세움테크 영업팀입니다.",
+    "저희 세움테크 제품에 관심을 가져주셔서 감사드리며, 요청하신 견적서 번호 S00003을 첨부해 드립니다. 첨부된 견적서는 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+    "일반형 온도센서 (TS-100) 500개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만, 재고는 주문 확정 순서로 배정되므로 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "요청하신 가격 조정에 대해서는 담당자가 검토한 뒤 따로 연락을 드리겠습니다.",
+    "앞으로도 많은 관심 부탁드리며, 추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1378,
+  "tokens_out": 423
+ },
+ {
+  "round": 2,
+  "id": "M10",
+  "want": true,
+  "seconds": 2.74,
+  "node_seconds": {
+   "extract": 1.1,
+   "lookup": 0.12,
+   "reply": 1.52
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "불만 또는 이미 주문한 건의 확인 요청: 담당자가 확인"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 미래에너지 한도윤 담당자님 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 세움테크 영업팀입니다.",
+    "저희 세움테크 제품을 이용해 주셔서 감사드리며, 보내주신 IoT 게이트웨이 (GW-10) 관련 문의에 대해 안내해 드립니다.",
+    "먼저 이용에 불편을 드려 대단히 죄송하다는 말씀을 드립니다.",
+    "말씀하신 내용은 담당자가 면밀히 확인한 뒤 빠른 시일 내에 다시 연락을 드리겠습니다.",
+    "앞으로도 세움테크는 고객님의 업무에 도움이 되도록 최선을 다하겠습니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1266,
+  "tokens_out": 273
+ },
+ {
+  "round": 3,
+  "id": "M01",
+  "want": false,
+  "seconds": 13.82,
+  "node_seconds": {
+   "extract": 12.08,
+   "lookup": 0.76,
+   "reply": 0.98
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "Odoo에 없는 제품: 전용 케이블 5미터짜리"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 온습도 센서 (HS-100) 문의 관련 회신",
+   "paragraphs": [
+    "안녕하십니까 동방식품 오세진 담당자님, 세움테크 영업팀입니다.",
+    "문의해 주신 온습도 센서 (HS-100) 200개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+    "다만 요청하신 전용 케이블 5미터짜리는 현재 확인되는 제품이 없습니다. 정확한 제품 코드를 알려 주시면 확인 후 안내해 드리겠습니다.",
+    "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 참고 부탁드립니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 1,
+  "embed": 0,
+  "tokens_in": 1389,
+  "tokens_out": 374
+ },
+ {
+  "round": 3,
+  "id": "M02",
+  "want": false,
+  "seconds": 2.22,
+  "node_seconds": {
+   "extract": 0.93,
+   "lookup": 0.07,
+   "quote": 0.1,
+   "reply": 1.11,
+   "send": 0.0
+  },
+  "error": null,
+  "untaxed": 4968000.0,
+  "approval": false,
+  "sent": true,
+  "approval_reasons": [],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 대한물산 김태훈님 문의 관련 견적서 및 납기 안내",
+   "paragraphs": [
+    "안녕하십니까, 대한물산 김태훈님. 세움테크 영업팀입니다.",
+    "문의하신 산업용 온도센서 (TS-200) 관련 견적서 번호 S00001을 첨부해 드립니다. 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+    "TS-200 450개 중 재고 320개는 바로 출고 가능하며, 나머지 130개는 생산이 필요하여 주문 확정 후 7일 뒤 출고 가능합니다. 2026-12-14 확정 시 2026-12-21 출고되어 희망 납기 2026-12-22에 맞출 수 있습니다.",
+    "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있습니다.",
+    "전체 수량이 준비되면 한 번에 출고되지만, 재고분을 먼저 받으시려면 말씀해 주시면 분할 납품이 가능합니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1448,
+  "tokens_out": 418
+ },
+ {
+  "round": 3,
+  "id": "M03",
+  "want": true,
+  "seconds": 4.68,
+  "node_seconds": {
+   "extract": 1.14,
+   "lookup": 0.09,
+   "answer": 2.03,
+   "quote": 0.07,
+   "reply": 1.36
+  },
+  "error": null,
+  "untaxed": 9075000.0,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "공급가 9,075,000원 (500만 원 이상)",
+   "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+  ],
+  "answers": [
+   {
+    "question": "Could you confirm whether the HS-100 is CE certified?",
+    "answer": "세움테크 전 제품은 KC 인증과 CE 인증을 보유하고 있다.",
+    "sources": [
+     "product_specs.md / 인증 현황"
+    ],
+    "needs_tech_check": false
+   }
+  ],
+  "reply": {
+   "subject": "Reply to Inquiry: HS-100 and GW-10 Quote and Product Information",
+   "paragraphs": [
+    "Dear Michael Turner from Global Tech Co.,",
+    "Thank you for your inquiry regarding the HS-100 and GW-10. We have attached the quotation (Quote No. S00002), which you can review, accept, and sign via the customer portal button in this email.",
+    "Regarding your question about whether the HS-100 is CE certified, all Seumtech products hold both KC certification and CE certification.",
+    "For the ordered items, we have 300 units of the HS-100 in stock, which can be shipped immediately after order confirmation. For the GW-10, 35 units are available for immediate shipment, while the remaining 5 units require production and can be shipped 10 days after order confirmation (if confirmed on 2026-12-14, shipping on 2026-12-24). We can meet your requested delivery date of 2027-01-31.",
+    "Please note that stock is allocated in the order of confirmed purchases, so delivery may vary depending on the inventory status at the time of confirmation. By default, the entire quantity will be shipped together once everything is ready, but please let us know if you would like to receive the available stock first through split delivery.",
+    "Best regards,",
+    "Seumtech Sales Team"
+   ]
+  },
+  "generate": 3,
+  "retries": 0,
+  "embed": 3,
+  "tokens_in": 2372,
+  "tokens_out": 643
+ },
+ {
+  "round": 3,
+  "id": "M04",
+  "want": true,
+  "seconds": 2.42,
+  "node_seconds": {
+   "extract": 0.78,
+   "lookup": 0.1,
+   "answer": 0.37,
+   "reply": 1.17
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "클레임·불만과 다른 문의(견적)가 함께 있음: 담당자가 따로 처리"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 한성정밀 이민정 담당자님 문의에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 한성정밀 이민정 담당자님. 세움테크 영업팀입니다.",
+    "먼저 제품 사용에 불편을 드려 사과드립니다.",
+    "저희 세움테크에서는 불량이나 고장을 메일로 접수하고 있습니다. 신속한 처리를 위해 제품 코드와 수량, 구매 시기 또는 주문 번호, 증상 설명과 사진을 함께 보내 주시면 감사하겠습니다. 보내 주신 내용 중 메일에 누락된 항목이 있다면 회신해 주시기 바랍니다.",
+    "접수된 불량 건은 품질팀에서 담당하게 되며, 영업일 기준 2일 안에 내용을 확인하여 회신해 드립니다. 필요할 경우 불량 제품을 회수하여 원인을 분석하며, 제품 결함으로 확인되면 수리 또는 교환을 진행합니다.",
+    "아울러 함께 보내 주신 견적 건은 담당자가 확인한 뒤 따로 연락드리겠습니다.",
+    "추가로 문의하실 사항이 있으시면 언제든지 연락 주시기 바랍니다.",
+    "감사합니다.\n세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 1,
+  "tokens_in": 1616,
+  "tokens_out": 406
+ },
+ {
+  "round": 3,
+  "id": "M05",
+  "want": true,
+  "seconds": 2.06,
+  "node_seconds": {
+   "extract": 0.95,
+   "lookup": 0.03,
+   "register": 0.22,
+   "reply": 0.86
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "견적 품목이 없음"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "세움테크 영업팀입니다. 문의하신 견적 관련 안내",
+   "paragraphs": [
+    "안녕하십니까, 박준호 고객님. 세움테크 영업팀입니다.",
+    "보내주신 메일 본문에서 품목과 수량을 확인하지 못하였습니다. 첨부 파일은 읽지 못하오니, 메일 본문에 품목과 수량을 적어 주시면 확인 후 견적서를 보내 드리겠습니다.",
+    "참고로 신규 거래 고객이라 결제 조건은 선결제이며, 입금 확인 후 출고됩니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1291,
+  "tokens_out": 245
+ },
+ {
+  "round": 3,
+  "id": "M06",
+  "want": true,
+  "seconds": 2.07,
+  "node_seconds": {
+   "extract": 0.8,
+   "lookup": 0.04,
+   "answer": 0.39,
+   "reply": 0.84
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "단종품: TS-150"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 미래에너지 정수빈 님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까, 미래에너지 정수빈 님. 세움테크 영업팀입니다.",
+    "문의하신 TS-150 구형 온도센서는 2025년 12월에 단종되어 더 이상 생산 및 판매하지 않습니다.",
+    "TS-150의 대체품으로는 TS-200 산업용 온도센서를 제안해 드립니다. TS-200은 측정 범위가 더 넓고(-40 ~ 125℃) 정확도가 더 높습니다(±0.3℃).",
+    "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 1,
+  "tokens_in": 1375,
+  "tokens_out": 336
+ },
+ {
+  "round": 3,
+  "id": "M07",
+  "want": true,
+  "seconds": 2.13,
+  "node_seconds": {
+   "extract": 0.99,
+   "lookup": 0.05,
+   "reply": 1.1
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "메일의 회사(대한물산)와 보낸 주소의 고객사(한성정밀)가 다름"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 한성정밀 최우석 님, 저압 압력센서(PS-100) 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까, 한성정밀 최우석 님.",
+    "세움테크 영업팀입니다. 저희 제품에 관심을 가져주셔서 깊이 감사드립니다.",
+    "문의하신 저압 압력센서 (PS-100) 100개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+    "다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고 상황에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+    "담당자가 고객 정보를 확인한 뒤 곧 연락드릴 예정입니다.",
+    "추가로 궁금하신 사항이 있으시면 언제든지 문의해 주시기 바랍니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1302,
+  "tokens_out": 373
+ },
+ {
+  "round": 3,
+  "id": "M08",
+  "want": false,
+  "seconds": 15.36,
+  "node_seconds": {
+   "extract": 11.56,
+   "lookup": 0.07,
+   "register": 0.29,
+   "answer": 2.18,
+   "reply": 1.25,
+   "send": 0.0
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": false,
+  "sent": true,
+  "approval_reasons": [],
+  "answers": [
+   {
+    "question": "HS-100 습도 측정 범위가 어떻게 되는지",
+    "answer": "습도 0 ~ 100%RH입니다.",
+    "sources": [
+     "product_specs.md / HS-100 온습도 센서 사양"
+    ],
+    "needs_tech_check": false
+   },
+   {
+    "question": "방수 등급이 몇인지",
+    "answer": "방수·방진 등급은 IP65입니다.",
+    "sources": [
+     "product_specs.md / HS-100 온습도 센서 사양"
+    ],
+    "needs_tech_check": false
+   }
+  ],
+  "reply": {
+   "subject": "[세움테크] 화성바이오 윤지아 담당자님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하십니까 화성바이오 윤지아 담당자님, 세움테크 영업팀입니다. 저희 세움테크 센서 제품에 관심을 가져주셔서 대단히 감사합니다.",
+    "문의하신 온습도 센서 (HS-100) 제품에 대해 답변드립니다. 습도 0 ~ 100%RH입니다. 방수·방진 등급은 IP65입니다.",
+    "추가로 신규 거래 고객이라 결제 조건은 선결제 (입금 확인 후 출고)로 진행되는 점 안내해 드립니다.",
+    "문의 사항이 있으시면 언제든지 연락 주시기 바랍니다. 감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 3,
+  "retries": 1,
+  "embed": 3,
+  "tokens_in": 2197,
+  "tokens_out": 537
+ },
+ {
+  "round": 3,
+  "id": "M09",
+  "want": true,
+  "seconds": 2.03,
+  "node_seconds": {
+   "extract": 0.69,
+   "lookup": 0.09,
+   "quote": 0.1,
+   "reply": 1.15
+  },
+  "error": null,
+  "untaxed": 4000000.0,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "추가 할인 요청: 단가를 조금만 더 맞춰주시면 이번에 바로 발주 넣겠습니다."
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "[세움테크] 동방식품 오세진님 문의에 대한 회신입니다",
+   "paragraphs": [
+    "안녕하세요 동방식품 오세진님, 세움테크 영업팀입니다. 저희 제품에 관심을 가져주셔서 감사합니다.",
+    "요청하신 일반형 온도센서(TS-100) 500개에 대한 견적서 번호 S00003을 첨부해 드렸습니다. 메일의 버튼(고객 포털)에서 확인하시고 수락 및 서명하실 수 있습니다.",
+    "일반형 온도센서(TS-100) 500개는 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있습니다.",
+    "요청하신 가격 조정에 대해서는 담당자가 검토한 뒤 따로 연락을 드리겠습니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1378,
+  "tokens_out": 356
+ },
+ {
+  "round": 3,
+  "id": "M10",
+  "want": true,
+  "seconds": 1.52,
+  "node_seconds": {
+   "extract": 0.72,
+   "lookup": 0.02,
+   "reply": 0.79
+  },
+  "error": null,
+  "untaxed": null,
+  "approval": true,
+  "sent": false,
+  "approval_reasons": [
+   "불만 또는 이미 주문한 건의 확인 요청: 담당자가 확인"
+  ],
+  "answers": [],
+  "reply": {
+   "subject": "미래에너지 문의 건에 대한 회신",
+   "paragraphs": [
+    "안녕하십니까, 미래에너지 한도윤 담당자님.",
+    "세움테크 영업팀입니다. 먼저 저희 제품 이용에 불편을 드려 대단히 죄송합니다.",
+    "말씀하신 내용은 담당자가 직접 확인한 뒤 빠르게 연락을 드리겠습니다.",
+    "감사합니다.",
+    "세움테크 영업팀"
+   ]
+  },
+  "generate": 2,
+  "retries": 0,
+  "embed": 0,
+  "tokens_in": 1253,
+  "tokens_out": 209
+ }
+]
