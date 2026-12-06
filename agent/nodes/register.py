@@ -4,6 +4,7 @@
 """
 import logging
 
+from agent.schemas import InquiryType
 from agent.services.erp_client import find_customer, register_customer
 
 log = logging.getLogger(__name__)
@@ -18,6 +19,8 @@ def register(state):
         register_customer(name, mail["from"], "en_US" if extraction.language == "en" else "ko_KR")
     customer = find_customer(mail["from"])  # 기존 고객과 같은 형식으로 다시 읽는다
     log.info("신규 고객 등록 → %s", customer)
+    if {InquiryType.CLAIM, InquiryType.ORDER_ISSUE} & set(extraction.types):  # 이미 산 고객이 다른 주소로 보낸 것. 불량 신고에 결제 안내는 틀린 말
+        return {"customer": customer}
     notice = "신규 거래 고객이라 결제 조건은 선결제 (입금 확인 후 출고)"
     return {"customer": customer, "notices": state["notices"] + [notice]}
 
@@ -28,19 +31,21 @@ if __name__ == "__main__":
     from unittest import mock
 
     state = {"mail": {"from": "a@x.com", "from_name": "A"}, "notices": [],
-             "extraction": SimpleNamespace(company="에이", language="ko")}
+             "extraction": SimpleNamespace(company="에이", language="ko", types=[InquiryType.QUOTE])}
     found = {"id": 1, "name": "에이"}
     with mock.patch(f"{__name__}.find_customer", side_effect=[None, found]), \
          mock.patch(f"{__name__}.register_customer") as create:
-        assert register(state)["customer"] == found and create.call_count == 1  # 처음: 만든다
+        out = register(state)
+        assert out["customer"] == found and create.call_count == 1  # 처음: 만든다
+        assert "선결제" in out["notices"][0]
     with mock.patch(f"{__name__}.find_customer", return_value=found), \
          mock.patch(f"{__name__}.register_customer") as create:
         register(state)
         assert create.call_count == 0  # 재시도: 지난번에 만든 고객사가 있으면 또 만들지 않는다
     nameless = {**state, "mail": {"from": "a@x.com", "from_name": ""},
-                "extraction": SimpleNamespace(company=None, language="ko")}
+                "extraction": SimpleNamespace(company=None, language="ko", types=[InquiryType.CLAIM])}
     with mock.patch(f"{__name__}.find_customer", side_effect=[None, found]), \
          mock.patch(f"{__name__}.register_customer") as create:
-        register(nameless)
+        assert "notices" not in register(nameless)  # 불량 신고에는 선결제 안내를 붙이지 않는다
         assert create.call_args.args[0] == "신규 고객"  # 이름이 없어도 주소를 고객사 이름으로 쓰지 않는다
     print("register 확인 통과")

@@ -27,9 +27,11 @@ def lookup(state):
     customer = find_customer(mail["from"])  # None이면 신규 고객 → 다음 노드(register)가 등록
     types = extraction.types
     # 클레임에 다른 문의가 섞이면 사람에게: 고장 품목과 살 품목이 한 목록이라 불량 5개를 "최소 수량 미달"로 안내했다
-    mixed_claim = InquiryType.CLAIM in types and len(types) > 1
-    is_quote = InquiryType.QUOTE in types and not mixed_claim
-    tells_delivery = is_quote or (InquiryType.DELIVERY in types and not mixed_claim)
+    # 이미 주문한 건의 품목도 살 품목이 아니다: "주문한 50개 언제 오나요"에 "주문 확정 후 바로 출고"라 답했다 (12-04 W09)
+    order_issue = InquiryType.ORDER_ISSUE in types
+    by_staff = order_issue or (InquiryType.CLAIM in types and len(types) > 1)
+    is_quote = InquiryType.QUOTE in types and not by_staff
+    tells_delivery = is_quote or (InquiryType.DELIVERY in types and not by_staff)
     desired = _parse_date(extraction.desired_date)
     # extract와 같은 기준(한국 수신일). UiPath 입구는 UTC로 넘겨서, 한국 새벽 메일이 하루 전 날짜가 되던 것
     received = mail["date"].astimezone(KST).date()
@@ -85,9 +87,12 @@ def lookup(state):
     if is_quote and not extraction.items:
         reasons.append("견적 품목이 없음")
         notices.append("메일 본문에서 품목과 수량을 찾지 못함(첨부 파일은 읽지 못함). 본문에 적어 주시면 견적서를 보내 드림")
-    if mixed_claim:
-        others = [t.value for t in types if t != InquiryType.CLAIM]  # 고객이 보낸 것만 말한다 ("견적·문의"로 묶으면 안 보낸 것까지)
-        reasons.append(f"클레임과 다른 문의({'·'.join(others)})가 함께 있음: 담당자가 따로 처리")
+    if order_issue:
+        reasons.append("불만 또는 이미 주문한 건의 확인 요청: 담당자가 확인")
+        notices.append("불편을 드려 죄송함. 말씀하신 내용은 담당자가 확인한 뒤 연락드림")
+    others = [t.value for t in types if t not in (InquiryType.CLAIM, InquiryType.ORDER_ISSUE)]
+    if by_staff and others:  # 고객이 보낸 것만 말한다 ("견적·문의"로 묶으면 안 보낸 것까지)
+        reasons.append(f"클레임·불만과 다른 문의({'·'.join(others)})가 함께 있음: 담당자가 따로 처리")
         # 할인 요청은 아래 "가격 조정" 안내가 맡는다. "할인"은 회신 검사 금지어라 안내에 넣지 않는다
         told = [t for t in others if t != InquiryType.DISCOUNT.value]
         if told:
@@ -199,7 +204,7 @@ if __name__ == "__main__":
     assert len(run(quote, [Item(code="ts200", text="ts200", quantity=150)])["quote_items"]) == 1
     ps100 = lambda q: Item(code="PS-100", text="PS-100", quantity=q)  # noqa: E731
     mixed = run([InquiryType.CLAIM, InquiryType.QUOTE], [ps100(5), ps100(100)])
-    assert mixed["quote_items"] == [] and "클레임과 다른 문의" in mixed["review_reasons"][0]
+    assert mixed["quote_items"] == [] and "다른 문의(견적)" in mixed["review_reasons"][0]
     assert "함께 보내 주신 견적 건" in mixed["notices"][-1]
     mixed_discount = run([InquiryType.CLAIM, InquiryType.DISCOUNT], [ps100(5)], discount="10%")
     assert not any("할인" in n for n in mixed_discount["notices"])  # 금지어를 안내에 넣지 않는다
@@ -208,6 +213,11 @@ if __name__ == "__main__":
     assert "S00012" in run(quote, [Item(code="S-00012", text="S-00012", quantity=None)])["review_reasons"][0]
     assert not any("최소 주문" in n for n in mixed["notices"])  # 불량 5개를 주문 수량으로 보지 않는다
     assert run([InquiryType.CLAIM], [ps100(5)])["review_reasons"] == []  # 클레임만이면 자동 회신 그대로
+    # 12-04: 이미 주문한 건은 재고로 답하지 않고 사람에게. 견적이 섞여도 견적서를 자동으로 보내지 않는다
+    late = run([InquiryType.ORDER_ISSUE, InquiryType.DELIVERY], ts200(50))
+    assert late["review_reasons"] and not any("출고" in n for n in late["notices"])
+    late_quote = run([InquiryType.ORDER_ISSUE, InquiryType.QUOTE], [ps100(100)])
+    assert late_quote["quote_items"] == [] and "함께 보내 주신 견적 건" in late_quote["notices"][-1]
     assert reasons_for([], [], sender="nobody@example.com") == ["견적·문의와 관계없는 메일"]
     ref = run(quote, [Item(code="S00012", text="S00012", quantity=None)])
     assert "견적서 번호" in ref["review_reasons"][0] and "고객 포털" in ref["notices"][0]

@@ -14,6 +14,7 @@ class InquiryType(str, Enum):
     DELIVERY = "납기·재고"
     DISCOUNT = "할인 요청"
     CLAIM = "클레임"
+    ORDER_ISSUE = "불만·주문 확인"  # 불량이 아닌 문제. 에이전트가 답을 알 수 없어 늘 사람이 본다
 
 
 class Item(BaseModel):

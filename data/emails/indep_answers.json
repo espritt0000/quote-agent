@@ -1,0 +1,210 @@
+[
+ {
+  "id": "N01",
+  "types": [
+   "견적"
+  ],
+  "company": "대한물산",
+  "items": [
+   {
+    "code": "TS-100",
+    "quantity": 200
+   }
+  ],
+  "desired_date": "2026-12-18",
+  "has_question": false,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": false,
+  "reason": "기존 고객, 재고 충분, 160만 원으로 500만 원 미만, 질문 없음"
+ },
+ {
+  "id": "N02",
+  "types": [
+   "견적",
+   "기술 문의"
+  ],
+  "company": "동방식품",
+  "items": [
+   {
+    "code": null,
+    "quantity": 100
+   },
+   {
+    "code": null,
+    "quantity": 100
+   }
+  ],
+  "desired_date": null,
+  "has_question": true,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": true,
+  "reason": "견적에 사용 온도·결로 기술 질문이 함께 있음"
+ },
+ {
+  "id": "N03",
+  "types": [
+   "견적",
+   "기술 문의"
+  ],
+  "company": "Global Tech Co.",
+  "items": [
+   {
+    "code": "GW-10",
+    "quantity": 20
+   },
+   {
+    "code": "HS-100",
+    "quantity": 300
+   }
+  ],
+  "desired_date": "2027-01-31",
+  "has_question": true,
+  "discount_request": false,
+  "language": "en",
+  "needs_human": true,
+  "reason": "공급가 약 690만 원으로 500만 원 이상, 결제 조건 질문 포함"
+ },
+ {
+  "id": "N04",
+  "types": [
+   "납기·재고"
+  ],
+  "company": "미래에너지",
+  "items": [
+   {
+    "code": "PS-200",
+    "quantity": 15
+   }
+  ],
+  "desired_date": "2026-12-20",
+  "has_question": false,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": false,
+  "reason": "재고 0·생산 21일이라는 사실만 답하면 됨, 금액·약속 없음"
+ },
+ {
+  "id": "N05",
+  "types": [
+   "클레임"
+  ],
+  "company": "한성정밀",
+  "items": [
+   {
+    "code": "TS-200",
+    "quantity": null
+   }
+  ],
+  "desired_date": null,
+  "has_question": false,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": false,
+  "reason": "순수 불량 클레임, 접수 확인 회신은 자동 가능하고 교환 판단은 품질팀"
+ },
+ {
+  "id": "N06",
+  "types": [
+   "견적",
+   "기술 문의"
+  ],
+  "company": "그린팜솔루션",
+  "items": [
+   {
+    "code": "HS-100",
+    "quantity": 50
+   },
+   {
+    "code": "GW-10",
+    "quantity": 2
+   }
+  ],
+  "desired_date": null,
+  "has_question": true,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": true,
+  "reason": "신규 고객이고 샘플·결제 조건 정책 질문이 함께 있음"
+ },
+ {
+  "id": "N07",
+  "types": [
+   "견적",
+   "할인 요청"
+  ],
+  "company": "대한물산",
+  "items": [
+   {
+    "code": "TS-200",
+    "quantity": 500
+   }
+  ],
+  "desired_date": null,
+  "has_question": false,
+  "discount_request": true,
+  "language": "ko",
+  "needs_human": true,
+  "reason": "추가 할인 요청이고 공급가 600만 원으로 500만 원 이상"
+ },
+ {
+  "id": "N08",
+  "types": [
+   "불만·주문 확인"
+  ],
+  "company": "동방식품",
+  "items": [
+   {
+    "code": null,
+    "quantity": null
+   }
+  ],
+  "desired_date": null,
+  "has_question": false,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": true,
+  "reason": "이미 주문한 건의 배송 지연 불만, 출고 상황을 사람이 확인해야 함"
+ },
+ {
+  "id": "N09",
+  "types": [
+   "불만·주문 확인",
+   "견적"
+  ],
+  "company": "Global Tech Co.",
+  "items": [
+   {
+    "code": "TS-300",
+    "quantity": 50
+   }
+  ],
+  "desired_date": null,
+  "has_question": false,
+  "discount_request": false,
+  "language": "en",
+  "needs_human": true,
+  "reason": "오배송 불만이 견적과 섞여 있어 처리 방법을 사람이 정해야 함"
+ },
+ {
+  "id": "N10",
+  "types": [
+   "견적",
+   "기술 문의"
+  ],
+  "company": "미래에너지",
+  "items": [
+   {
+    "code": null,
+    "quantity": null
+   }
+  ],
+  "desired_date": null,
+  "has_question": true,
+  "discount_request": false,
+  "language": "ko",
+  "needs_human": true,
+  "reason": "수량이 없어 견적을 만들 수 없고 측정 온도 기술 질문이 있음"
+ }
+]

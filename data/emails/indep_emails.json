@@ -1,0 +1,82 @@
+[
+  {
+    "id": "N01",
+    "sender_alias": "daehan",
+    "sender_name": "김도윤",
+    "received_at": "2026-12-08T09:12:00+09:00",
+    "subject": "TS-100 견적 요청",
+    "body": "안녕하세요.\nTS-100 200개 견적 부탁드립니다.\n다음 주 금요일(12/18)까지 입고 가능할까요?\n\n대한물산 구매팀 김도윤 드림"
+  },
+  {
+    "id": "N02",
+    "sender_alias": "dongbang",
+    "sender_name": "박서연",
+    "received_at": "2026-12-08T10:03:00+09:00",
+    "subject": "온습도센서 문의드려요",
+    "body": "수고 많으십니다 동방식품 박서연입니다\n냉동창고 증설 건으로 온습도센서 100개랑 전용 케이블 5m짜리 100개 견적좀 받을수 있을까요\n그리고 저희 창고가 영하 25도 정도 되는데 거기서 써도 문제 없는지 궁금합니다. 결로 생기면 고장나는지도요\n\n감사합니다"
+  },
+  {
+    "id": "N03",
+    "sender_alias": "globaltech",
+    "sender_name": "Daniel Moore",
+    "received_at": "2026-12-08T11:40:00+09:00",
+    "subject": "RFQ - GW-10 and HS-100",
+    "body": "Hi Seum Tech team,\n\nWe have a new project with a building management customer and would like a quotation for:\n- GW-10 IoT gateway: 20 units\n- HS-100 temperature/humidity sensor: 300 units\n\nWe need the goods at our warehouse by the end of January.\nAlso, could you confirm whether you can accept T/T 30 days after shipment for this order?\n\nBest regards,\nDaniel\nGlobal Tech Co."
+  },
+  {
+    "id": "N04",
+    "sender_alias": "mirae",
+    "sender_name": "이정훈",
+    "received_at": "2026-12-08T14:25:00+09:00",
+    "subject": "PS-200 재고 확인 부탁드립니다",
+    "body": "안녕하세요, 미래에너지 설비팀 이정훈입니다.\n\nPS-200 15개가 필요한데 현재 재고가 있는지, 없으면 언제쯤 받을 수 있는지 확인 부탁드립니다.\n12월 20일까지 현장 설치를 해야 해서 일정이 빠듯합니다.\n가격은 지난번 받은 견적으로 알고 있으니 일정만 알려주시면 됩니다.\n\n이정훈 드림"
+  },
+  {
+    "id": "N05",
+    "sender_alias": "hansung",
+    "sender_name": "최민호",
+    "received_at": "2026-12-08T16:50:00+09:00",
+    "subject": "[불량] TS-200 측정값 이상",
+    "body": "세움테크 담당자님께\n\n지난주 납품받은 TS-200 100개 중 7개가 설치 후 측정값이 10도 이상 튀는 현상이 있습니다.\n배선과 설정은 다른 정상 제품과 동일하게 했고, 해당 제품만 교체하면 정상으로 돌아옵니다.\n불량 7개 교환 요청드리며, 회수 방법 안내 부탁드립니다. 사진은 첨부했습니다.\n\n한성정밀 품질관리 최민호"
+  },
+  {
+    "id": "N06",
+    "sender_alias": "greenfarmsol",
+    "sender_name": "정하늘",
+    "received_at": "2026-12-09T09:05:00+09:00",
+    "subject": "스마트팜용 센서 구매 문의",
+    "body": "안녕하세요. 스마트팜 시공을 하는 그린팜솔루션 정하늘입니다.\n홈페이지 보고 연락드립니다.\n\nHS-100 50개, GW-10 2대 견적 부탁드립니다.\n처음 거래라서 그런데, 본 주문 전에 HS-100 샘플 1~2개 먼저 받아볼 수 있을까요?\n결제는 세금계산서 발행 후 월말 정산으로 가능한지도 알려주세요.\n\n감사합니다.\n정하늘"
+  },
+  {
+    "id": "N07",
+    "sender_alias": "daehan",
+    "sender_name": "김도윤",
+    "received_at": "2026-12-09T10:30:00+09:00",
+    "subject": "TS-200 대량 발주 건",
+    "body": "과장님 안녕하세요, 대한물산 김도윤입니다.\n내년 1분기 물량으로 산업용 온도센서 TS-200 500개 발주 예정입니다.\n수량이 좀 되니까 단가를 10% 정도 조정해 주시면 바로 진행하겠습니다.\n견적서 보내주실 때 반영 부탁드려요.\n\n김도윤"
+  },
+  {
+    "id": "N08",
+    "sender_alias": "dongbang",
+    "sender_name": "박서연",
+    "received_at": "2026-12-09T11:18:00+09:00",
+    "subject": "케이블 아직 못받았습니다",
+    "body": "지난주 수요일에 주문 확정한 케이블 아직 안 왔어요.\n월요일까지 온다고 하셨는데 연락도 없고... 설치 기사님 일정 다 잡아놨는데 곤란합니다.\n언제 출고되는지 오늘 중으로 답 주세요.\n\n동방식품 박서연"
+  },
+  {
+    "id": "N09",
+    "sender_alias": "globaltech",
+    "sender_name": "Daniel Moore",
+    "received_at": "2026-12-09T15:02:00+09:00",
+    "subject": "Wrong item in last shipment + new RFQ",
+    "body": "Hello,\n\nWe received our last shipment yesterday, but the boxes contain TS-100 instead of the TS-200 we ordered (200 pcs). Please let us know how you will fix this - should we send them back?\n\nSeparately, please quote 50 pcs of TS-300 high-temperature sensors.\n\nThanks,\nDaniel"
+  },
+  {
+    "id": "N10",
+    "sender_alias": "mirae",
+    "sender_name": "오세진",
+    "received_at": "2026-12-09T17:20:00+09:00",
+    "subject": "고온용 센서",
+    "body": "보일러 배관 쪽에 고온용 온도센서 몇 개 달려고 합니다.\n대략 가격대 좀 알려주시고, 최대 몇 도까지 측정되는지도 알려주세요.\n\n미래에너지 오세진"
+  }
+]
