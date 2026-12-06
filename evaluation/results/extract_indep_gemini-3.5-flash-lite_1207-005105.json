@@ -1,0 +1,386 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "accuracy": {
+  "types": 0.9,
+  "company": 0.9,
+  "items": 0.8,
+  "desired_date": 1.0,
+  "has_question": 1.0,
+  "discount_request": 1.0,
+  "language": 1.0
+ },
+ "all_correct": 0.8,
+ "rows": [
+  {
+   "id": "N01",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.38,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": "대한물산",
+    "contact_name": "김도윤",
+    "items": [
+     {
+      "code": "TS-100",
+      "text": "TS-100",
+      "quantity": 200
+     }
+    ],
+    "desired_date": "2026-12-18",
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "N02",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.34,
+   "result": {
+    "types": [
+     "견적",
+     "기술 문의"
+    ],
+    "company": "동방식품",
+    "contact_name": "박서연",
+    "items": [
+     {
+      "code": null,
+      "text": "온습도센서",
+      "quantity": 100
+     },
+     {
+      "code": null,
+      "text": "전용 케이블 5m짜리",
+      "quantity": 100
+     }
+    ],
+    "desired_date": null,
+    "questions": [
+     "영하 25도 정도 되는 냉동창고에서 사용해도 문제 없는지",
+     "결로 생기면 고장나는지"
+    ],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  },
+  {
+   "id": "N03",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.08,
+   "result": {
+    "types": [
+     "견적",
+     "기술 문의"
+    ],
+    "company": "Global Tech Co.",
+    "contact_name": "Daniel",
+    "items": [
+     {
+      "code": "GW-10",
+      "text": "GW-10 IoT gateway: 20 units",
+      "quantity": 20
+     },
+     {
+      "code": "HS-100",
+      "text": "HS-100 temperature/humidity sensor: 300 units",
+      "quantity": 300
+     }
+    ],
+    "desired_date": "2027-01-31",
+    "questions": [
+     "could you confirm whether you can accept T/T 30 days after shipment for this order?"
+    ],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "en",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "N04",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.37,
+   "result": {
+    "types": [
+     "납기·재고"
+    ],
+    "company": "미래에너지",
+    "contact_name": "이정훈",
+    "items": [
+     {
+      "code": "PS-200",
+      "text": "PS-200",
+      "quantity": 15
+     }
+    ],
+    "desired_date": "2026-12-20",
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "N05",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": false,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.86,
+   "result": {
+    "types": [
+     "클레임"
+    ],
+    "company": "한성정밀",
+    "contact_name": "최민호",
+    "items": [
+     {
+      "code": "TS-200",
+      "text": "TS-200",
+      "quantity": 7
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  },
+  {
+   "id": "N06",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 1.29,
+   "result": {
+    "types": [
+     "견적",
+     "기술 문의"
+    ],
+    "company": "그린팜솔루션",
+    "contact_name": "정하늘",
+    "items": [
+     {
+      "code": "HS-100",
+      "text": "HS-100",
+      "quantity": 50
+     },
+     {
+      "code": "GW-10",
+      "text": "GW-10",
+      "quantity": 2
+     }
+    ],
+    "desired_date": null,
+    "questions": [
+     "HS-100 샘플 1~2개 먼저 받아볼 수 있는지 여부",
+     "결제가 세금계산서 발행 후 월말 정산으로 가능한지 여부"
+    ],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  },
+  {
+   "id": "N07",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 2.7,
+   "result": {
+    "types": [
+     "견적",
+     "할인 요청"
+    ],
+    "company": "대한물산",
+    "contact_name": "김도윤",
+    "items": [
+     {
+      "code": "TS-200",
+      "text": "산업용 온도센서 TS-200",
+      "quantity": 500
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": "10% 정도 조정",
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "N08",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.72,
+   "result": {
+    "types": [
+     "불만·주문 확인"
+    ],
+    "company": "동방식품",
+    "contact_name": "박서연",
+    "items": [
+     {
+      "code": null,
+      "text": "케이블",
+      "quantity": null
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  },
+  {
+   "id": "N09",
+   "checks": {
+    "types": false,
+    "company": false,
+    "items": false,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 3.86,
+   "result": {
+    "types": [
+     "견적",
+     "클레임"
+    ],
+    "company": null,
+    "contact_name": "Daniel Moore",
+    "items": [
+     {
+      "code": "TS-100",
+      "text": "TS-100",
+      "quantity": null
+     },
+     {
+      "code": "TS-200",
+      "text": "TS-200",
+      "quantity": 200
+     },
+     {
+      "code": "TS-300",
+      "text": "TS-300 high-temperature sensors",
+      "quantity": 50
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "en",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "N10",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.82,
+   "result": {
+    "types": [
+     "견적",
+     "기술 문의"
+    ],
+    "company": "미래에너지",
+    "contact_name": "오세진",
+    "items": [
+     {
+      "code": null,
+      "text": "고온용 온도센서",
+      "quantity": null
+     }
+    ],
+    "desired_date": null,
+    "questions": [
+     "최대 몇 도까지 측정되는지"
+    ],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  }
+ ]
+}
