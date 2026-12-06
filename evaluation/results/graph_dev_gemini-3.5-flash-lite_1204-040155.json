@@ -1,0 +1,867 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "summary": {
+  "quote_accuracy": 1.0,
+  "approval_accuracy": 1.0,
+  "all_correct": 1.0,
+  "auto_sent_ratio": 0.6,
+  "errors": 0,
+  "avg_seconds": 17.410500000000003,
+  "max_seconds": 33.88,
+  "generate": 47,
+  "retries": 4,
+  "embed": 11,
+  "tokens_in": 30299,
+  "tokens_out": 9006
+ },
+ "node_avg_seconds": {
+  "answer": 3.9,
+  "extract": 5.6,
+  "lookup": 0.1,
+  "quote": 0.1,
+  "register": 0.1,
+  "reply": 7.7,
+  "send": 3.7
+ },
+ "rows": [
+  {
+   "id": "E01",
+   "seconds": 15.28,
+   "node_seconds": {
+    "extract": 2.33,
+    "lookup": 0.06,
+    "quote": 0.11,
+    "reply": 5.46,
+    "send": 7.32
+   },
+   "error": null,
+   "untaxed": 1600000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 견적서 및 제품 재고 안내의 건",
+    "paragraphs": [
+     "안녕하십니까, 동방식품 이수진 담당자님. 세움테크 영업팀입니다.",
+     "저희 세움테크 제품에 관심을 가져주셔서 감사드립니다. 요청하신 일반형 온도센서(TS-100) 200개에 대한 견적서 번호 S00013을 첨부해 드립니다.",
+     "첨부된 견적서는 메일의 버튼(고객 포털)에서 확인하실 수 있으며, 해당 포털에서 직접 수락 및 서명이 가능합니다.",
+     "일반형 온도센서(TS-100) 200개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만, 재고는 주문 확정 순서로 배정되므로 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "추가로 궁금하신 사항이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1250,
+   "tokens_out": 409,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E02",
+   "seconds": 29.34,
+   "node_seconds": {
+    "extract": 4.58,
+    "lookup": 0.04,
+    "quote": 0.07,
+    "reply": 19.34,
+    "send": 5.31
+   },
+   "error": null,
+   "untaxed": 1250000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 미래에너지 정우성님 문의에 대한 회신",
+    "paragraphs": [
+     "안녕하십니까, 미래에너지 정우성님.",
+     "세움테크 영업팀입니다. 저희 제품에 관심을 가져주셔서 감사드립니다.",
+     "문의하신 고온용 온도센서 (TS-300) 50개에 대한 견적서 번호 S00014를 첨부해 드립니다. 메일의 버튼(고객 포털)에서 견적서를 확인하시고 수락 및 서명하실 수 있습니다.",
+     "현재 TS-300 50개는 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 1,
+   "embed": 0,
+   "tokens_in": 1239,
+   "tokens_out": 384,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E03",
+   "seconds": 7.46,
+   "node_seconds": {
+    "extract": 3.62,
+    "lookup": 0.05,
+    "quote": 0.07,
+    "reply": 3.73
+   },
+   "error": null,
+   "untaxed": 5130000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "공급가 5,130,000원 (500만 원 이상)"
+   ],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 한성정밀 최민호 담당자님 문의에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하십니까, 한성정밀 최민호 담당자님. 세움테크 영업팀입니다.",
+     "저희 세움테크의 저압 압력센서(PS-100) 제품에 관심을 가져주셔서 대단히 감사합니다.",
+     "문의하신 PS-100 300개 품목에 대하여 견적서 번호 S00015를 첨부해 드립니다. 첨부된 견적서는 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+     "현재 PS-100 300개는 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "추가로 궁금하신 사항이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1242,
+   "tokens_out": 409,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E04",
+   "seconds": 9.6,
+   "node_seconds": {
+    "extract": 1.85,
+    "lookup": 0.17,
+    "quote": 0.06,
+    "reply": 2.4,
+    "send": 5.12
+   },
+   "error": null,
+   "untaxed": 1650000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 동방식품 문의 건에 대한 견적서 및 출고 안내",
+    "paragraphs": [
+     "안녕하십니까, 동방식품 이수진 담당자님. 세움테크 영업팀입니다.",
+     "저희 세움테크 제품에 관심을 가져주셔서 감사드리며, 요청하신 온습도 센서 (HS-100), IoT 게이트웨이 (GW-10), 전용 케이블 5m (CB-05)에 대한 견적서 번호 S00016을 첨부해 드립니다. 첨부된 견적서는 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+     "견적 품목인 온습도 센서 (HS-100) 50개, IoT 게이트웨이 (GW-10) 5개, 전용 케이블 5m (CB-05) 100개 모두 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+     "다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 참고 부탁드립니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1395,
+   "tokens_out": 537,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E05",
+   "seconds": 9.89,
+   "node_seconds": {
+    "extract": 3.92,
+    "lookup": 0.12,
+    "quote": 0.08,
+    "reply": 5.77
+   },
+   "error": null,
+   "untaxed": 12960000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "공급가 12,960,000원 (500만 원 이상)"
+   ],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 미래에너지 견적서 및 납기 안내",
+    "paragraphs": [
+     "안녕하세요 미래에너지 정우성 담당자님, 세움테크 영업팀입니다.",
+     "저희 세움테크 제품에 관심을 가져주셔서 감사드리며, 요청하신 견적서 번호 S00017을 첨부해 드립니다.",
+     "첨부된 견적서는 메일의 버튼 및 고객 포털에서 확인하실 수 있으며, 해당 페이지에서 직접 수락 및 서명이 가능합니다.",
+     "산업용 온도센서 TS-200 1000개 중 재고 320개는 바로 출고 가능하며, 나머지 680개는 생산이 필요하여 주문 확정 후 7일 뒤 출고가 가능합니다. 예를 들어 2026년 12월 1일에 주문을 확정하시면 2026년 12월 8일에 출고됩니다.",
+     "IoT 게이트웨이 GW-10 20개는 재고가 있어 주문 확정 후 바로 출고가 가능합니다.",
+     "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고 상황에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "전체 수량이 준비되면 한 번에 출고되지만, 재고분을 먼저 받고 싶으신 경우 말씀해 주시면 분할 납품이 가능합니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주세요.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1417,
+   "tokens_out": 556,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E06",
+   "seconds": 15.59,
+   "node_seconds": {
+    "extract": 7.33,
+    "lookup": 0.09,
+    "quote": 0.06,
+    "reply": 2.94,
+    "send": 5.17
+   },
+   "error": null,
+   "untaxed": 1800000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 대한물산 김민수 담당자님 문의하신 견적서 및 제품 관련 안내",
+    "paragraphs": [
+     "대한물산 김민수 담당자님 안녕하십니까. 세움테크 영업팀입니다. 저희 제품에 관심을 가져주셔서 감사드립니다.",
+     "요청하신 저압 압력센서(PS-100) 100개에 대한 견적서 번호 S00018을 첨부하여 드립니다. 첨부된 견적서는 메일의 버튼(고객 포털)에서 확인하시고 수락 및 서명하실 수 있습니다.",
+     "저압 압력센서(PS-100) 100개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만 전용 케이블 5m(CB-05) 30개의 경우 최소 주문 수량인 100개보다 적어 이번 견적에서 제외되었으며, 100개부터 주문이 가능한 점 양해 부탁드립니다.",
+     "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고 상황에 따라 납기가 달라질 수 있는 점 참고해 주시기 바랍니다.",
+     "추가로 문의하실 사항이 있으시면 언제든지 연락 주시기 바랍니다. 감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1300,
+   "tokens_out": 494,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E07",
+   "seconds": 16.04,
+   "node_seconds": {
+    "extract": 3.71,
+    "lookup": 0.06,
+    "answer": 7.36,
+    "quote": 0.07,
+    "reply": 4.84
+   },
+   "error": null,
+   "untaxed": 5520000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "공급가 5,520,000원 (500만 원 이상)",
+    "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+   ],
+   "answers": [
+    {
+     "question": "설치 장소가 겨울철 야외라 영하 40도에서도 정상 작동하는지 확인 부탁드립니다.",
+     "answer": "TS-200 산업용 온도센서의 측정 범위는 -40 ~ 125℃입니다.",
+     "sources": [
+      "product_specs.md / TS-200 산업용 온도센서 사양"
+     ],
+     "needs_tech_check": false
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 대한물산 김민수 담당자님 문의에 대한 회신",
+    "paragraphs": [
+     "안녕하십니까, 대한물산 김민수 담당자님. 세움테크 영업팀입니다.",
+     "보내주신 문의에 대해 안내해 드립니다. 산업용 온도센서 (TS-200)의 측정 범위는 -40 ~ 125도이므로, 겨울철 야외 영하 40도 환경에서도 정상 작동합니다.",
+     "견적서 번호 S00019 견적서를 첨부해 드렸습니다. 메일의 버튼인 고객 포털에서 확인하시고 수락 및 서명하실 수 있습니다.",
+     "TS-200 500개 중 재고 320개는 바로 출고 가능하며, 나머지 180개는 생산이 필요하여 주문 확정 후 7일 뒤 출고 가능합니다. 2026년 12월 1일 확정 시 2026년 12월 8일에 출고되며, 희망 납기인 2027년 1월 15일에 맞출 수 있습니다.",
+     "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있습니다. 전체 수량이 준비되면 한 번에 출고되지만, 재고분을 먼저 받기를 원하시면 말씀해 주십시오. 분할 납품이 가능합니다.",
+     "문의해 주셔서 감사드리며, 추가로 궁금하신 점이 있으시면 언제든지 연락해 주시기 바랍니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 2071,
+   "tokens_out": 686,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E08",
+   "seconds": 22.6,
+   "node_seconds": {
+    "extract": 8.39,
+    "lookup": 0.08,
+    "answer": 6.44,
+    "quote": 0.06,
+    "reply": 7.64
+   },
+   "error": null,
+   "untaxed": 2400000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+   ],
+   "answers": [
+    {
+     "question": "창고 내부 온도가 영하 30도까지 내려가는데, 이 환경에서 TS-100을 써도 괜찮을까요?",
+     "answer": "TS-100 일반형 온도센서의 측정 범위는 -20 ~ 85℃입니다.",
+     "sources": [
+      "product_specs.md / TS-100 일반형 온도센서 사양"
+     ],
+     "needs_tech_check": false
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 문의하신 제품 견적 및 답변 안내",
+    "paragraphs": [
+     "안녕하십니까 동방식품 박준영 담당자님, 세움테크 영업팀입니다.",
+     "저희 세움테크 제품에 관심을 가져주셔서 감사드리며, 요청하신 사항에 대해 안내해 드립니다.",
+     "견적서 번호 S00020 견적서를 첨부해 드렸습니다. 메일의 버튼을 통해 고객 포털에서 확인하시고 수락 및 서명하실 수 있습니다.",
+     "일반형 온도센서 (TS-100) 300개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만, 재고는 주문 확정 순서로 배정되므로 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "문의하신 창고 내부 온도 환경에 대해 답변드립니다. TS-100 일반형 온도센서의 측정 범위는 -20 ~ 85℃입니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 1972,
+   "tokens_out": 538,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E09",
+   "seconds": 9.89,
+   "node_seconds": {
+    "extract": 2.52,
+    "lookup": 0.04,
+    "answer": 2.66,
+    "reply": 2.35,
+    "send": 2.32
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [
+    {
+     "question": "PS-100 압력센서의 출력 신호 방식이 무엇인가요?",
+     "answer": "PS-100 저압 압력센서의 출력은 4-20mA입니다.",
+     "sources": [
+      "product_specs.md / PS-100 저압 압력센서 사양"
+     ],
+     "needs_tech_check": false
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 한성정밀 윤서연 담당자님 문의에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하세요, 한성정밀 윤서연 담당자님. 세움테크 영업팀입니다.",
+     "저희 세움테크 제품에 관심을 가져주셔서 감사드립니다.",
+     "문의하신 PS-100 저압 압력센서의 출력은 4-20mA입니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 1820,
+   "tokens_out": 396,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E10",
+   "seconds": 28.47,
+   "node_seconds": {
+    "extract": 11.25,
+    "lookup": 0.06,
+    "answer": 6.29,
+    "reply": 8.65,
+    "send": 2.21
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [
+    {
+     "question": "PS-200 고압 압력센서가 방폭 인증을 받은 제품인지 확인",
+     "answer": "네, PS-200은 방폭 인증(KCs, Ex d)을 보유하고 있습니다.",
+     "sources": [
+      "product_specs.md / PS-200 고압 방폭 압력센서 사양",
+      "product_specs.md / 인증 현황"
+     ],
+     "needs_tech_check": false
+    },
+    {
+     "question": "인증 종류 안내",
+     "answer": "세움테크 전 제품은 KC 인증과 CE 인증을 보유하고 있으며, PS-200은 추가로 방폭 인증(KCs, Ex d)을 보유하고 있습니다.",
+     "sources": [
+      "product_specs.md / 인증 현황",
+      "product_specs.md / PS-200 고압 방폭 압력센서 사양"
+     ],
+     "needs_tech_check": false
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 미래에너지 문의 건에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하십니까 미래에너지 한지민 담당자님, 세움테크 영업팀입니다. 당사 제품에 관심을 가져주셔서 대단히 감사합니다.",
+     "문의하신 PS-200 고압 압력센서의 방폭 인증 여부에 대해 답변드립니다. 네, PS-200은 방폭 인증(KCs, Ex d)을 보유하고 있습니다.",
+     "추가로 인증 종류에 대해 안내해 드립니다. 세움테크 전 제품은 KC 인증과 CE 인증을 보유하고 있으며, PS-200은 추가로 방폭 인증(KCs, Ex d)을 보유하고 있습니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 0,
+   "embed": 2,
+   "tokens_in": 1888,
+   "tokens_out": 588,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E11",
+   "seconds": 17.29,
+   "node_seconds": {
+    "extract": 5.92,
+    "lookup": 0.04,
+    "answer": 2.49,
+    "reply": 6.49,
+    "send": 2.36
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [
+    {
+     "question": "사내 Wi-Fi로 연결이 가능한가요?",
+     "answer": "기술팀 확인 후 다시 안내드리겠습니다.",
+     "sources": [],
+     "needs_tech_check": true
+    },
+    {
+     "question": "게이트웨이 한 대에 센서를 몇 개까지 연결할 수 있나요?",
+     "answer": "GW-10에는 센서를 최대 10개까지 연결할 수 있습니다.",
+     "sources": [
+      "faq.md / GW-10 게이트웨이에 센서를 어떻게 연결하나요?",
+      "product_specs.md / GW-10 IoT 게이트웨이 사양"
+     ],
+     "needs_tech_check": false
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 동방식품 오세훈 담당자님 문의에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하세요 동방식품 오세훈 담당자님, 세움테크 영업팀입니다. 저희 제품에 관심을 가져주셔서 감사드립니다.",
+     "사내 Wi-Fi로 연결이 가능한지에 대한 문의는 기술팀 확인 후 다시 안내드리겠습니다.",
+     "게이트웨이 한 대에 센서를 몇 개까지 연결할 수 있는지에 대한 문의에 대해, GW-10에는 센서를 최대 10개까지 연결할 수 있음을 안내해 드립니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 0,
+   "embed": 2,
+   "tokens_in": 1994,
+   "tokens_out": 543,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E12",
+   "seconds": 18.81,
+   "node_seconds": {
+    "extract": 6.22,
+    "lookup": 0.04,
+    "answer": 6.23,
+    "reply": 3.85,
+    "send": 2.47
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [
+    {
+     "question": "TS-200이 UL 인증을 받은 제품인지 확인 부탁",
+     "answer": "기술팀 확인 후 다시 안내드리겠습니다.",
+     "sources": [],
+     "needs_tech_check": true
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 대한물산 김민수 담당자님 문의에 대한 회신",
+    "paragraphs": [
+     "안녕하십니까, 대한물산 김민수 담당자님. 세움테크 영업팀입니다.",
+     "저희 산업용 온도센서 (TS-200) 제품에 관심을 가져주셔서 감사드립니다.",
+     "문의해 주신 TS-200 제품의 UL 인증 여부에 대해서는 현재 기술팀에서 확인 중에 있습니다. 확인이 완료되는 대로 다시 안내해 드리겠습니다.",
+     "추가로 궁금하신 사항이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 1789,
+   "tokens_out": 389,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E13",
+   "seconds": 14.58,
+   "node_seconds": {
+    "extract": 1.37,
+    "lookup": 0.07,
+    "reply": 10.79,
+    "send": 2.35
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 미래에너지 정우성님 문의에 대한 회신",
+    "paragraphs": [
+     "안녕하십니까, 미래에너지 정우성님. 세움테크 영업팀입니다.",
+     "문의해 주신 고압 방폭 압력센서 (PS-200) 10개 제품은 현재 재고가 없어 생산이 필요하므로, 주문 확정 후 21일 뒤 출고가 가능합니다. 따라서 희망 납기인 2026-12-11에는 맞추기 어려운 점 너른 양해를 부탁드립니다.",
+     "참고로 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있습니다.",
+     "언제든 궁금하신 점이 있으시면 문의해 주시기 바랍니다. 감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1252,
+   "tokens_out": 360,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E14",
+   "seconds": 15.62,
+   "node_seconds": {
+    "extract": 4.55,
+    "lookup": 0.05,
+    "reply": 8.75,
+    "send": 2.27
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 한성정밀 최민호 담당자님 문의에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하십니까, 세움테크 영업팀입니다. 평소 저희 세움테크 제품을 이용해 주셔서 깊이 감사드립니다.",
+     "문의하신 고온용 온도센서 (TS-300) 100개 중 재고 80개는 바로 출고가 가능합니다. 나머지 20개는 생산이 필요하여 주문 확정 후 14일 뒤 출고할 수 있습니다. 2026-12-01에 주문을 확정하시면 2026-12-15에 출고 가능하며, 요청하신 희망 납기 2026-12-31에 맞출 수 있습니다.",
+     "재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "기본적으로 전체 수량이 준비되면 한 번에 출고되나, 재고분을 먼저 받기 원하시면 말씀해 주십시오. 분할 납품이 가능합니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1295,
+   "tokens_out": 395,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E15",
+   "seconds": 3.97,
+   "node_seconds": {
+    "extract": 1.12,
+    "lookup": 0.04,
+    "reply": 2.8
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "수량 누락 또는 잘못됨: TS-300 None"
+   ],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 동방식품 이수진 담당자님 문의에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하십니까, 동방식품 이수진 담당자님. 세움테크 영업팀입니다.",
+     "저희 세움테크 제품에 관심을 가져주셔서 대단히 감사합니다.",
+     "문의해 주신 고온용 온도센서 (TS-300) 제품과 관련하여, 메일에서 주문 수량을 하나로 확인하지 못해 부득이하게 견적서를 만들지 못했습니다.",
+     "필요한 수량을 하나로 알려 주시면 확인 후 바로 견적서를 보내 드리겠습니다.",
+     "앞으로도 많은 관심 부탁드리며, 추가로 궁금하신 점이 있으시면 언제든지 연락해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1179,
+   "tokens_out": 300,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E16",
+   "seconds": 14.55,
+   "node_seconds": {
+    "extract": 6.92,
+    "lookup": 0.07,
+    "quote": 0.06,
+    "reply": 7.51
+   },
+   "error": null,
+   "untaxed": 3000000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "추가 할인 요청: 10% 정도 추가 할인"
+   ],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 한성정밀 최민호 담당자님 문의에 대한 회신입니다",
+    "paragraphs": [
+     "안녕하십니까, 한성정밀 최민호 담당자님. 세움테크 영업팀입니다.",
+     "문의하신 온습도 센서 (HS-100) 200개에 대해 안내해 드립니다. 요청하신 견적서 번호 S00021을 첨부해 드렸으며, 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+     "온습도 센서 (HS-100) 200개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만 재고는 주문 확정 순서로 배정되므로, 확정 시점의 재고에 따라 납기가 달라질 수 있습니다.",
+     "요청하신 가격 조정에 대해서는 담당자가 검토한 뒤 따로 연락드리겠습니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 0,
+   "tokens_in": 1283,
+   "tokens_out": 355,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E17",
+   "seconds": 28.01,
+   "node_seconds": {
+    "extract": 9.7,
+    "lookup": 0.05,
+    "answer": 0.39,
+    "reply": 17.87
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "단종품: TS-150"
+   ],
+   "answers": [],
+   "reply": {
+    "subject": "[세움테크] 문의하신 제품 단종 및 대체품 안내의 건",
+    "paragraphs": [
+     "안녕하십니까, 대한물산 이도현 담당자님.",
+     "세움테크 영업팀입니다. 저희 센서 제품에 관심을 가져주셔서 감사드립니다.",
+     "문의하신 TS-150 구형 온도센서는 2025년 12월에 단종되어 더 이상 생산 및 판매를 하지 않고 있습니다.",
+     "TS-150의 대체품으로는 TS-200 산업용 온도센서를 안내해 드립니다. TS-200은 측정 범위가 -40 ~ 125℃로 더 넓고 정확도가 ±0.3℃로 더 높습니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "감사합니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 1,
+   "embed": 1,
+   "tokens_in": 1266,
+   "tokens_out": 351,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E18",
+   "seconds": 26.98,
+   "node_seconds": {
+    "extract": 20.61,
+    "lookup": 0.04,
+    "register": 0.13,
+    "answer": 2.49,
+    "quote": 0.07,
+    "reply": 3.64
+   },
+   "error": null,
+   "untaxed": 1500000.0,
+   "approval": true,
+   "sent": false,
+   "approval_reasons": [
+    "기술 질문 포함: 답변과 견적 제품이 맞는지 확인"
+   ],
+   "answers": [
+    {
+     "question": "결제 조건",
+     "answer": "신규 고객의 경우 선결제(입금 확인 후 출고)로 진행됩니다.",
+     "sources": [
+      "pricing_policy.md / 결제 조건"
+     ],
+     "needs_tech_check": false
+    }
+   ],
+   "reply": {
+    "subject": "[세움테크] 그린팜 강하늘님 문의에 대한 회신 및 견적서 안내",
+    "paragraphs": [
+     "안녕하십니까, 그린팜 강하늘님. 세움테크 영업팀입니다. 저희 제품에 관심을 가져주셔서 감사합니다.",
+     "문의하신 온습도 센서 (HS-100) 100개는 현재 재고가 있어 주문 확정 후 바로 출고가 가능합니다. 다만, 재고는 주문 확정 순서로 배정되어 확정 시점의 재고에 따라 납기가 달라질 수 있는 점 양해 부탁드립니다.",
+     "결제 조건에 대해 안내해 드립니다. 신규 고객의 경우 선결제(입금 확인 후 출고)로 진행됩니다.",
+     "요청하신 견적서 번호 S00022를 첨부해 드렸습니다. 메일의 버튼(고객 포털)에서 확인하고 수락 및 서명하실 수 있습니다.",
+     "추가로 궁금하신 점이 있으시면 언제든지 문의해 주시기 바랍니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 3,
+   "retries": 1,
+   "embed": 1,
+   "tokens_in": 1962,
+   "tokens_out": 499,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E19",
+   "seconds": 33.88,
+   "node_seconds": {
+    "extract": 4.08,
+    "lookup": 0.06,
+    "quote": 0.07,
+    "reply": 24.28,
+    "send": 5.39
+   },
+   "error": null,
+   "untaxed": 4560000.0,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "Regarding your inquiry and quotation S00023 for industrial temperature sensor (TS-200)",
+    "paragraphs": [
+     "Dear Michael Brown from Global Tech Co.,",
+     "Thank you for your interest in Seumtech and our industrial temperature sensor (TS-200). We have attached quotation number S00023, which you can review, accept, and sign via the button in the customer portal.",
+     "Regarding your inquiry for 400 units of the TS-200, we would like to provide the following delivery details. Currently, 320 units are in stock and ready for immediate shipment, while the remaining 80 units require production and can be shipped 7 days after order confirmation, such as on 2026-12-08 if confirmed on 2026-12-01.",
+     "Please note that stock is allocated in the order of confirmed purchases, so delivery schedules may vary depending on inventory levels at the time of confirmation. By default, the entire quantity will be shipped together once all items are ready, but you may request split delivery if you prefer to receive the available stock first.",
+     "Please let us know if you have any further questions.",
+     "Sincerely,",
+     "Seumtech Sales Team"
+    ]
+   },
+   "generate": 2,
+   "retries": 1,
+   "embed": 0,
+   "tokens_in": 1324,
+   "tokens_out": 431,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  },
+  {
+   "id": "E20",
+   "seconds": 10.36,
+   "node_seconds": {
+    "extract": 1.84,
+    "lookup": 0.05,
+    "answer": 0.38,
+    "reply": 5.73,
+    "send": 2.36
+   },
+   "error": null,
+   "untaxed": null,
+   "approval": false,
+   "sent": true,
+   "approval_reasons": [],
+   "answers": [],
+   "reply": {
+    "subject": "대한물산 서지우 담당자님, 세움테크 영업팀입니다",
+    "paragraphs": [
+     "대한물산 서지우 담당자님, 안녕하십니까. 세움테크 영업팀입니다. 저희 산업용 온도센서(TS-200) 제품을 이용해 주셔서 감사드립니다.",
+     "보내주신 불량 신고 내용에 대해 불편을 드려 진심으로 사과드립니다. 불량이나 고장은 메일로 접수하실 수 있으며, 제품 코드와 수량, 구매 시기 또는 주문 번호, 증상 설명과 사진을 함께 보내 주시면 빠르게 처리할 수 있습니다. 접수된 불량 건은 품질팀이 담당하고 있습니다.",
+     "품질팀이 접수 내용을 확인하고 영업일 기준 2일 안에 회신해 드립니다. 필요하면 불량 제품을 회수해 원인을 분석하며, 제품 결함으로 확인되면 수리 또는 교환해 드립니다.",
+     "추가로 문의하실 사항이 있으시면 언제든지 연락해 주시기 바랍니다.",
+     "세움테크 영업팀"
+    ]
+   },
+   "generate": 2,
+   "retries": 0,
+   "embed": 1,
+   "tokens_in": 1361,
+   "tokens_out": 386,
+   "checks": {
+    "quote": true,
+    "approval": true
+   }
+  }
+ ]
+}
