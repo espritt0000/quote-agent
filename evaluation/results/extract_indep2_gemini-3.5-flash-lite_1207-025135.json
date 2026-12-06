@@ -1,0 +1,357 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "accuracy": {
+  "types": 1.0,
+  "company": 1.0,
+  "items": 0.9,
+  "desired_date": 1.0,
+  "has_question": 1.0,
+  "discount_request": 1.0,
+  "language": 1.0
+ },
+ "all_correct": 0.9,
+ "rows": [
+  {
+   "id": "M01",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 2.6,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": "동방식품",
+    "contact_name": "오세진",
+    "items": [
+     {
+      "code": null,
+      "text": "온습도 센서",
+      "quantity": 200
+     },
+     {
+      "code": null,
+      "text": "전용 케이블 5미터짜리",
+      "quantity": 200
+     }
+    ],
+    "desired_date": "2026-12-24",
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M02",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.86,
+   "result": {
+    "types": [
+     "견적",
+     "납기·재고"
+    ],
+    "company": "대한물산",
+    "contact_name": "김태훈",
+    "items": [
+     {
+      "code": "TS200",
+      "text": "TS200 450개",
+      "quantity": 450
+     }
+    ],
+    "desired_date": "2026-12-22",
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M03",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.98,
+   "result": {
+    "types": [
+     "견적",
+     "기술 문의"
+    ],
+    "company": "Global Tech Co.",
+    "contact_name": "Michael Turner",
+    "items": [
+     {
+      "code": "HS-100",
+      "text": "HS-100 humidity/temperature sensor",
+      "quantity": 300
+     },
+     {
+      "code": "GW-10",
+      "text": "GW-10 IoT gateway",
+      "quantity": 40
+     }
+    ],
+    "desired_date": "2027-01-31",
+    "questions": [
+     "Could you confirm whether the HS-100 is CE certified?"
+    ],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "en",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M04",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.9,
+   "result": {
+    "types": [
+     "견적",
+     "클레임"
+    ],
+    "company": "한성정밀",
+    "contact_name": "이민정",
+    "items": [
+     {
+      "code": "PS-100",
+      "text": "저압 압력센서(PS-100)",
+      "quantity": 12
+     },
+     {
+      "code": "CB-05",
+      "text": "CB-05 케이블",
+      "quantity": 200
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M05",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": false,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.83,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": null,
+    "contact_name": "박준호",
+    "items": [],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.9
+   }
+  },
+  {
+   "id": "M06",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.96,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": "미래에너지",
+    "contact_name": "정수빈",
+    "items": [
+     {
+      "code": "TS-150",
+      "text": "TS-150 100개",
+      "quantity": 100
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M07",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.79,
+   "result": {
+    "types": [
+     "견적"
+    ],
+    "company": "대한물산",
+    "contact_name": "최우석",
+    "items": [
+     {
+      "code": "PS-100",
+      "text": "PS-100",
+      "quantity": 100
+     }
+    ],
+    "desired_date": "2026-12-31",
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M08",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.78,
+   "result": {
+    "types": [
+     "기술 문의"
+    ],
+    "company": "화성바이오",
+    "contact_name": "윤지아",
+    "items": [
+     {
+      "code": "HS-100",
+      "text": "HS-100",
+      "quantity": null
+     }
+    ],
+    "desired_date": null,
+    "questions": [
+     "HS-100 습도 측정 범위가 어떻게 되는지",
+     "방수 등급이 몇인지"
+    ],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  },
+  {
+   "id": "M09",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.82,
+   "result": {
+    "types": [
+     "견적",
+     "할인 요청"
+    ],
+    "company": "동방식품",
+    "contact_name": "오세진",
+    "items": [
+     {
+      "code": null,
+      "text": "일반형 온도센서",
+      "quantity": 500
+     }
+    ],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": "단가를 조금만 더 맞춰주시면 이번에 바로 발주 넣겠습니다",
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 0.95
+   }
+  },
+  {
+   "id": "M10",
+   "checks": {
+    "types": true,
+    "company": true,
+    "items": true,
+    "desired_date": true,
+    "has_question": true,
+    "discount_request": true,
+    "language": true
+   },
+   "seconds": 0.92,
+   "result": {
+    "types": [
+     "불만·주문 확인"
+    ],
+    "company": "미래에너지",
+    "contact_name": "한도윤",
+    "items": [],
+    "desired_date": null,
+    "questions": [],
+    "discount_request": null,
+    "split_delivery": false,
+    "language": "ko",
+    "confidence": 1.0
+   }
+  }
+ ]
+}

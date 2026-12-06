@@ -566,5 +566,69 @@
     "received_at": "2026-12-04T10:25:00+09:00",
     "subject": "파손 도착",
     "body": "대한물산 김민수입니다.\n\n오늘 받은 HS-100 5개가 케이스가 깨진 채로 도착했습니다. 교환해 주세요.\n\n김민수"
+  },
+  {
+    "id": "V01",
+    "sender_alias": "daehan",
+    "sender_name": "대한물산 자재팀 한지민",
+    "received_at": "2026-12-10T09:20:00+09:00",
+    "subject": "견적 요청드립니다",
+    "body": "안녕하세요, 대한물산 자재팀 한지민입니다.\n\n산업용 온도센서 300개와 저압 압력센서 60개 견적서 보내 주세요.\n\n한지민 드림"
+  },
+  {
+    "id": "V02",
+    "sender_alias": "hansung",
+    "sender_name": "한성정밀 생산기술팀 윤재석",
+    "received_at": "2026-12-10T10:05:00+09:00",
+    "subject": "압력센서 견적",
+    "body": "한성정밀 윤재석입니다.\n압력센서 50개 견적 부탁드립니다.\n\n윤재석"
+  },
+  {
+    "id": "V03",
+    "sender_alias": "mirae",
+    "sender_name": "미래에너지 전기팀 송유리",
+    "received_at": "2026-12-10T11:30:00+09:00",
+    "subject": "게이트웨이, 케이블 견적",
+    "body": "안녕하세요. 미래에너지 송유리입니다.\n게이트웨이 3대, 케이블 200개 견적 요청합니다.\n감사합니다."
+  },
+  {
+    "id": "V04",
+    "sender_alias": "dongbang",
+    "sender_name": "동방식품 시설관리 임태호",
+    "received_at": "2026-12-10T13:10:00+09:00",
+    "subject": "방폭 센서 사양 문의",
+    "body": "동방식품 시설관리 임태호입니다.\n가스 배관에 방폭 압력센서를 검토 중인데, 최대 몇 bar까지 측정되는지와 어떤 방폭 인증이 있는지 알려 주세요.\n\n임태호"
+  },
+  {
+    "id": "V05",
+    "sender_alias": "globaltech",
+    "sender_name": "Sarah Kim",
+    "received_at": "2026-12-10T14:00:00+09:00",
+    "subject": "Quote for humidity sensors",
+    "body": "Hello,\n\nPlease send us a quotation for 120 units of your temperature and humidity sensor.\n\nRegards,\nSarah Kim\nGlobal Tech Co."
+  },
+  {
+    "id": "V06",
+    "sender_alias": "globaltech",
+    "sender_name": "Sarah Kim",
+    "received_at": "2026-12-10T15:20:00+09:00",
+    "subject": "TS-200 quotation and shipping cost",
+    "body": "Hi,\n\nCould you quote 200 pcs of TS-200? Also, is there a shipping charge for delivery to our Busan warehouse?\n\nThanks,\nSarah"
+  },
+  {
+    "id": "V07",
+    "sender_alias": "haneul",
+    "sender_name": "하늘시스템 구매 담당 오민정",
+    "received_at": "2026-12-10T16:00:00+09:00",
+    "subject": "신규 거래 문의",
+    "body": "안녕하세요, 하늘시스템 오민정입니다. 처음 연락드립니다.\nHS-100 60개, GW-10 1대 견적 부탁드리고요,\n결제 조건이 어떻게 되는지도 알려 주세요.\n\n오민정 드림"
+  },
+  {
+    "id": "V08",
+    "sender_alias": "daehan",
+    "sender_name": "대한물산 자재팀 한지민",
+    "received_at": "2026-12-10T16:40:00+09:00",
+    "subject": "PS-100 견적 및 보증 문의",
+    "body": "PS-100 100개 견적 부탁드립니다.\n그리고 불량이 나면 무상 보증이 몇 년인지 알려 주세요.\n\n대한물산 한지민"
   }
 ]
