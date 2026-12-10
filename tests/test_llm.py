@@ -21,7 +21,7 @@ def counter():
 
 def fail_with(call, error):
     """Gemini가 매번 error를 내게 하고, (LLMError 문구, 기다린 초 목록, Gemini 호출 수)를 돌려준다."""
-    with patch.object(llm._client.models, call, side_effect=error) as fake, patch.object(llm.time, "sleep") as sleep:
+    with patch.object(llm.client().models, call, side_effect=error) as fake, patch.object(llm.time, "sleep") as sleep:
         with pytest.raises(llm.LLMError) as e:
             llm.generate("s", "p", llm.LLMError) if call == "generate_content" else llm.embed(["t"], "RETRIEVAL_QUERY")
     return str(e.value), [c.args[0] for c in sleep.call_args_list], fake.call_count

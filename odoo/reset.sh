@@ -4,18 +4,21 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# docker-compose.yml의 ${...}를 프로젝트 루트의 .env로 채운다 (컨테이너에는 필요한 변수만 넘긴다)
+compose() { docker compose --env-file ../.env "$@"; }
+
 # 컨테이너는 이 폴더를 못 보므로 로고 이미지를 글자(base64)로 바꿔 seed 맨 앞에 변수로 붙여 넘긴다.
 # 맨 앞에서 바꿔 두면 logo.png가 없을 때 set -e로 DB를 지우기 전에 멈춘다 (아래 <( ) 안의 실패는 못 잡는다)
 logo_b64=$(base64 -w0 logo.png)
 
 # 실행 중인 서버가 옛 DB 정보를 들고 있지 않게 잠시 멈춘다
-docker compose stop odoo
-trap 'docker compose start odoo' EXIT  # 중간에 실패해도 끝날 때 항상 다시 켠다
+compose stop odoo
+trap 'compose start odoo' EXIT  # 중간에 실패해도 끝날 때 항상 다시 켠다
 
 key_file=$(mktemp)
-# 값은 컨테이너 안의 .env(env_file)에서 읽는다. 작은따옴표라 내 PC 셸은 값을 보지 않는다.
+# 값은 컨테이너 환경변수(docker-compose.yml의 environment)에서 읽는다. 작은따옴표라 내 PC 셸은 값을 보지 않는다.
 # seed가 출력하는 ODOO_API_KEY 줄은 화면에 보이지 않게 key_file로만 보낸다.
-docker compose run --rm -T --entrypoint sh odoo -c '
+compose run --rm -T --entrypoint sh odoo -c '
   set -e
   printf "[options]\ndb_host = db\ndb_user = %s\ndb_password = %s\ndata_dir = /var/lib/odoo\n" \
     "$POSTGRES_USER" "$POSTGRES_PASSWORD" > /tmp/odoo.conf

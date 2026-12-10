@@ -20,7 +20,8 @@ def send(state):
         log.info("발송 → 견적서 없는 회신 보냄 (고객 %s)", customer_id)
         return {"customer": customer}
     quote = state["quote"]
-    # CRM 먼저: 발송 뒤 CRM이 실패해 다시 돌리면 고객이 같은 메일을 두 번 받는다. 내부 기록 중복이 낫다
+    # CRM 먼저: 발송 뒤 CRM이 실패해 다시 돌리면 고객이 같은 메일을 두 번 받는다.
+    # 발송이 실패해 다시 돌려도 영업 기회는 늘지 않는다: 견적서에 이미 연결된 것을 다시 쓴다 (record_opportunity)
     lead_id = record_opportunity(quote, customer_id)
     send_quote(quote["id"], written.subject, to_html(written.body))
     log.info("발송 → %s 메일 보냄, 영업 기회 %s", quote["name"], lead_id)

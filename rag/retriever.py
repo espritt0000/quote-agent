@@ -3,6 +3,7 @@
 확인: python -m rag.retriever → "retriever 확인 통과"
 """
 import logging
+from functools import cache
 
 import chromadb
 
@@ -10,14 +11,18 @@ from agent.llm import embed
 from rag.ingest import COLLECTION, DB_PATH
 
 log = logging.getLogger(__name__)
-_client = chromadb.PersistentClient(path=DB_PATH)
+
+
+@cache  # 처음 검색할 때 연다. 임포트만 해도 chroma_db/ 폴더가 생기지 않게
+def _client():
+    return chromadb.PersistentClient(path=DB_PATH)
 
 
 def search(query, k=3):
     """가까운 순서로 조각 k개를 돌려준다. distance는 0에 가까울수록 뜻이 비슷하다(코사인 거리)."""
     vector = embed([query], "RETRIEVAL_QUERY")
     # 매번 가져온다: ingest가 컬렉션을 새로 만들면 예전에 잡아 둔 것은 못 쓰게 된다
-    collection = _client.get_collection(COLLECTION)
+    collection = _client().get_collection(COLLECTION)
     result = collection.query(query_embeddings=vector, n_results=k)
     hits = [
         {"source": meta["source"], "section": meta["section"], "text": text, "distance": round(dist, 3)}
