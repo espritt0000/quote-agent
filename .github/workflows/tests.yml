@@ -1,0 +1,22 @@
+# push·PR마다 tests/를 돈다. 가짜 함수만 쓰는 검사라 Odoo·Gmail·Gemini 없이, 비밀 값 없이 돈다 (tests/conftest.py)
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest

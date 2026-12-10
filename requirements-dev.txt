@@ -1,0 +1,1 @@
+pytest==9.2.0          # 검사 실행 (python -m pytest). 에이전트 실행에는 필요 없다

@@ -30,18 +30,3 @@ def send(state):
 def to_html(text):
     # LLM이 쓴 글은 escape해서 넣는다. 본문에 태그나 링크를 심어도 글자로만 보인다
     return "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in text.split("\n\n") if p.strip())
-
-
-if __name__ == "__main__":
-    # 실행: python -m agent.nodes.send (Odoo·Gemini 0회)
-    assert to_html("안녕하세요\n세움테크입니다\n\n<a href=x>클릭</a>") == \
-        "<p>안녕하세요<br>세움테크입니다</p><p>&lt;a href=x&gt;클릭&lt;/a&gt;</p>"
-    # 등록 없이 온 관계없는 메일을 담당자가 승인하면, 보내기 직전에 등록한다 (가짜 함수, Odoo 0회)
-    from types import SimpleNamespace
-    from unittest import mock
-    state = {"customer": None, "reply": SimpleNamespace(subject="s", body="b")}
-    with mock.patch(f"{__name__}.register", return_value={"customer": {"id": 7}}) as reg, \
-         mock.patch(f"{__name__}.send_mail") as mail:
-        assert send(state) == {"customer": {"id": 7}}
-        assert reg.call_count == 1 and mail.call_args.args[0] == 7
-    print("send 확인 통과")

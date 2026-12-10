@@ -4,7 +4,7 @@
 A의 약속을 지킬 수 없다. A가 수락하기 전에 담당자가 알도록 API 서버가 5분마다 이 확인을 돌린다.
 에이전트는 알림까지만 한다: 견적 취소·수정 견적·고객 연락은 담당자가 (고객이 늦은 납기로 살지는 물어봐야 안다).
 
-실행(한 번, 자체 검사 후 실제 Odoo 견적 확인): python -m agent.recheck
+실행(한 번, 실제 Odoo 견적 확인): python -m agent.recheck. 규칙 검사: python -m pytest tests/test_recheck.py
 """
 import logging
 import time
@@ -73,41 +73,6 @@ def loop():
 
 
 if __name__ == "__main__":
+    # 실제 Odoo의 열린 견적을 한 번 확인한다 (못 지키는 견적이 있으면 영업 채널에 알림). 규칙 검사는 tests/test_recheck.py
     logging.basicConfig(level=logging.INFO, format="  %(name)s: %(message)s")
-    ts200 = {"code": "TS-200", "available": 220, "lead_days": 7}
-    quote = {"id": 1, "name": "S00001", "customer": "대한물산", "state": "sent", "url": "http://localhost:8069/odoo/sales/1", "lines": [{"code": "TS-200", "qty": 300.0, "lead": 0.0}]}
-    text = late_text(quote, {"TS-200": ts200})
-    assert text.startswith("📅 납기 변경 (수락 전): 대한물산 | S00001"), text
-    assert "약속: 바로 출고 → 지금 재고로는 7일 뒤 출고 (TS-200 300개 중 재고 220개)" in text, text
-    assert text.endswith("확인하세요: http://localhost:8069/odoo/sales/1"), text
-    assert late_text(quote, {"TS-200": {**ts200, "available": 300}}) is None          # 재고로 다 됨
-    seven = {**quote, "lines": [{**quote["lines"][0], "lead": 7.0}]}
-    assert late_text(seven, {"TS-200": ts200}) is None                                 # 이미 생산 기간으로 약속함
-    assert "재고 0개" in late_text(quote, {"TS-200": {**ts200, "available": -50}})     # 마이너스 재고는 0
-    assert late_text(quote, {"TS-200": None}) is None                                  # Odoo에서 사라진 제품
-    assert late_text(quote, {"TS-200": {**ts200, "lead_days": None}}) is None          # BoM 없는 제품 (단종품)
-    draft = late_text({**quote, "state": "draft"}, {"TS-200": ts200})
-    assert draft.startswith("📅 납기 변경 (보내기 전)") and "승인 대기에 있으면 반려" in draft and "취소" not in draft, draft
-
-    from unittest.mock import patch
-    alerted = set()
-    with patch(f"{__name__}.open_quotes", return_value=[quote]), \
-            patch(f"{__name__}.get_product", return_value=ts200), \
-            patch.object(discord_client, "notify", return_value=True) as notify:
-        check_quotes(alerted)
-        check_quotes(alerted)
-        assert notify.call_count == 1 and notify.call_args.args[1] == "SALES"         # 같은 견적은 한 번만
-    other = {**quote, "id": 2, "name": "S00002"}
-    with patch(f"{__name__}.open_quotes", return_value=[quote, other]), \
-            patch(f"{__name__}.get_product", return_value=ts200) as get, \
-            patch.object(discord_client, "notify", return_value=True) as notify:
-        check_quotes(set())
-        assert notify.call_count == 2 and get.call_count == 1                          # 같은 제품은 회차당 한 번만 읽는다
-    with patch(f"{__name__}.open_quotes", return_value=[quote]), \
-            patch(f"{__name__}.get_product", return_value=ts200), \
-            patch.object(discord_client, "notify", return_value=False) as notify:
-        failed = set()
-        check_quotes(failed)
-        assert failed == set()                                                         # 못 보냈으면 다음에 다시
-    print("recheck 자체 검사 통과")
-    check_quotes(set())  # 실제 Odoo 견적 (못 지키는 견적이 있으면 영업 채널에 알림)
+    check_quotes(set())

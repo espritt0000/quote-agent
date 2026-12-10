@@ -3,7 +3,7 @@
 Discord 호출은 이 파일에서만 한다. 다른 메신저(Slack, 잔디)로 바꾸면 이 파일만 고친다.
 알림은 부가 기능이라 실패해도 예외를 내지 않는다: 알림 때문에 고객 회신이 멈추면 안 된다.
 받는 팀마다 채널(웹훅)을 나눈다: .env의 DISCORD_WEBHOOK_URL_SALES(영업), _QUALITY(품질), _OPS(운영).
-실행(자체 검사, 주소가 있는 채널마다 시험 글 1개): python -m agent.services.discord_client
+실행(주소가 있는 채널마다 시험 글 1개): python -m agent.services.discord_client. 규칙 검사: python -m pytest tests/test_discord.py
 """
 import logging
 import os
@@ -44,22 +44,8 @@ def notify(text, team):
 
 
 if __name__ == "__main__":
+    # 주소가 있는 채널마다 시험 글 1개 (실제 웹훅). 규칙 검사는 tests/test_discord.py
     logging.basicConfig(level=logging.INFO, format="  %(name)s: %(message)s")
-    assert fit("가" * 2000) == "가" * 2000
-    assert len(fit("가" * 2001)) == 2000 and fit("가" * 2001).endswith("…")
-    # 실패해도 예외 없이 False, 로그에 URL(토큰) 없음. 예외가 나면 API가 이미 처리한 메일에 500을 돌려 로봇 작업이 실패한다
-    from unittest.mock import MagicMock, patch
-    secret = "https://discord.com/api/webhooks/1/SECRET"
-    with patch.dict(os.environ, {"DISCORD_WEBHOOK_URL_OPS": secret}), patch.object(log, "warning") as warning:
-        with patch.object(requests, "post", side_effect=requests.ConnectionError(f"연결 실패: {secret}")):
-            assert notify("연결 오류", "OPS") is False
-        with patch.object(requests, "post", return_value=MagicMock(ok=False, status_code=404, text="Unknown Webhook")):
-            assert notify("없는 웹훅", "OPS") is False
-        assert warning.call_count == 2 and "SECRET" not in str(warning.call_args_list)
-    # 팀마다 자기 주소로 간다
-    urls = {f"DISCORD_WEBHOOK_URL_{t}": f"https://x/{t}" for t in TEAMS}
-    with patch.dict(os.environ, urls), patch.object(requests, "post", return_value=MagicMock(ok=True)) as post:
-        assert notify("클레임", "QUALITY") and post.call_args.args == ("https://x/QUALITY",)
     for team in TEAMS:
         if os.environ.get(f"DISCORD_WEBHOOK_URL_{team}"):
             assert notify(f"[시험] {team} 채널 연결 확인 @everyone (멘션은 울리지 않아야 한다)", team)

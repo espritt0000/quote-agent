@@ -1,13 +1,12 @@
 """대시보드가 보는 메일 처리 상태. 모두 체크포인터(output/checkpoints.db)에서 읽는다 (Odoo·Gemini 0회).
 
 화면 코드(app.py)와 나눈 이유: 상태 판정을 Streamlit 없이 검사할 수 있게.
-실행(자체 검사): python -m dashboard.threads
+검사: python -m pytest tests/test_threads.py
 """
 import threading
-from types import SimpleNamespace
 
 from agent import approve
-from agent.schemas import Extraction, InquiryType
+from agent.schemas import InquiryType
 from agent.services import discord_client
 
 PENDING, FAILED, RUNNING, REJECTED, DONE = "승인 대기", "실패", "처리 중", "반려 (담당자 처리)", "완료"
@@ -89,51 +88,3 @@ def retry(graph, thread_id):
         state = graph.invoke(None, config)
     alert(graph, thread_id)  # 다시 시도한 메일이 승인 대기로 멈출 수 있다
     return state
-
-
-if __name__ == "__main__":
-    snap = lambda next_, error=None, **values: SimpleNamespace(
-        next=next_, values=values, tasks=[SimpleNamespace(error=error)] if next_ else [])
-    assert status(snap(("approve",))) == PENDING
-    assert status(snap(("reply",), error="LLMError")) == FAILED
-    assert status(snap(("reply",))) == RUNNING  # run_inbox가 처리하는 도중
-    assert status(snap((), approved=False)) == REJECTED
-    assert status(snap((), approved=True)) == DONE
-    assert status(snap(())) == DONE  # 승인 없이 바로 발송된 메일
-    mail = {"subject": "견적 요청", "from_name": "김민수"}
-    claim = Extraction.model_construct(types=[InquiryType.CLAIM])
-    text = lambda *args: alert_text(*args)[0][1]  # noqa: E731
-    [(team, pending)] = alert_text("t1", snap(("approve",), mail=mail, customer={"name": "대한물산"},
-                                              quote={"name": "S00001"}, approval_reasons=["공급가 500만 원 이상"]))
-    assert team == "SALES" and pending.startswith("🔔 승인 대기: 대한물산 | 견적 요청 | t1")
-    assert "S00001 · 이유: 공급가 500만 원 이상" in pending
-    assert "견적서 없는 회신" in text("t1", snap(("approve",), mail=mail, customer=None, approval_reasons=["수량 누락"]))
-    assert "김민수 |" in text("t1", snap(("approve",), mail=mail, approval_reasons=[]))  # 고객 조회 전이면 보낸 사람 이름
-    leak = "OdooError('같은 메일 주소의 고객사가 2곳이다: a+b@example.com')"  # 다시 읽은 오류 문자열 그대로
-    [(team, failed)] = alert_text("t1", snap(("reply",), error=leak, mail=mail))
-    assert team == "OPS" and "멈춘 단계 reply: OdooError\n" in failed and "@" not in failed  # 고객 주소를 보내지 않는다
-    assert "reply: ValueError\n" in text("t1", snap(("reply",), error=ValueError("a@b.c"), mail=mail))  # 예외 객체
-    assert alert_text("t1", snap(("reply",), mail=mail)) == []                        # 처리 중
-    [(team, claimed)] = alert_text("t1", snap((), mail=mail, extraction=claim))
-    assert team == "QUALITY" and claimed.startswith("📮 클레임 접수")
-    assert alert_text("t1", snap((), mail=mail, extraction=claim, approved=False)) == []  # 반려된 건 담당자가 이미 안다
-    assert alert_text("t1", snap((), mail=mail)) == []                                # 바로 발송된 견적
-    # 견적이 섞인 클레임은 승인 대기 → 영업(승인)과 품질(클레임) 둘 다. 승인 뒤에는 다시 알리지 않으니 지금 보낸다
-    mixed = alert_text("t1", snap(("approve",), mail=mail, extraction=claim, approval_reasons=["클레임과 다른 문의"]))
-    assert [t for t, _ in mixed] == ["SALES", "QUALITY"]
-
-    # 고친 회신이 비어 있으면 승인을 거절하고 그래프를 이어 가지 않는다 (가짜 그래프, 발송 0)
-    from unittest import mock
-    fake = mock.Mock()
-    fake.get_state.return_value = SimpleNamespace(next=("approve",))
-    with mock.patch("agent.approve.build", return_value=fake), mock.patch("agent.approve.open_checkpointer"):
-        for empty in (("", "본문"), ("제목", " \n\n ")):
-            try:
-                decide("t1", True, empty)
-                raise AssertionError("빈 회신이 통과했다")
-            except ValueError:
-                pass
-        assert fake.invoke.call_count == 0
-        decide("t1", True, ("제목", "본문"))
-        assert fake.invoke.call_args.args[0].resume == {"subject": "제목", "body": "본문"}
-    print("threads 확인 통과")
