@@ -1,10 +1,13 @@
-# shortcut: env_file로 .env 전체가 컨테이너에 들어감, 외부 서버에 배포할 때 필요한 변수만 넘기도록 바꾼다
+# 실행: odoo/ 폴더에서 docker compose --env-file ../.env up -d   (reset.sh도 같은 방식)
+# 컨테이너에는 필요한 변수만 넘긴다. 예전에는 env_file로 .env 전체(Gemini 키, 에이전트 API 키, Discord 웹훅)가 들어갔다.
+# 아래 ${...}는 --env-file로 준 ../.env에서 채운다. 빠진 필수 값은 docker compose가 시작 전에 오류로 멈춘다(:?)
 services:
   db:
     image: postgres:17
-    env_file: ../.env          # POSTGRES_USER, POSTGRES_PASSWORD
     environment:
       POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_USER:?.env에 POSTGRES_USER가 없다}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD가 없다}
     volumes:
       - odoo-db-data:/var/lib/postgresql/data
 
@@ -12,7 +15,17 @@ services:
     image: odoo:19.0
     depends_on:
       - db
-    env_file: ../.env          # 이미지가 POSTGRES_USER/PASSWORD로 DB에 접속한다
+    environment:
+      # 이미지가 DB 접속에 쓰고, reset.sh가 odoo.conf를 만들 때 쓴다
+      POSTGRES_USER: ${POSTGRES_USER:?.env에 POSTGRES_USER가 없다}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD가 없다}
+      # reset.sh: DB 만들기(관리자 비밀번호, DB 이름)
+      ODOO_PASSWORD: ${ODOO_PASSWORD:?.env에 ODOO_PASSWORD가 없다}
+      ODOO_DB: ${ODOO_DB:?.env에 ODOO_DB가 없다}
+      # seed.py: 고객 연락처(+ 별칭)와 Odoo가 메일을 보낼 Gmail SMTP 계정
+      GMAIL_ADDRESS: ${GMAIL_ADDRESS:?.env에 GMAIL_ADDRESS가 없다}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:?.env에 GMAIL_APP_PASSWORD가 없다}
+      CUSTOMER_GMAIL: ${CUSTOMER_GMAIL:-}
     ports:
       - "127.0.0.1:8069:8069"  # 내 컴퓨터에서만 접속 (DB 관리 화면 보호)
     volumes:

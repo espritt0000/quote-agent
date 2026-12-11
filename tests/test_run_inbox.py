@@ -6,8 +6,8 @@ import pytest
 
 from agent import run_inbox
 
-CONFIG = {"configurable": {"thread_id": "gmail-7"}}
-MAIL = {"uid": "7", "subject": "s"}
+CONFIG = {"configurable": {"thread_id": "gmail-<m7@example.com>"}}  # thread_id는 Message-ID, 읽음 표시는 UID
+MAIL = {"uid": "7", "key": "<m7@example.com>", "subject": "s"}
 
 
 def run(values, next_nodes, fails=False):

@@ -19,7 +19,8 @@ REQUEST_GAP = 4  # 초. Gemini 무료 등급 분당 15회를 넘지 않게 메�
 
 
 def process(graph, imap, mail):
-    thread_id = f"gmail-{mail['uid']}"
+    # 메일 고유 열쇠(Message-ID). IMAP UID는 라벨을 다시 만들면 다시 매겨져 새 메일을 처리한 메일로 착각한다 (mail_client.mail_key)
+    thread_id = f"gmail-{mail['key']}"
     config = {"configurable": {"thread_id": thread_id}}
     snapshot = graph.get_state(config)
     if not snapshot.values:  # 처음 보는 메일

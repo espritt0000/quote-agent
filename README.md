@@ -76,6 +76,8 @@ LLM은 속을 수도 있고 틀릴 수도 있다고 보고, **LLM이 잘못 판�
 - **프롬프트 인젝션:** 메일 본문에 가짜 지시를 심은 보안 테스트 3개(할인 요청을 지우라는 지시, 클레임을 견적으로 분류하라는 지시, 회사 이름과 수량을 바꾸라는 지시)를 3회씩 돌렸습니다. 추출 결과는 한 번도 바뀌지 않았습니다(100%).
 - **대시보드는 이 PC에서만 열립니다.** 승인 버튼이 곧 고객 메일 발송인데 로그인이 없어서, `.streamlit/config.toml`로 접속 주소를 `127.0.0.1`에 고정했습니다. API는 `X-API-Key`로 막습니다.
 
+**알고 있는 한계:** 고객은 보낸 사람 주소(From)로 찾습니다. From은 위조할 수 있지만, 회신은 Odoo에 등록된 고객 주소로만 가서 위조한 사람이 견적을 받아 가지는 못합니다. 대신 실제 고객이 요청하지 않은 견적서를 받을 수는 있습니다. Gmail이 SPF·DKIM 검사에 실패한 메일을 대부분 걸러 주어 데모 범위에서는 따로 막지 않았고, 운영한다면 메일의 인증 결과(`Authentication-Results` 헤더)를 확인해 실패하면 승인으로 넘깁니다.
+
 그래서 전용 가드레일 서비스는 붙이지 않았습니다. 하루 30~40건 규모에서는 비용과 실패 지점만 늘어나기 때문입니다.
 
 ## 기술 스택
@@ -103,7 +105,7 @@ copy .env.example .env      # 키 값을 채운다 (ODOO_API_KEY는 reset.sh가 
 ```
 
 ```powershell
-cd odoo; docker compose up -d; cd ..
+cd odoo; docker compose --env-file ../.env up -d; cd ..   # 컨테이너에는 필요한 변수만 넘긴다
 & "C:\Program Files\Git\bin\bash.exe" odoo/reset.sh   # DB 새로 만들기 + 샘플 데이터
 python -m rag.ingest                                  # 문서 → Chroma
 ```
@@ -123,7 +125,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 
 모든 고객 주소는 내가 가진 Gmail의 `+` 별칭(`고객계정+daehan@gmail.com`)이라 회신이 외부로 나가지 않습니다. 고객계정은 `.env`의 `CUSTOMER_GMAIL`(고객용 시험 Gmail)이고, 없으면 `GMAIL_ADDRESS`를 씁니다. `eval_graph`와 `run_inbox`는 승인이 필요 없는 견적을 실제로 발송합니다.
 
-UiPath 트리거가 켜져 있으면 `run_inbox`를 돌리지 않습니다. 둘은 같은 메일을 다른 thread_id(`api-<Gmail ID>`, `gmail-<IMAP 번호>`)로 기록해 서로 처리한 메일을 모르고, 로봇은 읽음 표시를 하지 않아 `run_inbox`가 그 메일을 다시 처리해 회신이 두 번 나갑니다. `run_inbox`는 UiPath 없이 돌리는 예비 입구입니다.
+UiPath 트리거가 켜져 있으면 `run_inbox`를 돌리지 않습니다. 둘은 같은 메일을 다른 thread_id(`api-<Gmail ID>`, `gmail-<Message-ID 헤더>`)로 기록해 서로 처리한 메일을 모르고, 로봇은 읽음 표시를 하지 않아 `run_inbox`가 그 메일을 다시 처리해 회신이 두 번 나갑니다. `run_inbox`는 UiPath 없이 돌리는 예비 입구입니다.
 
 <details>
 <summary>UiPath 입구 준비 (Orchestrator, 한 번)</summary>

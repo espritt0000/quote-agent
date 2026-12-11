@@ -10,9 +10,6 @@ import requests
 from dotenv import load_dotenv
 
 load_dotenv()
-ODOO_URL = os.environ["ODOO_URL"]
-ODOO_DB = os.environ["ODOO_DB"]
-ODOO_API_KEY = os.environ["ODOO_API_KEY"]
 
 
 class OdooError(Exception):
@@ -21,15 +18,25 @@ class OdooError(Exception):
 
 def call(model, method, **params):
     """Odoo 모델의 메서드 하나를 호출하고 결과를 그대로 돌려준다."""
+    # 주소·키는 임포트할 때가 아니라 부를 때 읽는다: .env 없이도 이 파일을 임포트해 검사할 수 있게
     response = requests.post(
-        f"{ODOO_URL}/json/2/{model}/{method}",
+        f"{os.environ['ODOO_URL']}/json/2/{model}/{method}",
         json=params,
-        headers={"Authorization": f"bearer {ODOO_API_KEY}", "X-Odoo-Database": ODOO_DB},
+        headers={"Authorization": f"bearer {os.environ['ODOO_API_KEY']}", "X-Odoo-Database": os.environ["ODOO_DB"]},
         timeout=30,
     )
-    if not response.ok:  # Odoo는 오류 이유를 JSON의 message에 담아 보낸다
-        raise OdooError(f"{model}.{method} 실패 ({response.status_code}): {response.json().get('message')}")
+    if not response.ok:
+        raise OdooError(f"{model}.{method} 실패 ({response.status_code}): {_error_message(response)}")
     return response.json()
+
+
+def _error_message(response):
+    """Odoo는 오류 이유를 JSON의 message에 담아 보낸다. 꺼지는 중이거나 프록시가 HTML 오류 페이지(502 등)를 주면
+    JSON 읽기부터 실패해 "Odoo 502" 대신 엉뚱한 파싱 오류가 보였다 → JSON이 아니면 응답 글자 앞부분을 그대로"""
+    try:
+        return response.json().get("message")
+    except ValueError:  # requests의 JSONDecodeError는 ValueError의 하위 클래스
+        return response.text[:200].strip() or "(빈 응답)"
 
 
 def find_customer(email):
@@ -176,7 +183,15 @@ def _compose_and_send(model, res_id, values, context):
 
 
 def record_opportunity(quote, customer_id):
-    """CRM에 영업 기회를 만들고 견적서에 연결한다. 예상 매출은 Odoo가 계산한 공급가."""
+    """CRM에 영업 기회를 만들고 견적서에 연결한다. 예상 매출은 Odoo가 계산한 공급가.
+
+    견적서에 이미 연결된 영업 기회가 있으면 새로 만들지 않고 그것을 돌려준다.
+    send 노드는 CRM을 먼저 기록한 뒤 발송한다. 발송이 실패해 다시 시도하면 영업 기회가 하나 더 생기던 것을 막는다
+    (여러 번 실행해도 결과가 같게. register 노드의 "먼저 찾고 없으면 만든다"와 같은 방식).
+    """
+    linked = call("sale.order", "read", ids=[quote["id"]], fields=["opportunity_id"])[0]["opportunity_id"]
+    if linked:  # [id, 표시 이름]. 없으면 False
+        return linked[0]
     lead_id = call("crm.lead", "create", vals_list=[{
         "name": f"{quote['name']} 견적", "type": "opportunity",
         "partner_id": customer_id, "expected_revenue": quote["untaxed"],

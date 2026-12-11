@@ -6,12 +6,13 @@ LLM의 답은 항상 정해진 형식(Pydantic 스키마)으로 받는다.
 import logging
 import os
 import time
+from functools import cache
 
 import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 load_dotenv()
 # 3일차 측정: flash-lite 0.7초, flash 30초(오래 생각함). 정확도가 모자라면 "gemini-3.5-flash"로 올린다.
@@ -21,8 +22,12 @@ EMBED_MODEL = "gemini-embedding-001"
 MAX_TRIES = 3
 RETRY_CODES = {429, 500, 503}  # 요청 한도 초과, 서버 오류, 서버 바쁨 → 잠시 뒤 다시 시도
 
-_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 log = logging.getLogger(__name__)
+
+
+@cache  # 처음 부를 때 한 번만 만든다. 임포트할 때 만들면 .env 없이는 이 파일을 쓰는 모듈의 검사조차 임포트에서 멈춘다
+def client():
+    return genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 
 class LLMError(Exception):
@@ -50,7 +55,7 @@ def generate(system, prompt, schema):
     )
     for attempt in range(1, MAX_TRIES + 1):
         try:
-            response = _client.models.generate_content(model=MODEL, contents=prompt, config=config)
+            response = client().models.generate_content(model=MODEL, contents=prompt, config=config)
             usage = response.usage_metadata
             log.info("LLM %s 토큰 입력 %s / 출력 %s", MODEL, usage.prompt_token_count, usage.candidates_token_count)
             return schema.model_validate_json(response.text)  # 형식 검사. 틀리면 ValidationError
@@ -68,7 +73,7 @@ def embed(texts, task_type):
     config = types.EmbedContentConfig(task_type=task_type)  # 문서용·검색어용을 나눠야 검색이 더 잘 맞는다
     for attempt in range(1, MAX_TRIES + 1):
         try:
-            response = _client.models.embed_content(model=EMBED_MODEL, contents=texts, config=config)
+            response = client().models.embed_content(model=EMBED_MODEL, contents=texts, config=config)
             return [e.values for e in response.embeddings]
         except errors.APIError as e:
             _wait_or_raise(e, attempt, "임베딩")
