@@ -84,39 +84,3 @@ def document_notices(state):
         queries.append(("불량 접수 처리 절차", 2))
     hits = [h for q, k in queries for h in search(q)[:k]]  # 어느 문서인지 로그와 안내에 남긴다
     return [f"문서 [{_source(h)}]: {h['text']}" for h in hits]
-
-
-if __name__ == "__main__":
-    # 코드가 막는 규칙 확인. LLM과 검색은 가짜로 바꿔 요청 수를 쓰지 않는다. 실행: python -m agent.nodes.answer
-    from unittest import mock
-
-    from agent.schemas import Answer, Extraction
-
-    def run(questions, fake_answers, types=("기술 문의",), products=None):
-        extraction = Extraction(types=list(types), company=None, contact_name=None, items=[], desired_date=None,
-                                questions=questions, discount_request=None, language="ko", confidence=1.0)
-        hit = {"source": "a.md", "section": "인증", "text": "KC 보유", "distance": 0.2}
-        with mock.patch(f"{__name__}.search", return_value=[hit]) as fake_search, \
-             mock.patch(f"{__name__}.generate", return_value=Answers(answers=fake_answers)):
-            out = answer({"extraction": extraction, "customer": None, "review_reasons": [], "notices": [],
-                          "products": products or {}})
-        searched.append([c.args[0] for c in fake_search.call_args_list])
-        return out
-
-    searched = []  # 실행마다 검색어 목록
-
-    ok = Answer(question="q1", answer="KC 있습니다", sources=["a.md / 인증"], needs_tech_check=False)
-    fake = Answer(question="q1", answer="UL 있습니다", sources=["a.md / UL"], needs_tech_check=False)
-    assert run(["q1"], [ok])["answers"][0].answer == "KC 있습니다"
-    made_up = run(["q1"], [fake])["answers"][0]  # 받은 적 없는 근거 → 문장까지 안내문으로
-    assert made_up.needs_tech_check and made_up.answer == TECH_CHECK["ko"]
-    assert "답 누락" in run(["q1", "q2"], [ok])["review_reasons"][0]
-    # 질문이 없어도 단종품·클레임이면 문서 안내를 붙인다 (LLM은 부르지 않는다)
-    gone = run([], [], types=["견적"], products={"TS-150": {"sellable": False}, "TS-200": {"sellable": True}})
-    assert gone == {"answers": [], "notices": ["문서 [a.md / 인증]: KC 보유"]}
-    assert len(run([], [], types=["클레임"])["notices"]) == 1  # 가짜 검색은 조각 1개만 준다
-    assert run([], [], types=["견적"])["notices"] == []
-    # 12-07: 질문은 코드 없이 검색하고, 문의 제품 사양은 따로 검색한다
-    run(["q1"], [ok], products={"TS-200": {"sellable": True, "name": "산업용 온도센서"}})
-    assert searched[-1] == ["q1", "TS-200 산업용 온도센서 사양"]
-    print("answer 확인 통과")

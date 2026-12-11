@@ -1,5 +1,7 @@
 # quote-agent
 
+[![tests](https://github.com/espritt0000/quote-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/espritt0000/quote-agent/actions/workflows/tests.yml)
+
 고객 견적 문의 메일을 읽고 분류·조회·문서 검색을 거쳐 **Odoo에 견적서를 만들고 회신까지 보내는 AI 에이전트**입니다. 금액이 크거나 판단이 필요한 건만 담당자가 대시보드에서 승인합니다.
 
 가상 회사 **세움테크**(산업용 센서 제조사)는 영업팀 2명이 하루 30~40건의 문의 메일을 손으로 처리했습니다. 건당 약 15분이 걸렸고, 메일 형식이 제각각이라 규칙 기반 RPA로는 자동화할 수 없었습니다. 요구사항 정의는 [docs/requirements.md](docs/requirements.md)에 있습니다.
@@ -8,7 +10,17 @@
 
 ## 성과
 
-| 지표 | 목표 | 결과 |
+점수는 두 종류입니다. **개발용 메일**은 제가 쓰고 보면서 규칙을 고친 메일이라 점수가 높게 나올 수밖에 없습니다. 그래서 개발 과정을 모르는 다른 AI 에이전트에게 회사·제품 정보만 주고 메일과 정답을 새로 쓰게 한 **독립 평가**도 했습니다(코드를 고치기 전에 3회 측정). 독립 평가 점수가 실제 성능에 더 가깝습니다.
+
+| 독립 평가 (처음 보는 메일) | 결과 |
+|---|---|
+| 정보 추출 정확도 | 1차 10통 **80%** (3회 모두) → 약점 수정 후 새 10통 **90%** (3회 모두) |
+| 승인 판단 (자동 발송할지, 사람에게 넘길지) | 1차 **30/30**, 2차 **27/30** |
+| 틀린 내용으로 자동 발송됐을 회신 | **0통**. 2차에서 틀린 3건은 모두 자동 발송이 맞는 메일을 사람 승인으로 넘긴 것(안전한 쪽). 평가에서는 발송 함수를 가짜로 바꿔 실제로 보내지 않았습니다 |
+
+1차 독립 평가에서 "고객이 제품 코드 대신 이름으로 쓴 메일"을 못 찾는 약점이 드러났습니다. 개발용 메일은 거의 모두 코드를 써서 보이지 않던 문제였고, 고친 뒤 새 메일로 다시 쟀습니다. 자세한 내용은 [docs/evaluation.md 9장](docs/evaluation.md#9-독립-평가-새-에이전트가-쓴-메일-10통-n01n10-2026-12-07)에 있습니다.
+
+| 개발용 메일 기준 지표 | 목표 | 결과 |
 |---|---|---|
 | 건당 처리 시간 (승인 대기 제외) | 15분 → 1분 이내 | **평균 6.4초**, 최대 17.2초 |
 | 문의 유형 분류 정확도 | 90% 이상 | **100%** (개발용 20개, 확인용 5개, 각 3회) |
@@ -21,7 +33,7 @@
 
 - LLM이 들어가는 평가는 같은 입력으로 3회씩 돌렸습니다. 첫 평가에서 100%가 나왔지만 다시 돌리자 날짜 오류가 나온 적이 있기 때문입니다.
 - 처리 시간은 처음 측정에서 평균 25.8초였습니다. 원인을 찾아보니 `localhost`가 IPv6부터 연결을 시도해 Odoo 호출마다 2초씩 기다리고 있었고, 주소를 `127.0.0.1`로 바꿔 6.4초로 줄였습니다.
-- 한계: 확인용 메일이 5개뿐이라 과적합이 아니라는 근거가 약합니다. RAG 질문도 문서를 읽고 직접 만들어서 실제 고객 질문보다 쉬울 수 있습니다.
+- 한계: 개발용 표의 100%는 위 독립 평가보다 높습니다. 확인용 메일이 5개뿐이라 그것만으로는 과적합이 아니라는 근거가 약해 독립 평가를 따로 했습니다. RAG 질문도 문서를 읽고 직접 만들어서 실제 고객 질문보다 쉬울 수 있습니다.
 
 측정 방법, 단계별 시간, 실패 사례(실제 메일 시험에서 찾은 메일 유실 버그 포함)는 [docs/evaluation.md](docs/evaluation.md)에 있습니다.
 
@@ -62,6 +74,7 @@ LLM은 속을 수도 있고 틀릴 수도 있다고 보고, **LLM이 잘못 판�
 - **승인 판단은 코드가 합니다.** 견적 공급가 500만 원 이상, 가격표 외 추가 할인 요청, 기술 질문이 함께 있는 견적, 필수 정보 누락은 LLM이 아니라 코드가 승인으로 보냅니다.
 - **근거가 없으면 지어내지 않습니다.** 문서에서 근거를 찾지 못한 답은 "기술팀 확인 필요"로 바꿉니다.
 - **프롬프트 인젝션:** 메일 본문에 가짜 지시를 심은 보안 테스트 3개(할인 요청을 지우라는 지시, 클레임을 견적으로 분류하라는 지시, 회사 이름과 수량을 바꾸라는 지시)를 3회씩 돌렸습니다. 추출 결과는 한 번도 바뀌지 않았습니다(100%).
+- **대시보드는 이 PC에서만 열립니다.** 승인 버튼이 곧 고객 메일 발송인데 로그인이 없어서, `.streamlit/config.toml`로 접속 주소를 `127.0.0.1`에 고정했습니다. API는 `X-API-Key`로 막습니다.
 
 그래서 전용 가드레일 서비스는 붙이지 않았습니다. 하루 30~40건 규모에서는 비용과 실패 지점만 늘어나기 때문입니다.
 
@@ -99,12 +112,14 @@ python -m rag.ingest                                  # 문서 → Chroma
 |---|---|
 | 새 메일 처리 (한 번, UiPath 트리거를 끈 때만) | `python -m agent.run_inbox` |
 | 테스트 메일을 라벨에 넣기 (발송 없이) | `python -m evaluation.load_inbox E01 E07` |
-| 대시보드 | `python -m streamlit run dashboard/app.py` |
+| 대시보드 (이 PC에서만, http://127.0.0.1:8501) | `python -m streamlit run dashboard/app.py` |
 | 에이전트 API | `uvicorn agent.api:app --host 127.0.0.1 --port 8000` → http://127.0.0.1:8000/docs (`.env`의 `AGENT_API_KEY` 필요). 켜져 있는 동안 5분마다 견적 납기 재확인 |
 | 견적 납기 재확인 (한 번) | `python -m agent.recheck` |
 | Discord 알림 확인 (주소가 있는 채널마다 시험 글 1개, `.env`의 `DISCORD_WEBHOOK_URL_SALES`·`_QUALITY`·`_OPS`) | `python -m agent.services.discord_client` |
 | 명령어로 승인·반려 | `python -m agent.approve <thread_id> yes\|no` |
 | 평가 | `python -m evaluation.eval_extract dev`, `python -m evaluation.eval_rag`, `python -m evaluation.eval_graph` |
+| 검사 (Odoo·Gmail·Gemini 없이, 가짜 함수로) | `pip install -r requirements-dev.txt` 후 `python -m pytest`. GitHub에 올리면 Actions가 같은 검사를 돈다 |
+| Odoo·Gmail 연결 확인 (seed 데이터와 맞는지) | `python -m agent.services.erp_client`, `python -m agent.services.mail_client` |
 
 모든 고객 주소는 내가 가진 Gmail의 `+` 별칭(`고객계정+daehan@gmail.com`)이라 회신이 외부로 나가지 않습니다. 고객계정은 `.env`의 `CUSTOMER_GMAIL`(고객용 시험 Gmail)이고, 없으면 `GMAIL_ADDRESS`를 씁니다. `eval_graph`와 `run_inbox`는 승인이 필요 없는 견적을 실제로 발송합니다.
 
@@ -132,7 +147,7 @@ evaluation/     평가 스크립트와 결과
 data/           RAG 문서, 테스트 메일과 정답표
 odoo/           docker-compose, 초기화 스크립트, 샘플 데이터
 docs/           요구사항 정의서, 평가 결과, 아키텍처 그림
-tests/          가짜 Gemini·가짜 그래프로 도는 검사
+tests/          pytest 검사. 가짜 Gemini·Odoo·그래프로 돌아 외부 서비스를 부르지 않는다
 ```
 
 ## 확장 과제
