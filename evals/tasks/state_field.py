@@ -21,13 +21,14 @@ def test_decided_at_saved(approved, edited):
              "lookup": lambda state: {"customer": None, "products": {}, "review_reasons": []},
              "reply": lambda state: {"reply": Reply(subject="s", paragraphs=["p"]), "approval_reasons": ["확인"]},
              "send": lambda state: {}}
-    with mock.patch.multiple(g, **fakes):
-        graph = g.build(InMemorySaver())
     config = {"configurable": {"thread_id": "t"}}
-    graph.invoke({"mail": {"subject": "", "body": ""}}, config)
-    assert not graph.get_state(config).values.get("decided_at")  # 아직 결정 전
-    with mock.patch.object(approve, "build", return_value=graph), mock.patch.object(approve, "open_checkpointer"):
-        approve.resume("t", approved, edited)
+    with mock.patch.multiple(g, **fakes):  # 재개까지 감싼다: extract는 노드가 돌 때 이름을 찾는다
+        graph = g.build(InMemorySaver())
+        graph.invoke({"mail": {"subject": "", "body": ""}}, config)
+        assert graph.get_state(config).next == ("approve",)
+        assert not graph.get_state(config).values.get("decided_at")  # 아직 결정 전
+        with mock.patch.object(approve, "build", return_value=graph), mock.patch.object(approve, "open_checkpointer"):
+            approve.resume("t", approved, edited)
     saved = graph.get_state(config).values.get("decided_at")
     assert isinstance(saved, str) and datetime.fromisoformat(saved)
 
