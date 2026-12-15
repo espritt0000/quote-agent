@@ -35,7 +35,7 @@ python -m pytest            # 약 90개, 몇 초
 python -m pytest tests/test_quote.py   # 파일 하나만
 ```
 
-실행 (Odoo·`.env` 필요. 자세한 준비는 README "실행 방법"):
+실행 (Odoo·`.env` 필요. 자세한 준비와 나머지 명령은 [docs/setup.md](docs/setup.md)):
 
 ```bash
 uvicorn agent.api:app --host 127.0.0.1 --port 8000   # 에이전트 API, X-API-Key 필요
@@ -55,7 +55,7 @@ python -m rag.ingest                                 # data/documents를 고치�
 - 비밀 값은 `.env`에만 둔다(키 이름은 `.env.example`).
 - 문서·Odoo 데이터에 없는 내용은 지어내지 않고 "기술팀 확인 필요"로 둔다. 영어 메일에는 영어로 회신한다.
 - 사람 승인 기준(공급가 500만 원 이상, 추가 할인 요청, 기술 질문이 섞인 견적 등)은 [docs/requirements.md](docs/requirements.md) 6장 "승인 기준"이 원본이다. 코드는 `agent/nodes/quote.py`·`lookup.py`·`reply.py`.
-- 흐름(노드·분기)이나 입구, 외부 서비스를 바꾸면 `docs/architecture.svg`·PNG, README, [ARCHITECTURE.md](ARCHITECTURE.md)를 함께 고친다.
+- 흐름(노드·분기)이나 입구, 외부 서비스를 바꾸면 `docs/architecture.svg`·PNG, README, [docs/design.md](docs/design.md), [ARCHITECTURE.md](ARCHITECTURE.md)를 함께 고친다.
 - 폴더의 역할·연결·흔한 수정 지점이 바뀌면 그 폴더의 `AGENTS.md`도 같은 커밋에서 고친다. PR 전에는 `doc-check` 스킬(/doc-check)로 점검한다(push·PR 직전 훅이 빠뜨린 폴더를 알려 준다. 막지는 않는다).
 
 ## 확정된 결정

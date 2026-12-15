@@ -25,7 +25,7 @@ git diff origin/main...HEAD -- <폴더>
 |---|---|
 | 폴더의 파일·함수 이름, 맡은 일, 부르는 곳·불리는 곳, 자주 고치는 곳, 확인 명령 | 그 폴더의 `AGENTS.md` |
 | 새 폴더, 실행·검사 명령, 코딩 규칙, 함정 | 루트 `AGENTS.md` |
-| 모듈 사이 import·네트워크 호출, 그래프 노드·분기, 저장 위치 | `ARCHITECTURE.md` (노드·분기·입구·외부 서비스는 `docs/architecture.svg`·PNG, README도) |
+| 모듈 사이 import·네트워크 호출, 그래프 노드·분기, 저장 위치 | `ARCHITECTURE.md` (노드·분기·입구·외부 서비스는 `docs/architecture.svg`·PNG, README, `docs/design.md`도) |
 | `docs/adr/`의 결정을 뒤집거나 새로 정한 것 | 해당 ADR, `docs/adr/README.md` 표, 루트 `AGENTS.md`의 "확정된 결정" 표 |
 
 함수 안쪽만 바뀌어 문서의 문장이 여전히 맞으면 고치지 않는다. "고칠 것 없음"도 정상 결과다.

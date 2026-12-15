@@ -1,4 +1,4 @@
-"""문서 속 경로 검사: AGENTS.md·ARCHITECTURE.md·README.md·docs/adr/에 적힌 파일 경로가 저장소에 실제로 있는지 본다.
+"""문서 속 경로 검사: AGENTS.md·ARCHITECTURE.md·README.md·docs/adr/·docs/design.md·docs/setup.md에 적힌 파일 경로가 저장소에 실제로 있는지 본다.
 
 왜: 코딩 에이전트는 이 문서들을 보고 파일을 찾아간다. 파일 이름을 바꾸고 문서를 안 고치면 없는 파일을 찾아 헤맨다.
 CI(.github/workflows/tests.yml)에서 PR마다 돈다. 직접 실행: python -m pytest tests/test_doc_paths.py
@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ["AGENTS.md", "ARCHITECTURE.md", "README.md", "CLAUDE.md", *[str(p.relative_to(ROOT)) for p in ROOT.glob("*/AGENTS.md")],
+DOCS = ["AGENTS.md", "ARCHITECTURE.md", "README.md", "CLAUDE.md", "docs/design.md", "docs/setup.md", *[str(p.relative_to(ROOT)) for p in ROOT.glob("*/AGENTS.md")],
         *[str(p.relative_to(ROOT)) for p in (ROOT / "docs" / "adr").glob("*.md")]]
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")

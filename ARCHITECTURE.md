@@ -96,7 +96,7 @@ flowchart TD
 
 | 고치는 것 | 함께 볼 곳 |
 |---|---|
-| 그래프 노드·분기 | `graph.py`, `docs/architecture.svg`·PNG, README 아키텍처, 이 문서의 그래프 |
+| 그래프 노드·분기 | `graph.py`, `docs/architecture.svg`·PNG, README 아키텍처, `docs/design.md`, 이 문서의 그래프 |
 | State 칸·Pydantic 타입 | `graph.State`, `graph.SAFE_TYPES`, 승인 대기 thread 정리 |
 | 승인 기준 | `agent/nodes/quote.py`·`lookup.py`·`reply.py`, `tests/`, `docs/requirements.md` |
 | 상태 판정·알림 문장 | `dashboard/threads.py` (API·`run_inbox`·대시보드가 함께 씀) |
