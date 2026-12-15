@@ -12,6 +12,7 @@ pytest 검사입니다. 모든 검사가 가짜 함수로 돌아 Odoo·Gmail·Ge
 | `test_api.py`, `test_run_inbox.py`, `test_recheck.py` | 입구와 납기 재확인 |
 | `test_threads.py` | `dashboard/threads.py` 상태 판정 |
 | `test_imports.py` | `.env` 없이 주요 모듈을 import할 수 있는지, import만으로 `chroma_db/`가 안 생기는지 |
+| `test_doc_paths.py` | 문서(AGENTS.md·ARCHITECTURE.md·README·`docs/adr/`)에 적힌 경로가 실제로 있는지. CI에서는 따로 먼저 돈다 |
 
 ## 다른 폴더와의 연결 (Dependencies)
 

@@ -19,4 +19,8 @@ jobs:
             requirements.txt
             requirements-dev.txt
       - run: pip install -r requirements.txt -r requirements-dev.txt
-      - run: python -m pytest
+      # 문서(AGENTS.md·ARCHITECTURE.md·README·docs/adr)에 적힌 경로가 실제로 있는지 먼저 본다. 실패 이유가 바로 보이게 단계를 나눴다
+      - name: 문서 속 경로 검사 (docs references)
+        run: python -m pytest tests/test_doc_paths.py
+      - name: 검사
+        run: python -m pytest --ignore=tests/test_doc_paths.py
