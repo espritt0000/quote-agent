@@ -2,7 +2,7 @@
 
 pytest 검사입니다. 모든 검사가 가짜 함수로 돌아 Odoo·Gmail·Gemini·Discord를 부르지 않고, 비밀 값 없이 GitHub Actions(`.github/workflows/tests.yml`)에서도 돕니다.
 
-## 맡은 일
+## 맡은 일 (Purpose)
 
 | 파일 | 검사 대상 |
 |---|---|
@@ -13,12 +13,12 @@ pytest 검사입니다. 모든 검사가 가짜 함수로 돌아 Odoo·Gmail·Ge
 | `test_threads.py` | `dashboard/threads.py` 상태 판정 |
 | `test_imports.py` | `.env` 없이 주요 모듈을 import할 수 있는지, import만으로 `chroma_db/`가 안 생기는지 |
 
-## 다른 폴더와의 연결
+## 다른 폴더와의 연결 (Dependencies)
 
 - 부르는 곳: `agent`, `dashboard` (import). `rag`는 `test_imports.py`에서 import만.
 - 외부 호출은 각 검사가 `monkeypatch.setattr(node, "find_customer", ...)`처럼 **그 모듈 안의 이름**을 바꿔 막는다.
 
-## 자주 고치는 곳
+## 자주 고치는 곳 (Common changes)
 
 | 하고 싶은 것 | 고칠 곳 |
 |---|---|
@@ -26,7 +26,7 @@ pytest 검사입니다. 모든 검사가 가짜 함수로 돌아 Odoo·Gmail·Ge
 | 새 환경 변수 | `conftest.py`에 가짜 값 추가 |
 | 새 모듈 | `test_imports.py`의 import 목록 |
 
-## 확인
+## 확인 (Verify)
 
 ```bash
 python -m pytest                       # 전체, 몇 초

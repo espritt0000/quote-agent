@@ -2,7 +2,17 @@
 
 메일 한 통을 처리하는 LangGraph 그래프와 외부 연결입니다. 전체 구조는 [../ARCHITECTURE.md](../ARCHITECTURE.md), 공통 규칙은 [../AGENTS.md](../AGENTS.md).
 
-## 노드 순서
+## 맡은 일 (Purpose)
+
+메일 한 통의 처리 흐름(LangGraph 그래프, `graph.py`), 단계별 노드(`nodes/`), 외부 서비스 연결(`services/`), LLM 연결(`llm.py`), 입구(`api.py`, `run_inbox.py`), 승인 재개(`approve.py`), 납기 재확인(`recheck.py`).
+
+## 다른 폴더와의 연결 (Dependencies)
+
+- 부르는 곳: `rag.retriever`(answer 노드), `dashboard.threads`(`api.py`·`run_inbox.py`가 상태 판정·알림 문장을 같이 씀)
+- 불리는 곳: `dashboard`, `rag`(`llm.embed`), `evaluation`, `tests`는 import로, `uipath`는 HTTP `POST /mails`로
+- 외부: Gemini(`llm.py`), Odoo JSON-2 API·Gmail IMAP·Discord 웹훅(`services/`)
+
+## 노드 순서 (Workflow)
 
 `graph.py`의 `build()`: `extract → lookup → (register) → (answer) → (quote) → reply → (approve) → send`. 괄호는 조건이 맞을 때만 거칩니다(분기 함수 `after_lookup`, `to_answer`, `to_quote`, `after_reply`, `after_approve`).
 
@@ -19,7 +29,7 @@
 
 `review_reasons`가 있으면 견적서를 만들지 않고 회신은 승인으로 갑니다. `approval_reasons`가 있으면 `approve`에서 멈춥니다.
 
-## 흔한 수정 지점
+## 흔한 수정 지점 (Common changes)
 
 | 하고 싶은 것 | 고칠 곳 |
 |---|---|
@@ -36,7 +46,7 @@
 
 고친 뒤 확인: `python -m pytest tests/test_<노드>.py` → `python -m pytest`. 노드마다 같은 이름의 검사 파일이 있습니다(`register`·`send`는 `test_send_register.py`).
 
-## 주의
+## 주의 (Gotchas)
 
 - `approve`는 재개될 때 처음부터 다시 실행됩니다. 견적서 생성(`quote`)과 나눈 이유입니다. 여기에 Odoo 쓰기나 LLM 호출을 넣지 않습니다.
 - 노드는 자기가 채운 칸만 dict로 돌려줍니다. `State`에 없는 칸은 LangGraph가 오류 없이 버립니다.

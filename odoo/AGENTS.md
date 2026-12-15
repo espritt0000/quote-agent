@@ -2,7 +2,7 @@
 
 Odoo 19 + PostgreSQL 17 Docker 설정과, DB를 처음 상태(샘플 데이터)로 되돌리는 스크립트입니다. 에이전트의 Odoo 호출 코드는 여기가 아니라 `agent/services/erp_client.py`에 있습니다.
 
-## 맡은 일
+## 맡은 일 (Purpose)
 
 | 파일 | 하는 일 |
 |---|---|
@@ -12,13 +12,13 @@ Odoo 19 + PostgreSQL 17 Docker 설정과, DB를 처음 상태(샘플 데이터)�
 | `check_seed.py` | seed 결과와 정답표 금액 대조 (만든 견적은 되돌린다) |
 | `logo.png` | 회사 로고. `reset.sh`가 base64로 seed에 넘긴다 |
 
-## 다른 폴더와의 연결
+## 다른 폴더와의 연결 (Dependencies)
 
 - 샘플 데이터의 원본은 [docs/requirements.md](../docs/requirements.md) 7장. 바꾸면 둘 다 고친다.
 - 에이전트는 JSON-2 API(`127.0.0.1:8069`)로만 부른다. 이 폴더의 파일을 import하지 않는다.
 - 테스트 메일 정답표(`data/emails/`)의 금액이 seed 가격에 기대고 있다.
 
-## 자주 고치는 곳
+## 자주 고치는 곳 (Common changes)
 
 | 하고 싶은 것 | 고칠 곳 |
 |---|---|
@@ -26,7 +26,7 @@ Odoo 19 + PostgreSQL 17 Docker 설정과, DB를 처음 상태(샘플 데이터)�
 | 고객사 | `seed.py`의 고객 목록. 주소는 내 Gmail의 `+` 별칭만 |
 | 컨테이너에 넘길 변수 | `docker-compose.yml`의 `${...}` |
 
-## 확인
+## 확인 (Verify)
 
 ```bash
 cd odoo && docker compose --env-file ../.env up -d
