@@ -1,4 +1,4 @@
-"""Gmail 접근은 이 파일에서만 한다 (CLAUDE.md 6장).
+"""Gmail 접근은 이 파일에서만 한다 (AGENTS.md 코딩 규칙).
 
 에이전트는 Gmail을 IMAP으로 읽기만 하고, 고객 회신은 Odoo가 보낸다.
 개인 메일을 읽지 않도록 받은편지함 전체가 아니라 `quote-agent` 라벨(IMAP 폴더)만 쓴다.

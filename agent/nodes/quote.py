@@ -12,7 +12,7 @@ from agent.schemas import Reply
 from agent.services.erp_client import create_quote
 
 log = logging.getLogger(__name__)
-APPROVAL_AMOUNT = 5_000_000  # 공급가(부가세 제외) 이 금액 이상이면 승인 (CLAUDE.md 7장)
+APPROVAL_AMOUNT = 5_000_000  # 공급가(부가세 제외) 이 금액 이상이면 승인 (docs/requirements.md 6장 승인 기준)
 # 추출이 할인 요청을 가끔 놓친다(11-27 E16 13회 중 1~2회). 놓치면 승인 없이 가격표 가격으로 나가서 본문을 한 번 더 본다
 PRICE_WORDS = re.compile(r"할인|discount|(가격|단가).{0,15}(인하|낮)", re.IGNORECASE)
 

@@ -12,7 +12,7 @@ from pathlib import Path
 from agent.llm import EMBED_MODEL
 from rag.retriever import search
 
-REQUEST_GAP = 2  # 초. 임베딩 분당 한도를 아직 모른다 (CLAUDE.md 4장)
+REQUEST_GAP = 2  # 초. 임베딩 분당 한도를 아직 모른다
 SPECS, DELIVERY, PRICING, FAQ, WARRANTY = ("product_specs.md", "delivery_guide.md", "pricing_policy.md",
                                            "faq.md", "warranty_policy.md")
 QUESTIONS = {
