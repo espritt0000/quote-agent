@@ -19,6 +19,7 @@ LangGraph 그래프 하나가 메일 한 통을 처리하고, 승인 대기 상�
 | `dashboard/` | Streamlit 승인 화면(`app.py`), 체크포인터 상태 판정(`threads.py`) |
 | `uipath/` | Gmail 트리거 로봇. `ProcessMail.cs`가 `http://127.0.0.1:8000`의 API를 부른다 |
 | `evaluation/` | 평가 스크립트, 결과는 `evaluation/results/`, 정리는 `docs/evaluation.md` |
+| `evals/` | 코딩 에이전트 평가: 대표 작업을 사본에서 `claude -p`로 시키고 자동 판정 (`evaluation/`은 메일 에이전트 평가) |
 | `data/` | RAG 원본 문서(`documents/`), 테스트 메일과 정답표(`emails/`) |
 | `odoo/` | docker-compose, `reset.sh`(DB 재생성), `seed.py` |
 | `tests/` | pytest. 가짜 함수만 써서 Odoo·Gmail·Gemini·비밀 값 없이 돈다 |
@@ -42,7 +43,7 @@ python -m agent.approve <thread_id> yes|no           # 명령어 승인·반려
 python -m rag.ingest                                 # data/documents를 고치면 다시
 ```
 
-> **주의:** `evaluation.eval_graph`, `evaluation.run_graph`, `agent.run_inbox`, API의 승인 호출은 **실제로 메일을 보내고 Gemini 무료 한도(하루 500회)를 씁니다.** 에이전트는 사용자에게 묻지 않고 돌리지 않습니다. 코드를 고친 뒤 확인은 `python -m pytest`로 합니다.
+> **주의:** `evals.run`은 Claude 사용량을 쓰므로 사용자가 시킬 때만 돌립니다. `evaluation.eval_graph`, `evaluation.run_graph`, `agent.run_inbox`, API의 승인 호출은 **실제로 메일을 보내고 Gemini 무료 한도(하루 500회)를 씁니다.** 에이전트는 사용자에게 묻지 않고 돌리지 않습니다. 코드를 고친 뒤 확인은 `python -m pytest`로 합니다.
 
 ## 코딩 규칙
 

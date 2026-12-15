@@ -120,6 +120,7 @@ python -m rag.ingest                                  # 문서 → Chroma
 | Discord 알림 확인 (주소가 있는 채널마다 시험 글 1개, `.env`의 `DISCORD_WEBHOOK_URL_SALES`·`_QUALITY`·`_OPS`) | `python -m agent.services.discord_client` |
 | 명령어로 승인·반려 | `python -m agent.approve <thread_id> yes\|no` |
 | 평가 | `python -m evaluation.eval_extract dev`, `python -m evaluation.eval_rag`, `python -m evaluation.eval_graph` |
+| 코딩 에이전트 평가 (Claude 사용량을 쓴다) | `python -m evals.run` |
 | 검사 (Odoo·Gmail·Gemini 없이, 가짜 함수로) | `pip install -r requirements-dev.txt` 후 `python -m pytest`. GitHub에 올리면 Actions가 같은 검사를 돈다 |
 | Odoo·Gmail 연결 확인 (seed 데이터와 맞는지) | `python -m agent.services.erp_client`, `python -m agent.services.mail_client` |
 
@@ -145,7 +146,8 @@ agent/          그래프(graph.py), 노드(nodes/), Odoo·Gmail·Discord 연결
 uipath/         UiPath 로봇: Gmail 트리거(Main.xaml) → API 호출(ProcessMail.cs)
 rag/            문서 넣기(ingest.py), 검색(retriever.py)
 dashboard/      Streamlit 대시보드
-evaluation/     평가 스크립트와 결과
+evaluation/     평가 스크립트와 결과 (메일 처리 에이전트)
+evals/          코딩 에이전트 평가: 대표 작업의 성공률·토큰·시간
 data/           RAG 문서, 테스트 메일과 정답표
 odoo/           docker-compose, 초기화 스크립트, 샘플 데이터
 docs/           요구사항 정의서, 평가 결과, 아키텍처 그림
