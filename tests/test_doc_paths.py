@@ -22,7 +22,7 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 CODE = re.compile(r"`([^`\s]+)`")
 EXT = re.compile(r"\.(py|md|cs|json|yml|yaml|toml|txt|ini|sh|svg|png|xaml|html)$")
 # Git에 올라가지 않거나 실행하면 생기는 경로 (.gitignore, .git/info/exclude와 맞춘다)
-NOT_IN_GIT = (".env", "output/", "chroma_db/", "venv/", ".claude/", "CLAUDE.local.md", "docs/handoff.md",
+NOT_IN_GIT = (".env", "output/", "chroma_db/", "venv/", ".claude/launch.json", "CLAUDE.local.md", "docs/handoff.md",
               "docs/uipath-ops.md", "docs/learning-notes/", "checkpoints.db")
 TEMPLATE = re.compile(r"[<>*]|XX|\.\.\.|^_")
 SKIP_DIRS = {".git", "venv", ".venv", "__pycache__", "output", "chroma_db", "node_modules"}
