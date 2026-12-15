@@ -57,6 +57,8 @@ python -m rag.ingest                                 # data/documents를 고치�
 
 ## 확정된 결정
 
+결정마다 배경, 버린 대안, 결과를 [docs/adr/](docs/adr/README.md)에 풀어 썼습니다.
+
 | 결정 | 이유 |
 |---|---|
 | 처음부터 Odoo 사용 | 실제 ERP/CRM 연동. 견적서·PDF·가격표 계산을 Odoo 기능으로 |
