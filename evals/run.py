@@ -61,8 +61,11 @@ def run_pytest(copy, *args, **env):
     """{검사 이름: 통과 여부}와 종료 코드."""
     report = copy / ".git" / "report.xml"  # .git 안이라 에이전트의 변경으로 세지 않는다
     report.unlink(missing_ok=True)
-    code = subprocess.run([sys.executable, "-m", "pytest", f"--junitxml={report}", *args], cwd=copy,
-                          env=clean_env() | env, capture_output=True, timeout=TIMEOUT).returncode
+    try:
+        code = subprocess.run([sys.executable, "-m", "pytest", f"--junitxml={report}", *args], cwd=copy,
+                              env=clean_env() | env, capture_output=True, timeout=TIMEOUT).returncode
+    except subprocess.TimeoutExpired:  # 에이전트가 만든 코드가 끝나지 않는 경우. 그 작업만 실패로 남긴다
+        return {}, 1
     cases = ET.parse(report).iter("testcase") if report.exists() else []
     return {c.get("name"): c.find("failure") is None and c.find("error") is None for c in cases}, code
 
@@ -70,7 +73,7 @@ def run_pytest(copy, *args, **env):
 def judge(copy, task, base_count):
     """판정 항목마다 통과 여부. 모두 통과해야 성공이다."""
     git(copy, "add", "-A")
-    changed = git(copy, "diff", "--cached", "--name-only", "-z", "eval-base").decode().strip("\0")
+    changed = git(copy, "diff", "--cached", "--name-only", "--no-renames", "-z", "eval-base").decode().strip("\0")
     suite, code = run_pytest(copy)
     shutil.copy(TASKS / f"{task}.py", copy / "tests" / "eval_check.py")  # 에이전트가 끝난 뒤에야 넣는다
     hidden, _ = run_pytest(copy, "tests/eval_check.py", EVAL_CHANGED=changed.replace("\0", "\n"))
@@ -87,7 +90,7 @@ def ask_claude(copy, prompt, model):
                               encoding="utf-8", timeout=TIMEOUT)
         return json.loads(done.stdout)
     except subprocess.TimeoutExpired:
-        return {"is_error": True, "result": f"{TIMEOUT}초 초과"}
+        return {"is_error": False, "timed_out": True, "result": f"{TIMEOUT}초 초과"}
     except json.JSONDecodeError:
         return {"is_error": True, "result": (done.stderr or done.stdout)[-500:]}
 
@@ -100,13 +103,12 @@ def run_once(task, model, base_count, name):
         start = time.time()
         answer = ask_claude(copy, prompt, model)
         seconds = round(time.time() - start)
-        checks = judge(copy, task, base_count)
+        checks = {"in_time": not answer.get("timed_out")} | judge(copy, task, base_count)
         PATCHES.mkdir(parents=True, exist_ok=True)
-        git(copy, "reset", "-q", "--", "tests/eval_check.py")
         (PATCHES / f"{name}.patch").write_bytes(git(copy, "diff", "--cached", "eval-base"))
         (PATCHES / f"{name}.txt").write_text(str(answer.get("result")), encoding="utf-8")
     usage = answer.get("modelUsage", {}).values()
-    return {"task": task, "success": all(checks.values()) and not answer["is_error"], "checks": checks,
+    return {"task": task, "models": list(answer.get("modelUsage", {})), "success": all(checks.values()) and not answer["is_error"], "checks": checks,
             "error": str(answer.get("result"))[:300] if answer["is_error"] else None,  # 한도 초과 등 실행 자체의 실패
             "seconds": seconds, "turns": answer.get("num_turns"), "cost_usd": round(answer.get("total_cost_usd", 0), 4),
             "tokens": {k: sum(u.get(v, 0) for u in usage) for k, v in TOKENS.items()},
@@ -116,7 +118,9 @@ def run_once(task, model, base_count, name):
 def summarize(runs):
     out = {}
     for task in dict.fromkeys(r["task"] for r in runs):
-        rows = [r for r in runs if r["task"] == task]
+        rows = [r for r in runs if r["task"] == task and not r["error"]]  # 한도 초과 등은 에이전트 실력이 아니다
+        if not rows:
+            continue
         out[task] = {"success": f"{sum(r['success'] for r in rows)}/{len(rows)}",
                      "median_seconds": statistics.median(r["seconds"] for r in rows),
                      "median_tokens": statistics.median(sum(r["tokens"].values()) for r in rows),
