@@ -1,4 +1,4 @@
-"""테스트 메일을 발송하지 않고 Gmail quote-agent 라벨에 넣는다 (CLAUDE.md 3장). run_inbox 시험용.
+"""테스트 메일을 발송하지 않고 Gmail quote-agent 라벨에 넣는다 (AGENTS.md 확정된 결정). run_inbox 시험용.
 
 실행: python -m evaluation.load_inbox E07 E01
 """

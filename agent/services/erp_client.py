@@ -1,4 +1,4 @@
-"""Odoo 호출은 이 파일에서만 한다 (CLAUDE.md 6장).
+"""Odoo 호출은 이 파일에서만 한다 (AGENTS.md 코딩 규칙).
 
 Odoo 19의 JSON-2 API(POST /json/2/<모델>/<메서드>)를 API 키로 호출한다.
 XML-RPC/JSON-RPC는 Odoo 19에서 deprecated(Odoo 22에서 제거 예정)라 쓰지 않는다.
@@ -138,7 +138,7 @@ def register_customer(name, email, lang):
 def create_quote(customer_id, lines, lead_days=0, split=False):
     """견적서 초안(sale.order, 상태 draft)을 만든다. lines는 [(제품 id, 수량)].
 
-    단가·할인·세금은 넣지 않는다. Odoo가 고객의 가격표로 계산한다 (CLAUDE.md 3장).
+    단가·할인·세금은 넣지 않는다. Odoo가 고객의 가격표로 계산한다 (AGENTS.md 확정된 결정).
     lead_days는 모든 품목의 리드타임(customer_lead). Odoo는 출고 마감을 "주문일 + 리드타임"으로 잡고, 주문일은
     고객이 수락할 때 수락 시각으로 바뀐다 (sale_order_line.py의 _expected_date, sale_order.py의
     _prepare_confirmation_values). 0이면 수락 순간이 마감이 되어 제조 주문이 지난 날짜에 시작된다.

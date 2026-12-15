@@ -24,10 +24,13 @@ chroma_db/
 .DS_Store
 Thumbs.db
 
-# Claude Code 설정 (개인 작업 지침이라 올리지 않는다)
-CLAUDE.md
+# Claude Code 개인 설정 (개인 작업 지침이라 올리지 않는다. 공용 CLAUDE.md는 @AGENTS.md만 불러온다)
 CLAUDE.local.md
-.claude/
+# 공용 훅·스킬만 올린다. `.claude/`로 폴더째 막으면 아래 예외(!)가 듣지 않아 `.claude/*`로 쓴다
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
 
 # UiPath Studio가 만드는 로컬 캐시·설정 (uipath/.local, .objects, .settings 등)
 uipath/.*/

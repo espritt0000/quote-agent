@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "if": "Bash(git push *)", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check_docs.py"], "timeout": 20 },
+          { "type": "command", "if": "Bash(gh pr create *)", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check_docs.py"], "timeout": 20 },
+          { "type": "command", "if": "PowerShell(git push *)", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check_docs.py"], "timeout": 20 },
+          { "type": "command", "if": "PowerShell(gh pr create *)", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check_docs.py"], "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}

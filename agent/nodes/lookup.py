@@ -89,7 +89,7 @@ def lookup(state):
         notices.append("요청하신 대로 재고분은 먼저 출고하고 나머지는 생산 후 출고" if extraction.split_delivery
                        else "전체 수량이 준비되면 한 번에 출고 (재고분을 먼저 받으시려면 말씀해 주시면 분할 납품 가능)")
     # 사람 확인 이유마다 고객에게 전할 안내도 붙인다. 안내가 없으면 회신 LLM이 쓸 내용이 없어 빈 회신이 됐다
-    if quote_refs:  # 에이전트는 주문을 확정하지 않는다. 확정은 고객의 포털 수락으로만 (CLAUDE.md 3장)
+    if quote_refs:  # 에이전트는 주문을 확정하지 않는다. 확정은 고객의 포털 수락으로만 (AGENTS.md 확정된 결정)
         reasons.append(f"견적서 번호 언급: {', '.join(quote_refs)}")
         notices.append(f"{', '.join(quote_refs)} 견적서는 받으신 메일의 버튼(고객 포털)에서 수락하시면 주문이 확정됨. "
                        "견적 내용을 바꾸시려면 담당자가 확인한 뒤 연락드림")

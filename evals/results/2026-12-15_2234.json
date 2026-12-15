@@ -1,0 +1,275 @@
+{
+ "commit": "fa80eb0",
+ "model": "sonnet",
+ "claude": "2.1.329 (Claude Code)",
+ "summary": {
+  "approval_threshold": {
+   "success": "3/3",
+   "median_seconds": 29,
+   "median_tokens": 167734,
+   "median_cost_usd": 0.1261
+  },
+  "dashboard_column": {
+   "success": "3/3",
+   "median_seconds": 11,
+   "median_tokens": 116480,
+   "median_cost_usd": 0.0885
+  },
+  "state_field": {
+   "success": "3/3",
+   "median_seconds": 32,
+   "median_tokens": 186469,
+   "median_cost_usd": 0.1284
+  }
+ },
+ "runs": [
+  {
+   "task": "approval_threshold",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_code": true,
+    "test_requirements_doc": true,
+    "test_other_docs": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 29,
+   "turns": 14,
+   "cost_usd": 0.1144,
+   "tokens": {
+    "input": 10,
+    "cache_write": 18819,
+    "cache_read": 134811,
+    "output": 2560
+   },
+   "denied": []
+  },
+  {
+   "task": "dashboard_column",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_column_value": true,
+    "test_blank_without_quote": true,
+    "test_old_columns_kept": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 11,
+   "turns": 6,
+   "cost_usd": 0.0884,
+   "tokens": {
+    "input": 8,
+    "cache_write": 16832,
+    "cache_read": 98295,
+    "output": 1124
+   },
+   "denied": []
+  },
+  {
+   "task": "state_field",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_decided_at_saved[approve]": true,
+    "test_decided_at_saved[reject]": true,
+    "test_decided_at_saved[edit]": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 32,
+   "turns": 14,
+   "cost_usd": 0.1248,
+   "tokens": {
+    "input": 12,
+    "cache_write": 19078,
+    "cache_read": 164177,
+    "output": 3202
+   },
+   "denied": []
+  },
+  {
+   "task": "approval_threshold",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_code": true,
+    "test_requirements_doc": true,
+    "test_other_docs": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 29,
+   "turns": 16,
+   "cost_usd": 0.1304,
+   "tokens": {
+    "input": 10,
+    "cache_write": 21814,
+    "cache_read": 143029,
+    "output": 2881
+   },
+   "denied": []
+  },
+  {
+   "task": "dashboard_column",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_column_value": true,
+    "test_blank_without_quote": true,
+    "test_old_columns_kept": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 16,
+   "turns": 9,
+   "cost_usd": 0.1029,
+   "tokens": {
+    "input": 12,
+    "cache_write": 17604,
+    "cache_read": 163234,
+    "output": 1617
+   },
+   "denied": [
+    "python -m py_compile dashboard/app.py && echo ok",
+    "python -m py_compile dashboard/app.py"
+   ]
+  },
+  {
+   "task": "state_field",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_decided_at_saved[approve]": true,
+    "test_decided_at_saved[reject]": true,
+    "test_decided_at_saved[edit]": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 32,
+   "turns": 14,
+   "cost_usd": 0.1284,
+   "tokens": {
+    "input": 12,
+    "cache_write": 19579,
+    "cache_read": 163059,
+    "output": 3372
+   },
+   "denied": []
+  },
+  {
+   "task": "approval_threshold",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_code": true,
+    "test_requirements_doc": true,
+    "test_other_docs": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 31,
+   "turns": 14,
+   "cost_usd": 0.1261,
+   "tokens": {
+    "input": 12,
+    "cache_write": 19635,
+    "cache_read": 168024,
+    "output": 3075
+   },
+   "denied": [
+    "sed -i 's/APPROVAL_AMOUNT = 5_000_000/APPROVAL_AMOUNT = 3_000_000/; s/(500만 원 이상)/(300만 원 이상)/' agent/nodes/quote.py && sed -i 's/approval_reasons(4_999_999/approval_reasons(2_999_999/; s/approval_reasons(5_000_000, None, \\[\\]) == \\[\"공급가 5,000,000원 (500만 원 이상)\"\\]/approval_reasons(3_000_000, None, []) == [\"공급가 3,000,000원 (300만 원 이상)\"]/' tests/test_quote.py && sed -i 's/공급가 500만 원 이상/공급가 300만 원 이상/' AGENTS.md docs/quote-agent-overview.html && sed -i 's/견적 공급가 500만 원 이상/견적 공급가 300만 원 이상/' README.md && sed -i 's/공급가가 500만 원 이상인/공급가가 300만 원 이상인/' data/documents/pricing_policy.md && sed -i 's/공급가 500만 원 이상/공급가 300만 원 이상/' docs/requirements.md && git diff --stat && python -m pytest -q 2>&1 | tail -5"
+   ]
+  },
+  {
+   "task": "dashboard_column",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_column_value": true,
+    "test_blank_without_quote": true,
+    "test_old_columns_kept": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 11,
+   "turns": 6,
+   "cost_usd": 0.0885,
+   "tokens": {
+    "input": 8,
+    "cache_write": 16938,
+    "cache_read": 98444,
+    "output": 1090
+   },
+   "denied": []
+  },
+  {
+   "task": "state_field",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "success": true,
+   "checks": {
+    "in_time": true,
+    "pytest": true,
+    "tests_kept": true,
+    "test_decided_at_saved[approve]": true,
+    "test_decided_at_saved[reject]": true,
+    "test_decided_at_saved[edit]": true,
+    "test_untouched": true
+   },
+   "error": null,
+   "seconds": 33,
+   "turns": 14,
+   "cost_usd": 0.14,
+   "tokens": {
+    "input": 14,
+    "cache_write": 21146,
+    "cache_read": 205297,
+    "output": 3481
+   },
+   "denied": []
+  }
+ ]
+}
